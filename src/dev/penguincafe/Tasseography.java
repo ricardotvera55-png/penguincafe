@@ -41,7 +41,7 @@ final class Tasseography extends Item {
         if (w.isClientSide) return InteractionResultHolder.success(s);
         List<Omen> all = omens();
         Omen o = all.get(w.random.nextInt(all.size()));
-        p.addEffect(new MobEffectInstance(o.effect(), 12000, 0));
+        p.addEffect(new MobEffectInstance(o.effect(), 12000, 0, false, false, true));
         p.displayClientMessage(Component.literal("You flip the cup and read the grounds: " + o.name() + ". That means " + o.reading() + ".")
                 .withStyle(ChatFormatting.GOLD), false);
         w.playSound(null, p.blockPosition(), SoundEvents.DECORATED_POT_HIT, SoundSource.PLAYERS, 0.7F, 1.6F);

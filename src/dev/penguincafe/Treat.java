@@ -73,7 +73,8 @@ public class Treat extends Item {
 
     private static MobEffectInstance make(Fx x, double longer, int stronger) {
         boolean cafe = x.effect().value() instanceof CafeEffects.Fx && x.effect().value().isBeneficial();
-        return new MobEffectInstance(x.effect(), (int) Math.round(x.ticks() * longer), x.amp() + (cafe ? stronger : 0));
+        // no swirls round the drinker (a coffee drinker carries several at once; in first person they sit on the camera)
+        return new MobEffectInstance(x.effect(), (int) Math.round(x.ticks() * longer), x.amp() + (cafe ? stronger : 0), false, false, true);
     }
     Treat then(Consumer<ServerPlayer> c) { after = c; return this; }
 

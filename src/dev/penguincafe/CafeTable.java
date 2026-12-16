@@ -140,7 +140,7 @@ public final class CafeTable extends BaseEntityBlock {
         void tick(ServerLevel w, BlockPos pos) {
             long t = w.getGameTime() + pos.asLong();
             if (t % 40 == 0) for (Player p : w.getEntitiesOfClass(Player.class, new AABB(pos).inflate(8)))
-                p.addEffect(new MobEffectInstance(CafeEffects.COFFEE_HOUR, 100, 0, true, true));
+                p.addEffect(new MobEffectInstance(CafeEffects.COFFEE_HOUR, 100, 0, true, false, true));
             if (t % 20 != 0) return;
             if (customer != null) {
                 customerFor += 20;
