@@ -33,7 +33,10 @@ public class Treat extends Item {
     final int perkTicks;
     final float mana;
     final List<String> lines;
-    private final List<java.util.function.Supplier<MobEffectInstance>> extra = new ArrayList<>();
+    private record Fx(Holder<MobEffect> effect, int ticks, int amp) { }
+    private final List<Fx> extra = new ArrayList<>(), fine = new ArrayList<>(), master = new ArrayList<>();
+    /** brew.2: a Fine (or better) Ristretto Elixir wears off without the Jitters. */
+    boolean smoothWhenFine;
     Consumer<ServerPlayer> after = p -> { };
 
     Treat(Properties p, boolean drink, boolean coffee, int perkTicks, float mana, String... lines) {
@@ -45,7 +48,33 @@ public class Treat extends Item {
         this.lines = List.of(lines);
     }
 
-    Treat with(Holder<MobEffect> e, int ticks, int amp) { extra.add(() -> new MobEffectInstance(e, ticks, amp)); return this; }
+    Treat with(Holder<MobEffect> e, int ticks, int amp) { extra.add(new Fx(e, ticks, amp)); return this; }
+    /** brew.2: what a penguin's Fine brew (quality 2+) adds. */
+    Treat fine(Holder<MobEffect> e, int ticks, int amp) { fine.add(new Fx(e, ticks, amp)); return this; }
+    /** brew.2: what a penguin's Masterwork brew (quality 3) adds on top. */
+    Treat master(Holder<MobEffect> e, int ticks, int amp) { master.add(new Fx(e, ticks, amp)); return this; }
+    Treat smooth() { smoothWhenFine = true; return this; }
+
+    // ------------------------------------------------------------------ brew.2: quality and his cups
+    /** brew.2 (his "the coffee is more powerful"): every café drink and dish lasts a quarter longer and gives a quarter more
+     *  mana, for everyone (the effects themselves were raised in CafeEffects). */
+    static final double POTENCY = 1.25;
+
+    static final String[] QUALITY = {"", "Good", "Fine", "Masterwork"};
+    /** 0 = made by hand; 1-3 = a penguin Barista's brew (Penguin Pals writes penguincafe_quality and penguincafe_brewer). */
+    static int quality(ItemStack s) {
+        var d = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return d == null ? 0 : Math.max(0, Math.min(3, d.copyTag().getInt("penguincafe_quality")));
+    }
+    static String brewer(ItemStack s) {
+        var d = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return d == null ? "" : d.copyTag().getString("penguincafe_brewer");
+    }
+
+    private static MobEffectInstance make(Fx x, double longer, int stronger) {
+        boolean cafe = x.effect().value() instanceof CafeEffects.Fx && x.effect().value().isBeneficial();
+        return new MobEffectInstance(x.effect(), (int) Math.round(x.ticks() * longer), x.amp() + (cafe ? stronger : 0));
+    }
     Treat then(Consumer<ServerPlayer> c) { after = c; return this; }
 
     @Override public UseAnim getUseAnimation(ItemStack s) { return drink ? UseAnim.DRINK : UseAnim.EAT; }
@@ -54,12 +83,21 @@ public class Treat extends Item {
 
     @Override public ItemStack finishUsingItem(ItemStack s, Level w, LivingEntity e) {
         if (!w.isClientSide && e instanceof ServerPlayer p) {
-            for (var x : extra) p.addEffect(x.get());
-            if (coffee) {
-                if (perkTicks > 0) p.addEffect(new MobEffectInstance(CafeEffects.PERKED_UP, perkTicks, 0));
-                countCup(p);
+            int q = quality(s);
+            double longer = (1 + 0.2 * q) * POTENCY;
+            int stronger = q >= 3 ? 1 : 0;
+            for (var x : extra) p.addEffect(make(x, longer, stronger));
+            if (q >= 2) for (var x : fine) p.addEffect(make(x, longer, stronger));
+            if (q >= 3) for (var x : master) p.addEffect(make(x, longer, stronger));
+            if (smoothWhenFine) {
+                if (q >= 2) p.getPersistentData().putBoolean("penguincafe_smooth", true);
+                else p.getPersistentData().remove("penguincafe_smooth");
             }
-            if (mana > 0) Mana.add(p, mana);
+            if (coffee) {
+                if (perkTicks > 0) p.addEffect(make(new Fx(CafeEffects.PERKED_UP, perkTicks, 0), longer, stronger));
+                if (q < 3) countCup(p);   // a Masterwork cup never counts towards the Jitters
+            }
+            if (mana > 0) Mana.add(p, (float) (mana * (1 + 0.25 * q) * POTENCY));
             after.accept(p);
         }
         return super.finishUsingItem(s, w, e);
@@ -80,11 +118,35 @@ public class Treat extends Item {
     }
 
     @Override public void appendHoverText(ItemStack s, Item.TooltipContext c, List<Component> t, TooltipFlag f) {
+        int q = quality(s);
+        if (q > 0) {
+            String who = brewer(s);
+            t.add(Component.literal("★".repeat(q) + " " + QUALITY[q] + " brew" + (who.isEmpty() ? "" : " by " + who)).withStyle(ChatFormatting.GOLD));
+        }
         for (String l : lines) t.add(Component.literal(l).withStyle(ChatFormatting.GRAY));
-        if (coffee && perkTicks > 0) t.add(Component.literal("Perked Up " + perkTicks / 1200 + ":" + String.format("%02d", perkTicks / 20 % 60)
+        if (q > 0) t.add(Component.literal("Lasts " + (20 * q) + "% longer" + (mana > 0 ? ", " + (25 * q) + "% more mana" : "")
+                + (q >= 3 ? ", café effects +25%" : "")).withStyle(ChatFormatting.YELLOW));
+        if (!fine.isEmpty() || smoothWhenFine) t.add(bonus("Fine", fine, q >= 2, smoothWhenFine ? "no Jitters after" : null));
+        if (!master.isEmpty()) t.add(bonus("Masterwork", master, q >= 3, null));
+        if (coffee && q >= 3) t.add(Component.literal("Masterwork: never counts towards the Jitters").withStyle(ChatFormatting.YELLOW));
+        int perk = (int) Math.round(perkTicks * POTENCY);
+        if (coffee && perkTicks > 0) t.add(Component.literal("Perked Up " + perk / 1200 + ":" + String.format("%02d", perk / 20 % 60)
                 + " (faster digging and swings)").withStyle(ChatFormatting.BLUE));
-        if (mana > 0) t.add(Component.literal("Restores " + (int) mana + " mana").withStyle(ChatFormatting.AQUA));
+        if (mana > 0) t.add(Component.literal("Restores " + (int) Math.round(mana * POTENCY * (1 + 0.25 * q)) + " mana").withStyle(ChatFormatting.AQUA));
         if (coffee) t.add(Component.literal("More than three coffees in five minutes gives the Jitters.").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    private static Component bonus(String tier, List<Fx> list, boolean has, String more) {
+        StringBuilder b = new StringBuilder(tier + " brew: ");
+        boolean first = true;
+        for (Fx x : list) {
+            if (!first) b.append(", ");
+            first = false;
+            b.append(x.effect().value().getDisplayName().getString());
+            if (x.amp() > 0) b.append(" ").append(x.amp() + 1);
+        }
+        if (more != null) b.append(first ? "" : ", ").append(more);
+        return Component.literal(b.toString()).withStyle(has ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY);
     }
 
     /** The player is holding a drink of this kind? (The café table only takes coffee.) */

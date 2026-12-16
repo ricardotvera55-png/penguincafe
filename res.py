@@ -29,7 +29,7 @@ NAMES = {
     "cascara": "Cascara", "moka_espresso": "Moka Espresso", "turkish_coffee": "Turkish Coffee", "cascara_tea": "Cascara Tea",
     "cafe_de_olla": "Café de Olla", "egg_coffee": "Vietnamese Egg Coffee", "cafe_bombon": "Café Bombón", "dalgona_coffee": "Dalgona Coffee",
     "mocha": "Mocha", "arcane_espresso": "Arcane Espresso", "mana_mocha": "Mana Mocha", "ristretto_elixir": "Ristretto Elixir",
-    "cold_brew_of_focus": "Cold Brew of Focus", "cosmic_latte": "Cosmic Latte", "espresso_ink": "Espresso Ink",
+    "cold_brew_of_focus": "Cold Brew of Focus", "cosmic_latte": "Cosmic Latte", "caramel_magic_latte": "Caramel Magic Latte", "espresso_ink": "Espresso Ink",
     "cup_of_grounds": "Cup of Grounds", "baristas_grimoire": "Barista's Grimoire", "tiramisu_slice": "Tiramisu",
     "coffee_glazed_ham": "Coffee-Glazed Ham", "coffee_rubbed_steak": "Coffee-Rubbed Steak", "mocha_pancakes": "Mocha Pancakes",
     "espresso_brownie": "Espresso Brownie", "coffee_cake_slice": "Slice of Coffee Cake", "penguin_affogato": "Penguin Affogato",
@@ -37,9 +37,9 @@ NAMES = {
 BLOCKS = {"moka_pot": "Moka Pot", "cezve": "Cezve", "penguin_cafe_table": "Penguin Café Table", "tiramisu": "Tiramisu Feast",
           "coffee_glazed_ham_block": "Coffee-Glazed Ham Feast", "coffee_cake": "Coffee Cake"}
 EFFECTS = {"perked_up": "Perked Up", "jitters": "Jitters", "arcane_focus": "Arcane Focus", "ristretto_rush": "Ristretto Rush",
-           "cold_focus": "Cold Focus", "cosmic_focus": "Cosmic Focus", "coffee_hour": "Coffee Hour", "omen_crown": "Omen: the Crown",
+           "cold_focus": "Cold Focus", "cosmic_focus": "Cosmic Focus", "caramel_focus": "Caramel Focus", "coffee_hour": "Coffee Hour", "omen_crown": "Omen: the Crown",
            "omen_bird": "Omen: the Bird", "omen_fish": "Omen: the Fish", "omen_horseshoe": "Omen: the Horseshoe"}
-FLUIDS = ["moka_espresso", "arcane_espresso", "mana_mocha", "ristretto_elixir", "cold_brew_of_focus", "cosmic_latte", "espresso_ink"]
+FLUIDS = ["moka_espresso", "arcane_espresso", "mana_mocha", "ristretto_elixir", "cold_brew_of_focus", "cosmic_latte", "caramel_magic_latte", "espresso_ink"]
 
 lang = {"itemGroup.penguincafe.main": "Penguin Café"}
 for k, v in NAMES.items():
@@ -180,7 +180,7 @@ T = os.path.join(D, NS, "tags")
 ROASTED = [f"{NS}:light_roast_beans", f"{NS}:medium_roast_beans", f"{NS}:dark_roast_beans"]
 w(os.path.join(T, "item", "roasted_coffee.json"), {"values": ROASTED})
 COFFEES = ["moka_espresso", "turkish_coffee", "cafe_de_olla", "egg_coffee", "cafe_bombon", "dalgona_coffee", "mocha",
-           "arcane_espresso", "mana_mocha", "ristretto_elixir", "cold_brew_of_focus", "cosmic_latte"]
+           "arcane_espresso", "mana_mocha", "ristretto_elixir", "cold_brew_of_focus", "cosmic_latte", "caramel_magic_latte"]
 w(os.path.join(T, "item", "coffee_drinks.json"), {"values": [f"{NS}:{c}" for c in COFFEES]})
 w(os.path.join(T, "item", "ice_cream.json"), {"values": [{"id": i, "required": False} for i in (
     "frostworks:glacier_ice_cream", "farmers_spell:frosted_ice_cream_bucket", "farmers_spell:frosted_shaved_ice",
@@ -290,6 +290,7 @@ brew("mana_mocha", P + "arcane_espresso", "minecraft:cocoa_beans", P + "mana_moc
 brew("ristretto_elixir", P + "moka_espresso", "minecraft:blaze_powder", P + "ristretto_elixir")
 brew("cold_brew_of_focus", P + "arcane_espresso", "irons_spellbooks:permafrost_shard", P + "cold_brew_of_focus")
 brew("cosmic_latte", P + "arcane_espresso", "astralsorcery:stardust", P + "cosmic_latte", ASTRAL)
+brew("caramel_magic_latte", P + "arcane_espresso", "minecraft:sugar", P + "caramel_magic_latte")
 brew("espresso_ink", "irons_spellbooks:common_ink", P + "dark_roast_beans", P + "espresso_ink")
 for f in FLUIDS:
     empty(f)
@@ -311,5 +312,6 @@ barista("mana_mocha", "cauldron", [P + "arcane_espresso", "minecraft:cocoa_beans
 barista("ristretto_elixir", "cauldron", [P + "moka_espresso", "minecraft:blaze_powder"], P + "ristretto_elixir")
 barista("cold_brew_of_focus", "cauldron", [P + "arcane_espresso", "irons_spellbooks:permafrost_shard"], P + "cold_brew_of_focus")
 barista("cosmic_latte", "cauldron", [P + "arcane_espresso", "astralsorcery:stardust"], P + "cosmic_latte", cond=ASTRAL)
+barista("caramel_magic_latte", "cauldron", [P + "arcane_espresso", "minecraft:sugar"], P + "caramel_magic_latte")
 barista("penguin_affogato", "counter", [P + "moka_espresso", "#penguincafe:ice_cream", "minecraft:bowl"], P + "penguin_affogato")
 print("resources written")

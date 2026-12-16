@@ -20,6 +20,7 @@
   "item.penguincafe.ristretto_elixir": "Ristretto Elixir",
   "item.penguincafe.cold_brew_of_focus": "Cold Brew of Focus",
   "item.penguincafe.cosmic_latte": "Cosmic Latte",
+  "item.penguincafe.caramel_magic_latte": "Caramel Magic Latte",
   "item.penguincafe.espresso_ink": "Espresso Ink",
   "item.penguincafe.cup_of_grounds": "Cup of Grounds",
   "item.penguincafe.baristas_grimoire": "Barista's Grimoire",
@@ -48,6 +49,7 @@
   "effect.penguincafe.ristretto_rush": "Ristretto Rush",
   "effect.penguincafe.cold_focus": "Cold Focus",
   "effect.penguincafe.cosmic_focus": "Cosmic Focus",
+  "effect.penguincafe.caramel_focus": "Caramel Focus",
   "effect.penguincafe.coffee_hour": "Coffee Hour",
   "effect.penguincafe.omen_crown": "Omen: the Crown",
   "effect.penguincafe.omen_bird": "Omen: the Bird",
@@ -59,5 +61,6 @@
   "fluid_type.penguincafe.ristretto_elixir": "Ristretto Elixir",
   "fluid_type.penguincafe.cold_brew_of_focus": "Cold Brew of Focus",
   "fluid_type.penguincafe.cosmic_latte": "Cosmic Latte",
+  "fluid_type.penguincafe.caramel_magic_latte": "Caramel Magic Latte",
   "fluid_type.penguincafe.espresso_ink": "Espresso Ink"
 }

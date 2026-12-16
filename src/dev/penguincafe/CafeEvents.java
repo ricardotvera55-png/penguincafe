@@ -35,8 +35,10 @@ public final class CafeEvents {
     /** CM4: when the Ristretto wears off, the crash. */
     @SubscribeEvent static void expired(MobEffectEvent.Expired e) {
         MobEffectInstance i = e.getEffectInstance();
-        if (i != null && i.getEffect().is(CafeEffects.RISTRETTO_RUSH) && e.getEntity() instanceof ServerPlayer p)
-            p.addEffect(new MobEffectInstance(CafeEffects.JITTERS, 1200, 0));
+        if (i != null && i.getEffect().is(CafeEffects.RISTRETTO_RUSH) && e.getEntity() instanceof ServerPlayer p) {
+            if (p.getPersistentData().getBoolean("penguincafe_smooth")) p.getPersistentData().remove("penguincafe_smooth");   // a Fine brew
+            else p.addEffect(new MobEffectInstance(CafeEffects.JITTERS, 1200, 0));
+        }
     }
 
     /** CM3: a scroll written over in Espresso Ink, held in either hand, casts faster (Iron's Cast Time Reduction). */

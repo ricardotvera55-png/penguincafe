@@ -21,8 +21,29 @@ public final class CafeEffects {
 
     static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, PenguinCafe.ID);
 
+    /** brew.2: a café effect's level adds a quarter, not a whole again ("Arcane Focus II" = +25%): the penguins'
+     *  Masterwork brews are a bit stronger, not double. */
     static final class Fx extends MobEffect {
+        private record Mod(Holder<Attribute> attr, ResourceLocation id, double amount, Operation op) { }
+        private final java.util.List<Mod> mods = new java.util.ArrayList<>();
         Fx(MobEffectCategory c, int color) { super(c, color); }
+        static double scale(int amp) { return 1 + 0.25 * amp; }
+
+        @Override public MobEffect addAttributeModifier(Holder<Attribute> a, ResourceLocation id, double amount, Operation op) {
+            mods.add(new Mod(a, id, amount, op));
+            return super.addAttributeModifier(a, id, amount, op);
+        }
+        @Override public void createModifiers(int amp, java.util.function.BiConsumer<Holder<Attribute>, net.minecraft.world.entity.ai.attributes.AttributeModifier> out) {
+            for (Mod m : mods) out.accept(m.attr(), new net.minecraft.world.entity.ai.attributes.AttributeModifier(m.id(), m.amount() * scale(amp), m.op()));
+        }
+        @Override public void addAttributeModifiers(net.minecraft.world.entity.ai.attributes.AttributeMap map, int amp) {
+            for (Mod m : mods) {
+                var inst = map.getInstance(m.attr());
+                if (inst == null) continue;
+                inst.removeModifier(m.id());
+                inst.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(m.id(), m.amount() * scale(amp), m.op()));
+            }
+        }
     }
 
     static Holder<Attribute> attr(String id) { return DeferredHolder.create(Registries.ATTRIBUTE, ResourceLocation.parse(id)); }
@@ -30,8 +51,8 @@ public final class CafeEffects {
 
     /** CD7: coffee's lift. Faster digging and swings; stacks with Farmer's Delight's Comfort. */
     public static final DeferredHolder<MobEffect, MobEffect> PERKED_UP = EFFECTS.register("perked_up", () -> new Fx(MobEffectCategory.BENEFICIAL, 0x8B5A2B)
-            .addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, rl("perked_up_dig"), 0.2, Operation.ADD_MULTIPLIED_BASE)
-            .addAttributeModifier(Attributes.ATTACK_SPEED, rl("perked_up_swing"), 0.1, Operation.ADD_MULTIPLIED_BASE));
+            .addAttributeModifier(Attributes.BLOCK_BREAK_SPEED, rl("perked_up_dig"), 0.3, Operation.ADD_MULTIPLIED_BASE)
+            .addAttributeModifier(Attributes.ATTACK_SPEED, rl("perked_up_swing"), 0.15, Operation.ADD_MULTIPLIED_BASE));
 
     /** CD7: one cup too many. Shaky hands (the view trembles, blows land a little lighter). */
     public static final DeferredHolder<MobEffect, MobEffect> JITTERS = EFFECTS.register("jitters", () -> new Fx(MobEffectCategory.HARMFUL, 0x3B2416)
@@ -39,36 +60,42 @@ public final class CafeEffects {
 
     /** CM1 Arcane Espresso: mana comes back faster. */
     public static final DeferredHolder<MobEffect, MobEffect> ARCANE_FOCUS = EFFECTS.register("arcane_focus", () -> new Fx(MobEffectCategory.BENEFICIAL, 0x6D4CC9)
-            .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("arcane_focus"), 0.5, Operation.ADD_VALUE));
+            .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("arcane_focus"), 0.75, Operation.ADD_VALUE));
 
     /** CM4 Ristretto Elixir: shorter cooldowns; the Jitters follow when it wears off. */
     public static final DeferredHolder<MobEffect, MobEffect> RISTRETTO_RUSH = EFFECTS.register("ristretto_rush", () -> new Fx(MobEffectCategory.BENEFICIAL, 0x2A1408)
-            .addAttributeModifier(attr("irons_spellbooks:cooldown_reduction"), rl("ristretto_rush"), 0.25, Operation.ADD_VALUE));
+            .addAttributeModifier(attr("irons_spellbooks:cooldown_reduction"), rl("ristretto_rush"), 0.35, Operation.ADD_VALUE));
 
     /** CM5 Cold Brew of Focus (his): Ice and Aurora's Glacial spell power. */
     public static final DeferredHolder<MobEffect, MobEffect> COLD_FOCUS = EFFECTS.register("cold_focus", () -> {
         MobEffect e = new Fx(MobEffectCategory.BENEFICIAL, 0x9FD8F0)
-                .addAttributeModifier(attr("irons_spellbooks:ice_spell_power"), rl("cold_focus_ice"), 0.2, Operation.ADD_MULTIPLIED_BASE);
+                .addAttributeModifier(attr("irons_spellbooks:ice_spell_power"), rl("cold_focus_ice"), 0.3, Operation.ADD_MULTIPLIED_BASE);
         if (ModList.get().isLoaded("auroragrimoire"))
-            e.addAttributeModifier(attr("auroragrimoire:glacial_spell_power"), rl("cold_focus_glacial"), 0.2, Operation.ADD_MULTIPLIED_BASE);
+            e.addAttributeModifier(attr("auroragrimoire:glacial_spell_power"), rl("cold_focus_glacial"), 0.3, Operation.ADD_MULTIPLIED_BASE);
         return e;
     });
 
-    /** CM6 Cosmic Latte (hers): Ender spell power; her Astral Expansion reads this effect for her staff spells (+20%). */
+    /** CM6 Cosmic Latte (hers): Ender spell power; her Astral Expansion reads this effect for her staff spells (+30%). */
     public static final DeferredHolder<MobEffect, MobEffect> COSMIC_FOCUS = EFFECTS.register("cosmic_focus", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xF2E3C6)
-            .addAttributeModifier(attr("irons_spellbooks:ender_spell_power"), rl("cosmic_focus_ender"), 0.2, Operation.ADD_MULTIPLIED_BASE));
+            .addAttributeModifier(attr("irons_spellbooks:ender_spell_power"), rl("cosmic_focus_ender"), 0.3, Operation.ADD_MULTIPLIED_BASE));
+
+    /** brew.2 Caramel Magic Latte (his Coffee Run cup): spell power, mana back faster, a little quicker casting. */
+    public static final DeferredHolder<MobEffect, MobEffect> CARAMEL_FOCUS = EFFECTS.register("caramel_focus", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xC98B4A)
+            .addAttributeModifier(attr("irons_spellbooks:spell_power"), rl("caramel_focus_power"), 0.18, Operation.ADD_MULTIPLIED_BASE)
+            .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("caramel_focus_regen"), 0.6, Operation.ADD_VALUE)
+            .addAttributeModifier(attr("irons_spellbooks:cast_time_reduction"), rl("caramel_focus_cast"), 0.08, Operation.ADD_VALUE));
 
     /** CX2 Coffee hour: near a Penguin Café, mana comes back a little faster. */
     public static final DeferredHolder<MobEffect, MobEffect> COFFEE_HOUR = EFFECTS.register("coffee_hour", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xC69C6D)
-            .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("coffee_hour"), 0.25, Operation.ADD_VALUE));
+            .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("coffee_hour"), 0.35, Operation.ADD_VALUE));
 
     /** CM7 Tasseography: the four omens the grounds can show. */
     public static final DeferredHolder<MobEffect, MobEffect> OMEN_CROWN = EFFECTS.register("omen_crown", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xE8C547)
-            .addAttributeModifier(attr("irons_spellbooks:spell_power"), rl("omen_crown"), 0.15, Operation.ADD_MULTIPLIED_BASE));
+            .addAttributeModifier(attr("irons_spellbooks:spell_power"), rl("omen_crown"), 0.2, Operation.ADD_MULTIPLIED_BASE));
     public static final DeferredHolder<MobEffect, MobEffect> OMEN_BIRD = EFFECTS.register("omen_bird", () -> new Fx(MobEffectCategory.BENEFICIAL, 0x8FC9E8)
-            .addAttributeModifier(attr("irons_spellbooks:cast_time_reduction"), rl("omen_bird"), 0.15, Operation.ADD_VALUE));
+            .addAttributeModifier(attr("irons_spellbooks:cast_time_reduction"), rl("omen_bird"), 0.2, Operation.ADD_VALUE));
     public static final DeferredHolder<MobEffect, MobEffect> OMEN_FISH = EFFECTS.register("omen_fish", () -> new Fx(MobEffectCategory.BENEFICIAL, 0x4C7FD0)
-            .addAttributeModifier(attr("irons_spellbooks:max_mana"), rl("omen_fish"), 75, Operation.ADD_VALUE));
+            .addAttributeModifier(attr("irons_spellbooks:max_mana"), rl("omen_fish"), 100, Operation.ADD_VALUE));
     public static final DeferredHolder<MobEffect, MobEffect> OMEN_HORSESHOE = EFFECTS.register("omen_horseshoe", () -> new Fx(MobEffectCategory.BENEFICIAL, 0x7BC96F)
-            .addAttributeModifier(Attributes.LUCK, rl("omen_horseshoe"), 2, Operation.ADD_VALUE));
+            .addAttributeModifier(Attributes.LUCK, rl("omen_horseshoe"), 3, Operation.ADD_VALUE));
 }

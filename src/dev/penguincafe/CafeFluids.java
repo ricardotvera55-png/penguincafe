@@ -33,6 +33,7 @@ public final class CafeFluids {
         add("ristretto_elixir", 0xFF1E0F07);
         add("cold_brew_of_focus", 0xFF5C7F96);
         add("cosmic_latte", 0xFFF2E3C6);
+        add("caramel_magic_latte", 0xFFC98B4A);
         add("espresso_ink", 0xFF24140A);
     }
 
