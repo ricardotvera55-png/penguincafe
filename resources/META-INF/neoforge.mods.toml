@@ -1,0 +1,38 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="penguincafe"
+version="${version}"
+displayName="Penguin Café"
+authors="Claude, for Ricardo's EmiCardo pack"
+description='''Coffee for Farmer's Delight, Iron's Spells and the penguins: roast Pam's coffee in the Skillet, brew in a Moka Pot or a Cezve, cook real coffee drinks and a Tiramisu feast, brew magic coffees in the Alchemist Cauldron, read your fortune in the grounds, and open a Penguin Café.'''
+
+[[dependencies.penguincafe]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.200,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.penguincafe]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.penguincafe]]
+modId="farmersdelight"
+type="required"
+versionRange="[1.3,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.penguincafe]]
+modId="irons_spellbooks"
+type="required"
+versionRange="[3.16,)"
+ordering="AFTER"
+side="BOTH"

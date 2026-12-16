@@ -1,0 +1,16 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cauldron",
+  "ingredients": [
+    {
+      "item": "penguincafe:moka_espresso"
+    },
+    {
+      "item": "irons_spellbooks:arcane_essence"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:arcane_espresso"
+  }
+}

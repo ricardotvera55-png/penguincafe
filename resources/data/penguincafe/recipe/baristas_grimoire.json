@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AEA",
+    "DBD",
+    "AEA"
+  ],
+  "key": {
+    "A": {
+      "item": "irons_spellbooks:arcane_essence"
+    },
+    "E": {
+      "item": "penguincafe:moka_espresso"
+    },
+    "D": {
+      "item": "penguincafe:dark_roast_beans"
+    },
+    "B": {
+      "item": "minecraft:book"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "penguincafe:baristas_grimoire"
+  }
+}

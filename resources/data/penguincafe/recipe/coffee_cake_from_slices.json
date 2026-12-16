@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "penguincafe:coffee_cake_slice"
+    },
+    {
+      "item": "penguincafe:coffee_cake_slice"
+    },
+    {
+      "item": "penguincafe:coffee_cake_slice"
+    },
+    {
+      "item": "penguincafe:coffee_cake_slice"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:coffee_cake"
+  }
+}

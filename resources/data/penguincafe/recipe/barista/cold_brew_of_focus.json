@@ -1,0 +1,16 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cauldron",
+  "ingredients": [
+    {
+      "item": "penguincafe:arcane_espresso"
+    },
+    {
+      "item": "irons_spellbooks:permafrost_shard"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:cold_brew_of_focus"
+  }
+}

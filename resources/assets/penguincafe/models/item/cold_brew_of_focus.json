@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "penguincafe:item/cold_brew_of_focus"
+  }
+}

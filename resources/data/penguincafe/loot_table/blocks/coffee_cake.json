@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "penguincafe:coffee_cake"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "penguincafe:coffee_cake",
+          "properties": {
+            "bites": "0"
+          }
+        }
+      ]
+    }
+  ]
+}

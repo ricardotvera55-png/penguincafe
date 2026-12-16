@@ -1,0 +1,19 @@
+{
+  "type": "penguincafe:barista",
+  "station": "counter",
+  "ingredients": [
+    {
+      "item": "penguincafe:moka_espresso"
+    },
+    {
+      "tag": "penguincafe:ice_cream"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:penguin_affogato"
+  }
+}

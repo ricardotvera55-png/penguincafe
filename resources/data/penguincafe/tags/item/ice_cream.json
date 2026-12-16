@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "frostworks:glacier_ice_cream",
+      "required": false
+    },
+    {
+      "id": "farmers_spell:frosted_ice_cream_bucket",
+      "required": false
+    },
+    {
+      "id": "farmers_spell:frosted_shaved_ice",
+      "required": false
+    },
+    {
+      "id": "pamhc2foodextended:mochaicecreamitem",
+      "required": false
+    },
+    {
+      "id": "pamhc2foodextended:vanillaicecreamitem",
+      "required": false
+    },
+    {
+      "id": "pamhc2foodextended:cherryicecreamitem",
+      "required": false
+    },
+    {
+      "id": "pamhc2foodextended:mintchocolatechipicecreamitem",
+      "required": false
+    },
+    {
+      "id": "pamhc2foodextended:neapolitanicecreamitem",
+      "required": false
+    }
+  ]
+}

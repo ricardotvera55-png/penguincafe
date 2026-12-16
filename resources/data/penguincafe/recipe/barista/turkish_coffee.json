@@ -1,0 +1,19 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cezve",
+  "ingredients": [
+    {
+      "item": "penguincafe:medium_roast_beans"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "penguincafe:turkish_coffee"
+  }
+}

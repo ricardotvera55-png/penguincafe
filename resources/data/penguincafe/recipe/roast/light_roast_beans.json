@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "penguincafe:green_coffee_beans"
+  },
+  "result": {
+    "count": 1,
+    "id": "penguincafe:light_roast_beans"
+  },
+  "cookingtime": 300,
+  "experience": 0.1
+}

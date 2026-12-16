@@ -1,0 +1,6 @@
+{
+  "parent": "farmersdelight:block/honey_glazed_ham_block_leftovers",
+  "textures": {
+    "details": "penguincafe:block/coffee_glazed_ham_details"
+  }
+}

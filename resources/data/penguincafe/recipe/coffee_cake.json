@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RMR",
+    "SES",
+    "WWW"
+  ],
+  "key": {
+    "R": {
+      "tag": "penguincafe:roasted_coffee"
+    },
+    "M": {
+      "item": "minecraft:milk_bucket"
+    },
+    "S": {
+      "item": "minecraft:sugar"
+    },
+    "E": {
+      "tag": "c:eggs"
+    },
+    "W": {
+      "item": "minecraft:wheat"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "penguincafe:coffee_cake"
+  }
+}

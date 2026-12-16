@@ -1,0 +1,194 @@
+package dev.penguincafe;
+
+import io.redspace.ironsspellbooks.item.SpellBook;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import vectorwing.farmersdelight.common.block.FeastBlock;
+import vectorwing.farmersdelight.common.block.PieBlock;
+import vectorwing.farmersdelight.common.registry.ModEffects;
+
+/**
+ * Penguin Café (Ricardo, 2026-12-16): coffee for Farmer's Delight, Iron's Spells and his penguins. His picks: all of the
+ * kitchen (CD1-CD8), all of the magic (CM1-CM8), the café (CP6) and the Coffee hour / Arcane Café / Tiramisu mana / her
+ * cup (CX1-CX4). The penguins' own parts (Barista, Coffee Run, the café break) live in Penguin Pals.
+ */
+@Mod(PenguinCafe.ID)
+public final class PenguinCafe {
+    public static final String ID = "penguincafe";
+    static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
+    public static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(ID, path); }
+
+    static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
+    static final DeferredRegister<BlockEntityType<?>> TILES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+
+    // ------------------------------------------------------------------ beans (CD1, CD2, CD8)
+    public static final DeferredItem<Item> GREEN_BEANS = plain("green_coffee_beans", "Cut from Pam's coffee cherries. Roast them in a Skillet (or on a campfire).");
+    public static final DeferredItem<Item> LIGHT_ROAST = plain("light_roast_beans", "Roast again for Medium. Light roast goes in any coffee from the Cooking Pot.");
+    public static final DeferredItem<Item> MEDIUM_ROAST = plain("medium_roast_beans", "For the Cezve (Turkish coffee). Roast again for Dark.");
+    public static final DeferredItem<Item> DARK_ROAST = plain("dark_roast_beans", "For the Moka Pot and the Alchemist Cauldron. Roast again and they burn.");
+    public static final DeferredItem<Item> BURNT_BEANS = plain("burnt_coffee_beans", "Too far. Only good for compost now.");
+    public static final DeferredItem<Item> SPENT_GROUNDS = plain("spent_coffee_grounds", "Used grounds: compost them, or mix them into Organic Compost.");
+    public static final DeferredItem<Item> CASCARA = plain("cascara", "The dried coffee-cherry skins. Brew Cascara Tea in the Cooking Pot.");
+
+    /** CM7: what the Cezve's Turkish coffee leaves: flip the cup and read the grounds (registered first: the coffee hands it back). */
+    public static final DeferredItem<Item> CUP_OF_GROUNDS = ITEMS.register("cup_of_grounds", () -> new Tasseography(new Item.Properties().stacksTo(16)));
+    static final Supplier<Item> CUP_OF_GROUNDS_ITEM = () -> CUP_OF_GROUNDS.get();
+
+    // ------------------------------------------------------------------ drinks (CD3, CD4)
+    public static final DeferredItem<Item> MOKA_ESPRESSO = drink("moka_espresso", 1, 3600, null, "From the Moka Pot. A small, strong cup.");
+    public static final DeferredItem<Item> TURKISH_COFFEE = ITEMS.register("turkish_coffee", () -> new Treat(drinkProps(2, PenguinCafe.CUP_OF_GROUNDS_ITEM), true, true, 4800, 0,
+            "From the Cezve. Leaves the grounds in the cup: flip it and read your fortune."));
+    public static final DeferredItem<Item> CASCARA_TEA = ITEMS.register("cascara_tea", () -> new Treat(drinkProps(1, () -> Items.GLASS_BOTTLE), true, false, 0, 0,
+            "A light tea of coffee-cherry skins.").with(MobEffects.DIG_SPEED, 1200, 0));
+    public static final DeferredItem<Item> CAFE_DE_OLLA = ITEMS.register("cafe_de_olla", () -> drinkT(3, 6000, "Mexican: coffee with cinnamon and brown sugar, cooked in a clay pot.").with(ModEffects.COMFORT, 3600, 0));
+    public static final DeferredItem<Item> EGG_COFFEE = ITEMS.register("egg_coffee", () -> drinkT(4, 4800, "Vietnamese (cà phê trứng): whipped egg yolk and sugar on coffee.").with(ModEffects.NOURISHMENT, 3600, 0));
+    public static final DeferredItem<Item> CAFE_BOMBON = ITEMS.register("cafe_bombon", () -> drinkT(3, 2400, "Spanish: espresso on sweet condensed milk. A short, strong lift.").with(MobEffects.DIG_SPEED, 900, 1));
+    public static final DeferredItem<Item> DALGONA = ITEMS.register("dalgona_coffee", () -> drinkT(2, 4800, "Whipped coffee on cold milk.").with(MobEffects.MOVEMENT_SPEED, 1200, 0));
+    public static final DeferredItem<Item> MOCHA = ITEMS.register("mocha", () -> drinkT(3, 4800, "Coffee, chocolate and milk.").with(MobEffects.REGENERATION, 120, 0));
+
+    // ------------------------------------------------------------------ magic coffees (CM1-CM7), from the Alchemist Cauldron
+    public static final DeferredItem<Item> ARCANE_ESPRESSO = ITEMS.register("arcane_espresso", () -> magic(2400, 0,
+            "Espresso and Arcane Essence from the Alchemist Cauldron: mana comes back faster.").with(CafeEffects.ARCANE_FOCUS, 3600, 0));
+    public static final DeferredItem<Item> MANA_MOCHA = ITEMS.register("mana_mocha", () -> magic(2400, 60, "Arcane Espresso with cocoa: mana at once."));
+    public static final DeferredItem<Item> RISTRETTO_ELIXIR = ITEMS.register("ristretto_elixir", () -> magic(0, 0,
+            "A very short, very strong shot: shorter cooldowns for two minutes. Then the Jitters.").with(CafeEffects.RISTRETTO_RUSH, 2400, 0));
+    public static final DeferredItem<Item> COLD_BREW_OF_FOCUS = ITEMS.register("cold_brew_of_focus", () -> magic(3600, 0,
+            "Slow, cold and clear: Ice and Glacial spell power for five minutes.").with(CafeEffects.COLD_FOCUS, 6000, 0));
+    public static final DeferredItem<Item> COSMIC_LATTE = ITEMS.register("cosmic_latte", () -> magic(3600, 0,
+            "\"Cosmic latte\": the average colour of the universe. Her Astral spells (and Ender spells) grow stronger for five minutes.").with(CafeEffects.COSMIC_FOCUS, 6000, 0));
+    public static final DeferredItem<Item> ESPRESSO_INK = ITEMS.register("espresso_ink", () -> new Item(new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)) {
+        @Override public void appendHoverText(ItemStack s, Item.TooltipContext c, List<Component> t, net.minecraft.world.item.TooltipFlag f) {
+            t.add(Component.literal("Craft it with a spell scroll: the scroll casts faster.").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
+
+    /** CM8: the Barista's Grimoire. Coffee slots for the Brew Bar spells to come; mana and cast speed now. */
+    public static final DeferredItem<Item> BARISTAS_GRIMOIRE = ITEMS.register("baristas_grimoire", () -> new SpellBook(10, new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
+            .withAttribute(CafeEffects.attr("irons_spellbooks:mana_regen"), 0.15)
+            .withAttribute(CafeEffects.attr("irons_spellbooks:cast_time_reduction"), 0.10)
+            .withAttribute(CafeEffects.attr("irons_spellbooks:max_mana"), 100));
+
+    // ------------------------------------------------------------------ food (CD5, CD6, CP8, CX3)
+    public static final DeferredItem<Item> TIRAMISU_SLICE = ITEMS.register("tiramisu_slice", () -> new Treat(bowlFood(6, 0.7F), false, false, 0, 40,
+            "\"Tiramisù\": pick me up. A miner's breakfast, and a caster's.").with(ModEffects.NOURISHMENT, 6000, 0).with(MobEffects.DIG_SPEED, 6000, 0));
+    public static final DeferredItem<Item> COFFEE_GLAZED_HAM = ITEMS.register("coffee_glazed_ham", () -> new Treat(bowlFood(10, 0.8F), false, false, 0, 0,
+            "Smoked ham under a dark coffee glaze.").with(CafeEffects.PERKED_UP, 2400, 0).with(ModEffects.NOURISHMENT, 4800, 0));
+    public static final DeferredItem<Item> COFFEE_RUBBED_STEAK = ITEMS.register("coffee_rubbed_steak", () -> new Treat(food(9, 0.8F), false, false, 0, 0,
+            "Steak with a dark-roast crust.").with(CafeEffects.PERKED_UP, 1200, 0));
+    public static final DeferredItem<Item> MOCHA_PANCAKES = ITEMS.register("mocha_pancakes", () -> new Treat(food(7, 0.6F), false, false, 0, 0,
+            "A stack of chocolate-coffee pancakes.").with(CafeEffects.PERKED_UP, 1200, 0));
+    public static final DeferredItem<Item> ESPRESSO_BROWNIE = ITEMS.register("espresso_brownie", () -> new Treat(food(4, 0.4F), false, false, 0, 0,
+            "Fudgy, with a shot of espresso in it.").with(CafeEffects.PERKED_UP, 600, 0));
+    public static final DeferredItem<Item> COFFEE_CAKE_SLICE = ITEMS.register("coffee_cake_slice", () -> new Treat(food(3, 0.3F), false, false, 0, 0,
+            "A slice of coffee cake.").with(CafeEffects.PERKED_UP, 600, 0));
+    public static final DeferredItem<Item> PENGUIN_AFFOGATO = ITEMS.register("penguin_affogato", () -> new Treat(bowlFood(5, 0.6F), false, true, 3600, 0,
+            "Ice cream with a hot espresso poured over it, the way the penguins make it.")
+            .with(MobEffects.FIRE_RESISTANCE, 1200, 0).with(MobEffects.REGENERATION, 200, 0).with(CafeEffects.COLD_FOCUS, 1200, 0));
+
+    // ------------------------------------------------------------------ blocks
+    public static final DeferredBlock<Brewer> MOKA_POT = BLOCKS.register("moka_pot", () -> new Brewer(Brewer.Kind.MOKA,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1F).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<Brewer> CEZVE = BLOCKS.register("cezve", () -> new Brewer(Brewer.Kind.CEZVE,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1F).sound(SoundType.COPPER).noOcclusion()));
+    public static final DeferredBlock<CafeTable> CAFE_TABLE = BLOCKS.register("penguin_cafe_table", () -> new CafeTable(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2F).sound(SoundType.WOOD).noOcclusion()));
+    public static final DeferredBlock<FeastBlock> TIRAMISU = BLOCKS.register("tiramisu", () -> new FeastBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.5F).sound(SoundType.WOOL).noOcclusion(), TIRAMISU_SLICE, false));
+    public static final DeferredBlock<FeastBlock> GLAZED_HAM = BLOCKS.register("coffee_glazed_ham_block", () -> new FeastBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8F).sound(SoundType.WOOD).noOcclusion(), COFFEE_GLAZED_HAM, true));
+    public static final DeferredBlock<PieBlock> COFFEE_CAKE = BLOCKS.register("coffee_cake", () -> new PieBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.5F).sound(SoundType.WOOL), COFFEE_CAKE_SLICE));
+    static {
+        ITEMS.register("moka_pot", () -> new BlockItem(MOKA_POT.get(), new Item.Properties()));
+        ITEMS.register("cezve", () -> new BlockItem(CEZVE.get(), new Item.Properties()));
+        ITEMS.register("penguin_cafe_table", () -> new BlockItem(CAFE_TABLE.get(), new Item.Properties()));
+        ITEMS.register("tiramisu", () -> new BlockItem(TIRAMISU.get(), new Item.Properties().stacksTo(1)));
+        ITEMS.register("coffee_glazed_ham_block", () -> new BlockItem(GLAZED_HAM.get(), new Item.Properties().stacksTo(1)));
+        ITEMS.register("coffee_cake", () -> new BlockItem(COFFEE_CAKE.get(), new Item.Properties()));
+    }
+    public static final Supplier<BlockEntityType<Brewer.Tile>> BREWER_TILE = TILES.register("brewer",
+            () -> BlockEntityType.Builder.of(Brewer.Tile::new, MOKA_POT.get(), CEZVE.get()).build(null));
+    public static final Supplier<BlockEntityType<CafeTable.Tile>> CAFE_TILE = TILES.register("penguin_cafe_table",
+            () -> BlockEntityType.Builder.of(CafeTable.Tile::new, CAFE_TABLE.get()).build(null));
+
+    static final Supplier<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.literal("Penguin Café")).icon(() -> new ItemStack(MOKA_ESPRESSO.get()))
+            .displayItems((p, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get()))).build());
+
+    public PenguinCafe(IEventBus bus) {
+        ITEMS.register(bus);
+        BLOCKS.register(bus);
+        TILES.register(bus);
+        TABS.register(bus);
+        CafeEffects.EFFECTS.register(bus);
+        CafeRecipes.SERIALIZERS.register(bus);
+        CafeRecipes.TYPES.register(bus);
+        CafeFluids.TYPES.register(bus);
+        CafeFluids.FLUIDS.register(bus);
+        bus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent e) ->
+                e.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, CAFE_TILE.get(), (be, side) -> be.cups));
+    }
+
+    // ------------------------------------------------------------------ helpers
+    private static DeferredItem<Item> plain(String name, String line) {
+        return ITEMS.register(name, () -> new Item(new Item.Properties()) {
+            @Override public void appendHoverText(ItemStack s, Item.TooltipContext c, List<Component> t, net.minecraft.world.item.TooltipFlag f) {
+                t.add(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        });
+    }
+
+    static Item.Properties drinkProps(int nutrition, Supplier<Item> back) {
+        return new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)
+                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.3F).alwaysEdible().usingConvertsTo(back.get()).build());
+    }
+
+    private static Treat drinkT(int nutrition, int perk, String line) { return new Treat(drinkProps(nutrition, () -> Items.GLASS_BOTTLE), true, true, perk, 0, line); }
+
+    private static DeferredItem<Item> drink(String name, int nutrition, int perk, Object unused, String line) {
+        return ITEMS.register(name, () -> drinkT(nutrition, perk, line));
+    }
+
+    private static Treat magic(int perk, float mana, String line) {
+        Item.Properties p = new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).craftRemainder(Items.GLASS_BOTTLE)
+                .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.2F).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build());
+        Treat t = new Treat(p, true, true, perk, mana, line);
+        return t;
+    }
+
+    private static Item.Properties food(int n, float sat) {
+        return new Item.Properties().food(new FoodProperties.Builder().nutrition(n).saturationModifier(sat).build());
+    }
+
+    private static Item.Properties bowlFood(int n, float sat) {
+        return new Item.Properties().stacksTo(16).craftRemainder(Items.BOWL)
+                .food(new FoodProperties.Builder().nutrition(n).saturationModifier(sat).usingConvertsTo(Items.BOWL).build());
+    }
+
+    static MobEffectInstance fx(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> e, int t) { return new MobEffectInstance(e, t, 0); }
+    static Block block(String id) { return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id)); }
+}

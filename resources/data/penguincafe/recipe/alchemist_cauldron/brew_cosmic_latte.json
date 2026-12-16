@@ -1,0 +1,22 @@
+{
+  "type": "irons_spellbooks:alchemist_cauldron_brew",
+  "base_fluid": {
+    "amount": 250,
+    "id": "penguincafe:arcane_espresso"
+  },
+  "input": {
+    "item": "astralsorcery:stardust"
+  },
+  "results": [
+    {
+      "amount": 250,
+      "id": "penguincafe:cosmic_latte"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "astralsorcery"
+    }
+  ]
+}

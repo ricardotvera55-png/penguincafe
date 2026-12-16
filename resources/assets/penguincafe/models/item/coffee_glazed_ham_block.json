@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "penguincafe:item/coffee_glazed_ham_block"
+  }
+}

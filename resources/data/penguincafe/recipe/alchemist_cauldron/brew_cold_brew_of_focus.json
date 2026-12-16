@@ -1,0 +1,16 @@
+{
+  "type": "irons_spellbooks:alchemist_cauldron_brew",
+  "base_fluid": {
+    "amount": 250,
+    "id": "penguincafe:arcane_espresso"
+  },
+  "input": {
+    "item": "irons_spellbooks:permafrost_shard"
+  },
+  "results": [
+    {
+      "amount": 250,
+      "id": "penguincafe:cold_brew_of_focus"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "penguincafe:dark_roast_beans"
+  },
+  "result": {
+    "count": 1,
+    "id": "penguincafe:burnt_coffee_beans"
+  },
+  "cookingtime": 300,
+  "experience": 0.1
+}

@@ -1,0 +1,32 @@
+{
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    {
+      "item": "pamhc2crops:coffeebeanitem"
+    }
+  ],
+  "result": [
+    {
+      "item": {
+        "count": 1,
+        "id": "penguincafe:green_coffee_beans"
+      }
+    },
+    {
+      "item": {
+        "count": 1,
+        "id": "penguincafe:cascara"
+      },
+      "chance": 0.5
+    }
+  ],
+  "tool": [
+    {
+      "type": "farmersdelight:item_ability",
+      "action": "knife_dig"
+    },
+    {
+      "tag": "c:tools/knife"
+    }
+  ]
+}

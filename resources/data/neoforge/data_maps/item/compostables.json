@@ -1,0 +1,16 @@
+{
+  "values": {
+    "penguincafe:spent_coffee_grounds": {
+      "chance": 0.5
+    },
+    "penguincafe:burnt_coffee_beans": {
+      "chance": 0.3
+    },
+    "penguincafe:cascara": {
+      "chance": 0.3
+    },
+    "penguincafe:green_coffee_beans": {
+      "chance": 0.3
+    }
+  }
+}

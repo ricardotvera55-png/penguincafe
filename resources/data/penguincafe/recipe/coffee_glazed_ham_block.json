@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "farmersdelight:smoked_ham"
+    },
+    {
+      "item": "penguincafe:moka_espresso"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "penguincafe:dark_roast_beans"
+    },
+    {
+      "item": "farmersdelight:cooked_rice"
+    },
+    {
+      "item": "farmersdelight:cooked_rice"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:coffee_glazed_ham_block"
+  }
+}
