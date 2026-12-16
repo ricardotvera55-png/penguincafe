@@ -33,6 +33,6 @@ side="BOTH"
 [[dependencies.penguincafe]]
 modId="irons_spellbooks"
 type="required"
-versionRange="[3.16,)"
+versionRange="[1.21.1-3.16,)"
 ordering="AFTER"
 side="BOTH"
