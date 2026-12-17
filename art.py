@@ -835,19 +835,21 @@ def bowl(name, food, pal, light=None, post=None):
     hand(name, rows, dict(BOWL_PAL, **pal), light or (lambda x, y: 1.15 - 0.03 * x if y >= 9 else 1.08 - 0.02 * x), post=post)
 
 
+# brew.9: the slice sits up out of the bowl so its layers read (cocoa, mascarpone, soaked ladyfingers), a bean on top
 bowl("tiramisu_slice", [
     "................",
     "................",
-    "................",
-    "......TTTTTTT...",
-    ".....TTTTTTTTR..",
-    "....TTTTTTTTRR..",
-    "....MMMMMMMMRR..",
-    "....LLLLLLLLRR..",
-    "....MMMMMMMMR..."],
-    {"T": hexc("6b4a2e"), "M": hexc("f4ead6"), "L": hexc("9a6a3c"), "R": hexc("cfc2a8")},
-    post=lambda c: [c.p(x, y, hexc("4a2a16")) for (x, y) in ((7, 3), (10, 4), (6, 5), (9, 5), (12, 3))]
-    + [c.p(x, 7, hexc("7a5030")) for x in (6, 9)])
+    "....TTTTTTTTTT..",
+    "...TTTTTTTTTTR..",
+    "...MMMMMMMMMMR..",
+    "...LlLLlLLlLLQ..",
+    "...MMMMMMMMMMR..",
+    "...LLlLLLlLLLQ..",
+    "...MMMMMMMMMMR.."],
+    {"T": hexc("6b4a2e"), "M": hexc("f4ead6"), "L": hexc("86562e"), "l": hexc("6a4022"), "R": hexc("cfc2a8"),
+     "Q": hexc("6e4628")},
+    post=lambda c: [c.p(x, y, hexc("4a2a16")) for (x, y) in ((6, 2), (11, 2), (5, 3), (9, 3))]
+    + [c.p(8, 1, hexc("3a2010")), c.p(9, 1, hexc("5a3420"))])
 
 bowl("coffee_glazed_ham", [
     "................",
@@ -919,21 +921,23 @@ hand("cup_of_grounds", [
     "................",
     "................",
     "................",
-    "......wwwww.....",
-    ".....WWWWWWW....",
-    ".....WgWWWgW....",
-    ".....RRRRRRR....",
-    ".....WrWrWrW....",
-    "....WWWgWWWWW...",
-    "....WWWWWWWgW...",
-    "....yyyyyyyyy...",
-    ".SSSgSSSSSSgSSS.",
-    "..ssssssssssss..",
+    "......wwww......",
+    ".....WWWWWW.....",
+    ".....WWWWgW.....",
+    "....WWWWWWgWhh..",
+    "....WWgWWWgW..h.",
+    "....WWgWWWWW..h.",
+    "...WWWgWWWWgWh..",
+    "...yyyyyyyyyyy..",
+    ".SSgSSSSSSSSgSS.",
+    "..ssggssssssss..",
     "................",
     "................"],
-    {"W": hexc("f6f2ea"), "w": hexc("dcd6ca"), "R": hexc("b23a2e"), "r": hexc("e0b84a"), "y": hexc("e0b84a"),
-     "g": hexc("3b2314"), "S": hexc("efece6"), "s": hexc("b8b4ac")},
-    left_lit(4, 12), post=lambda c: sparkle(c, 13, 3, hexc("e8c547"), True))
+    {"W": hexc("f6f2ea"), "w": hexc("dcd6ca"), "y": hexc("e0b84a"), "h": hexc("d8d2c6"),
+     "g": hexc("4a2c18"), "S": hexc("efece6"), "s": hexc("b8b4ac")},
+    left_lit(3, 13), post=lambda c: sparkle(c, 13, 3, hexc("e8c547"), True))
+# brew.9: upturned on its saucer, foot ring up, grounds running down into a stain (the red band and dots read as a
+# snowman in a scarf)
 
 # Espresso Ink: a squat glass bottle of coffee-black ink with a parchment label, a cork and a quill in it
 hand("espresso_ink", [
