@@ -1007,33 +1007,39 @@ hand("greek_frappe", [
      "w": hexc("fbf7ef"), "z": hexc("d8403a")}, left_lit(5, 10), shine=(8, 12))
 
 # Café Cubano: a demitasse brimming over with golden espumita (espresso whipped with sugar)
-demitasse("cafe_cubano", dict(CUP, C=hexc("f0c060"), c=hexc("c8903c"), E=hexc("e0a850")),
-          extra_rows={4: "....wwCwwww.....", 6: "...WcEEEEEcWhh.."},
-          post=wisps(((6, 1, 120), (7, 2, 170), (6, 3, 200))))
-# Espresso Romano: an espresso with a curl of lemon peel on the rim
-demitasse("espresso_romano", dict(CUP, C=hexc("c8925a"), c=hexc("a8703c"), E=hexc("3b2314"), L=hexc("f4d63a"), l=hexc("c8a820")),
-          extra_rows={2: "..........L.....", 3: "...........L....", 4: "....wwwwwww.L...", 5: "...wCCCCCCCwl..."})
+# brew.10: the espumita heaped above the rim as a tan dome with a dark crema ring (the flat pale top read as milk)
+demitasse("cafe_cubano", dict(CUP, U=hexc("f4d29a"), V=hexc("fbe8c4"), u=hexc("d8a462"), k=hexc("8a5428")),
+          extra_rows={3: ".....VVUUu......", 4: "....wVUUUUuw....", 5: "...wkUUuUUukw...", 6: "...WkkkkkkkWhh.."},
+          post=wisps(((10, 0, 110), (11, 1, 160), (10, 2, 190))))
+# Espresso Romano: an espresso with a twist of lemon peel over the rim and a lemon wedge on the saucer
+# brew.10: a real curl of peel and a wedge (the one-pixel curl was lost at item size)
+demitasse("espresso_romano", dict(CUP, C=hexc("c8925a"), c=hexc("a8703c"), E=hexc("3b2314"), L=hexc("f8dc3c"),
+                                  l=hexc("d0a818"), Y=hexc("fff4b0")),
+          extra_rows={3: "...L............", 4: "...Llwwwwww.....",
+                      9: "LL.WWWWWWWWWhh..", 10: "lYL.WWWWWWW.....", 11: ".lYL.WWWWW......"})
 
-# Yuanyang: a glass mug of coffee and milk tea swirled together
+# Yuanyang: a glass mug of coffee and milk tea, the two meeting in the middle (the mandarin-duck pair)
+# brew.10: milk tea above, coffee below, a soft wave where they meet (the diagonal swirl read as a pattern on the glass)
 hand("yuanyang", [
     "................",
     "................",
     "................",
-    "................",
     "...rrrrrrrr.....",
-    "...GTTTTTTg.....",
-    "...GTTKTTTgHH...",
-    "...GTKKTTTg..H..",
-    "...GTTKKTTg..H..",
-    "...GTTTKKTgHH...",
-    "...GTTTTKKg.....",
-    "...GKKTTTKg.....",
+    "...GtttttTg.....",
+    "...GTTTTTTgHH...",
+    "...GTTTTTTg..H..",
+    "...GTKTTTKg..H..",
+    "...GKKTTKKg..H..",
+    "...GKKKKKKgHH...",
     "...GKKKKKKg.....",
+    "...GKKKKKKg.....",
+    "...GkkkkkkG.....",
     "...ffffffff.....",
     "................",
     "................"],
-    {"T": hexc("c89a6a"), "K": hexc("6a4428"), "H": (196, 226, 234, 220)}, left_lit(4, 9), shine=(6, 7, 9), shine_x=4,
-    post=wisps(((5, 1, 120), (6, 2, 160), (5, 3, 190), (8, 1, 120), (9, 2, 160), (8, 3, 190))))
+    {"t": hexc("e4c09a"), "T": hexc("c8955e"), "K": hexc("5a3620"), "k": hexc("42261a"), "H": (196, 226, 234, 220)},
+    left_lit(4, 9), shine=(5, 6, 10), shine_x=4,
+    post=wisps(((5, 0, 120), (6, 1, 160), (5, 2, 190), (8, 0, 120), (9, 1, 160), (8, 2, 190))))
 
 
 # brew.8: the hot drinks steam
