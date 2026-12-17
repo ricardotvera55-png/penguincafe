@@ -630,6 +630,13 @@ beans("light_roast_beans", hexc("b5814c"))
 beans("medium_roast_beans", hexc("7c4a26"))
 beans("dark_roast_beans", hexc("4f2d17"))
 beans("burnt_coffee_beans", hexc("2a1f1a"))
+_burnt = Image.open(os.path.join(TEX, "item", "burnt_coffee_beans.png"))
+for (x, y) in ((4, 3), (11, 4), (7, 11)):
+    _burnt.putpixel((x, y), hexc("c8501e"))                  # embers still glowing in the cracks
+for (x, y, a) in ((13, 0, 90), (14, 1, 130), (13, 2, 110), (4, 0, 80)):
+    if _burnt.getpixel((x, y))[3] == 0:
+        _burnt.putpixel((x, y), (150, 150, 150, a))          # a curl of smoke
+_burnt.save(os.path.join(TEX, "item", "burnt_coffee_beans.png"))
 
 
 # ---------------------------------------------------------------- brew.7 flasks, grounds, grimoire
