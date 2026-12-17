@@ -103,6 +103,7 @@ public final class Brewer extends BaseEntityBlock {
             give(p, new ItemStack(drink().get()));
             t.cups--;
             w.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 0.8F);
+            PenguinBarista.poured((ServerLevel) w, pos, p);   // brew.6: a penguin beside the pot cheers the pour
             if (t.cups == 0) Block.popResource(w, pos.above(), new ItemStack(PenguinCafe.SPENT_GROUNDS.get()));
             t.changed();
             return ItemInteractionResult.CONSUME;

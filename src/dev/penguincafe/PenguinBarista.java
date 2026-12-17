@@ -53,6 +53,8 @@ import org.joml.Vector3f;
  * <li>brew.6 round 45: a barista with cups on its table wipes it down now and then; a penguin at the table turns,
  *     waves and hops when a player walks up (once a minute and a half per player); and a penguin near a player who
  *     drinks a coffee hops along, while one of her teas brings petals and a little heart over it.</li>
+ * <li>round 47: in the rain a penguin at the table shakes the water off now and then, and a penguin beside a pot
+ *     watches you pour a cup and cheers.</li>
  * </ul>
  */
 @EventBusSubscriber(modid = PenguinCafe.ID)
@@ -243,6 +245,7 @@ public final class PenguinBarista {
             if (k % 2 == 0 && greet(w, pos)) return;
             if (k % 6 == 0) for (Mob m : near(w, pos, 2.5)) if (!RUNS.containsKey(m)) look(m, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5);
             if (n > 0 && (k + pos.asLong()) % 30 == 0) tidy(w, pos);
+            if ((k + pos.asLong()) % 16 == 0) shake(w, pos);
             return;
         }
         boolean byHand = w.getGameTime() - t.touched < 12;   // a player or a villager did it: they have their own sounds
@@ -301,6 +304,29 @@ public final class PenguinBarista {
                 hop(m);
                 w.sendParticles(ParticleTypes.HAPPY_VILLAGER, m.getX(), top, m.getZ(), 3, 0.2, 0.1, 0.2, 0);
             }
+        }
+    }
+
+    /** round 47: a penguin standing at the table in the rain shakes the water off its flippers now and then. */
+    static void shake(ServerLevel w, BlockPos pos) {
+        if (!w.isRaining()) return;
+        for (Mob m : near(w, pos, 3)) {
+            if (RUNS.containsKey(m) || !w.isRainingAt(m.blockPosition().above())) continue;
+            flipper(m);
+            w.sendParticles(ParticleTypes.SPLASH, m.getX(), m.getY() + m.getBbHeight() * 0.6, m.getZ(), 10, m.getBbWidth() * 0.6, 0.15, m.getBbWidth() * 0.6, 0.1);
+            w.playSound(null, m.blockPosition(), SoundEvents.WOLF_SHAKE, SoundSource.NEUTRAL, 0.3F, 1.7F);
+            return;
+        }
+    }
+
+    /** round 47: a player pours a cup from a pot with a penguin beside it: the penguin watches the pour and cheers. */
+    static void poured(ServerLevel w, BlockPos pos, Player p) {
+        for (Mob m : near(w, pos, 3)) {
+            if (RUNS.containsKey(m)) continue;
+            look(m, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+            flipper(m);
+            w.sendParticles(ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + m.getBbHeight() + 0.25, m.getZ(), 3, 0.2, 0.1, 0.2, 0);
+            return;
         }
     }
 
