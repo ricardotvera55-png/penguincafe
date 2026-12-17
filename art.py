@@ -271,6 +271,35 @@ def hand_glass(name, rows, pal, ramp, shine, sparkles, wisps=()):
     save_strip("item/" + name, frames, 6)
 
 
+def twinkle(name, c, sparkles, extra=None, frametime=6):
+    """brew.11: four frames of an item drawn without its sparkles: each sparkle twinkles in turn (big, small, gone to a
+    glint), and extra(c, frame) may move anything else (bubbles rising, stars flickering)."""
+    frames = []
+    for f in range(4):
+        fc = C(c.w, c.h)
+        fc.im = c.im.copy()
+        for i, (x, y, col, big) in enumerate(sparkles):
+            step = (f + i) % 4
+            if step == 3:
+                fc.p(x, y, col)
+            else:
+                sparkle(fc, x, y, col, big if step == 0 else False)
+        if extra:
+            extra(fc, f)
+        frames.append(fc.im)
+    save_strip("item/" + name, frames, frametime)
+
+
+def flicker(points, rows):
+    """brew.11: little stars inside a drink dim one at a time to the colour around them."""
+    def extra(c, f):
+        for k, (x, y) in enumerate(points):
+            if (f + k) % 3 == 0:
+                under = c.get(x, y - 1) if rows[y - 1][x] not in "sb" else c.get(x + 1, y)
+                c.p(x, y, mix(c.get(x, y), under, 0.7))
+    return extra
+
+
 CARAMEL_PAL = {"W": hexc("fdf8ee"), "v": hexc("e2d3bc"), "C": hexc("c97a26"), "K": hexc("f0b050"), "M": hexc("ead6b4"),
                "L": hexc("c8955f"), "A": hexc("d98b2e"), "E": hexc("3b2314")}
 hand_glass("caramel_magic_latte", CARAMEL_LATTE, CARAMEL_PAL, "MLAE", (7, 8, 10, 11),
@@ -557,7 +586,7 @@ hand("dalgona_coffee", [
     left_lit(5, 10), shine=(10, 13))
 
 # Cold Brew of Focus: a tall tumbler, big ice, beads of cold on the glass, a frosty spark
-hand("cold_brew_of_focus", [
+_c = hand("cold_brew_of_focus", [
     "................",
     "................",
     "....rrrrrrrr....",
@@ -575,10 +604,11 @@ hand("cold_brew_of_focus", [
     "....ffffffff....",
     "................"],
     {"S": hexc("6b4a32"), "C": hexc("3a2618"), "I": (232, 248, 255, 240), "i": (176, 214, 232, 240), "b": (240, 252, 255, 255)},
-    left_lit(5, 10), shine=(5, 6, 9, 12), post=lambda c: sparkle(c, 13, 2, hexc("bfefff"), True))
+    left_lit(5, 10), shine=(5, 6, 9, 12), save=False)
+twinkle("cold_brew_of_focus", _c, [(13, 2, hexc("bfefff"), True)])   # brew.11: the frost glint twinkles
 
 # Cosmic Latte (hers): the colour of the universe as foam, sinking through dawn pinks into deep space, a gold star afloat
-hand("cosmic_latte", [
+COSMIC = [
     "................",
     "........y.......",
     ".......yYy......",
@@ -594,11 +624,13 @@ hand("cosmic_latte", [
     "....GKKKKKsg....",
     "....GKbKKKKg....",
     "....ffffffff....",
-    "................"],
+    "................"]
+_c = hand("cosmic_latte", COSMIC,
     {"O": hexc("fff4dc"), "P": hexc("f2d4c8"), "Q": hexc("c8a0c8"), "V": hexc("7a58b0"), "N": hexc("4a3290"),
      "K": hexc("261a5a"), "s": hexc("fff6b0"), "b": hexc("cfe0ff"), "Y": hexc("ffe08a"), "y": hexc("e0b040")},
-    left_lit(5, 10), shine=(5, 6, 8, 10),
-    post=lambda c: (sparkle(c, 13, 5, hexc("ffe9a8"), True), sparkle(c, 2, 10, hexc("b9a6ff"), False)))
+    left_lit(5, 10), shine=(5, 6, 8, 10), save=False)
+twinkle("cosmic_latte", _c, [(13, 5, hexc("ffe9a8"), True), (2, 10, hexc("b9a6ff"), False)],
+        flicker([(x, y) for y, r in enumerate(COSMIC) for x, ch in enumerate(r) if ch in "sb"], COSMIC))   # brew.11: her stars twinkle
 
 # Penguin Affogato: a penguin of ice cream in a glass coupe, espresso poured round it
 hand("penguin_affogato", [   # brew.11: white eye patches, little flippers dipped in the espresso, crema flecks
@@ -758,15 +790,22 @@ VIAL = [
 
 
 def potion(name, rows, liquid, glow, bubbles, sparkles, surface=None):
+    """brew.11: animated: the bubbles rise through the liquid (and start again at the bottom), the sparkle twinkles."""
     def post(c):
-        for (x, y) in bubbles:
-            c.p(x, y, glow)
         hy = next(y for y, r in enumerate(rows) if "L" in r)
         c.blend(5, hy, (255, 255, 255, 200)); c.blend(5, hy + 1, (255, 255, 255, 120))   # the shine on the glass
-        for (x, y, col, big) in sparkles:
-            sparkle(c, x, y, col, big)
-    hand(name, rows, {"k": hexc("8a5e38"), "K": hexc("b88a5a"), "e": (222, 240, 246, 120), "E": (255, 255, 255, 170),
-                      "S": surface or shade(liquid, 1.45), "L": liquid}, lambda x, y: 1.25 - 0.045 * (x + 0.6 * y - 6), post=post, minalpha=110)
+    base = hand(name, rows, {"k": hexc("8a5e38"), "K": hexc("b88a5a"), "e": (222, 240, 246, 120), "E": (255, 255, 255, 170),
+                             "S": surface or shade(liquid, 1.45), "L": liquid}, lambda x, y: 1.25 - 0.045 * (x + 0.6 * y - 6),
+                post=post, minalpha=110, save=False)
+
+    def rise(c, f):
+        for (x, y) in bubbles:
+            ys = [yy for yy in range(len(rows)) if rows[yy][x] == "L"]
+            ny = ys[(ys.index(y) - f) % len(ys)] if y in ys else y
+            c.p(x, ny, glow)
+            if ny + 1 in ys and f % 2:
+                c.p(x, ny + 1, mix(c.get(x, ny + 1), glow, 0.35))   # a faint trail under a moving bubble
+    twinkle(name, base, sparkles, rise, 5)
 
 
 potion("arcane_espresso", FLASK, hexc("4a2a6e"), hexc("d4b8ff"), ((6, 10), (9, 9), (8, 12), (10, 11)),
@@ -940,7 +979,7 @@ hand("cafe_de_olla", [
 
 # ---------------------------------------------------------------- brew.7 cup of grounds, espresso ink
 # Cup of Grounds: the fincan turned over on its saucer to read the grounds, which run down its side; a glint of fortune
-hand("cup_of_grounds", [
+_c = hand("cup_of_grounds", [
     "................",
     "................",
     "................",
@@ -959,7 +998,8 @@ hand("cup_of_grounds", [
     "................"],
     {"W": hexc("f6f2ea"), "w": hexc("dcd6ca"), "y": hexc("e0b84a"), "h": hexc("d8d2c6"),
      "g": hexc("4a2c18"), "S": hexc("efece6"), "s": hexc("b8b4ac")},
-    left_lit(3, 13), post=lambda c: sparkle(c, 13, 3, hexc("e8c547"), True))
+    left_lit(3, 13), save=False)
+twinkle("cup_of_grounds", _c, [(13, 3, hexc("e8c547"), True)])   # brew.11: the glint of fortune twinkles
 # brew.9: upturned on its saucer, foot ring up, grounds running down into a stain (the red band and dots read as a
 # snowman in a scarf)
 
