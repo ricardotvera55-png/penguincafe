@@ -768,19 +768,29 @@ for y in range(16):
 s.save("block/cezve_handle")
 
 # inside the cezve: dark tinned copper when empty, foaming coffee when the cups are ready
-s = solid(hexc("3a2418"), 0.1, 4)
-for x in range(5, 11):
-    s.p(x, 5, hexc("8a4a24")); s.p(x, 10, hexc("5a2e16"))
+# brew.4: tinned copper, darker towards the middle, a worn bright ring where the coffee line sits
+s = C()
+r = random.Random(4)
+for y in range(16):
+    for x in range(16):
+        d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+        col = mix(hexc("6a4a38"), hexc("2a1a12"), min(1, max(0, (7.5 - d) / 6)))
+        if 2.6 < d < 3.4:                       # the model shows only the middle 6x6
+            col = shade(col, 1.3)
+        s.p(x, y, shade(col, 1 + (r.random() - 0.5) * 0.1))
 s.save("block/cezve_inside")
+# brew.4: foaming Turkish coffee (the model shows the middle 6x6): pale crema, darker coffee where it meets the copper,
+# a few bubbles lit from the top left
 s = C()
 r = random.Random(5)
 for y in range(16):
     for x in range(16):
-        d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-        col = mix(hexc("8a5a34"), hexc("c8925a"), min(1, max(0, (d - 0.5) / 2.8)))
-        s.p(x, y, shade(col, 1 + (r.random() - 0.5) * 0.12))
-for (x, y) in ((6, 6), (9, 7), (7, 9), (9, 9), (6, 8)):
-    s.p(x, y, hexc("e8c08a"))
+        d = max(abs(x + 0.5 - 8), abs(y + 0.5 - 8))
+        col = hexc("c89660") if d < 2.2 else (hexc("a8743e") if d < 3 else hexc("6a4024"))
+        s.p(x, y, shade(col, 1 + (r.random() - 0.5) * 0.1))
+for (x, y) in ((6, 6), (9, 7), (7, 9)):
+    s.p(x, y, hexc("f0d4a4")); s.p(x + 1, y + 1, hexc("8a5a34"))
+s.p(8, 8, hexc("dcb07c"))
 s.save("block/coffee_inside")
 
 # the tablecloth: red and cream gingham; the drape's hem is scalloped (cut out)
@@ -797,6 +807,8 @@ for y in range(16):
             col = mix(RED, CREAM, 0.55)
         if (x + y) % 2 == 0:
             col = shade(col, 0.96)
+        if x % 4 == 3 or y % 4 == 3:
+            col = shade(col, 0.93)               # brew.4: the weave between squares
         cloth.p(x, y, col)
 cloth.save("block/cafe_table_top")
 drape = C()
@@ -817,17 +829,29 @@ for y in range(16):
 s.save("block/cafe_table_metal")
 
 # tiramisu block: cocoa-dusted top, layered side
-t = solid(hexc("6b4a2e"), 0.18, 7)
-r = random.Random(8)
-for _ in range(14):
-    t.p(r.randint(0, 15), r.randint(0, 15), hexc("4a2a16"))
+# brew.4: cocoa sifted over the cream (fine, even dust, a little cream peeking through), layered side with
+# coffee-soaked ladyfingers (darker where they touch, their crumb showing) between mascarpone
+t = C()
+r = random.Random(7)
+for y in range(16):
+    for x in range(16):
+        v = r.random()
+        col = hexc("7a5234") if v < 0.55 else (hexc("5e3c24") if v < 0.85 else (hexc("94683e") if v < 0.985 else hexc("e8d8bc")))
+        t.p(x, y, col)
 t.save("block/tiramisu_top")
 side = C()
-LAY = [hexc("6b4a2e"), hexc("f4ead6"), hexc("f4ead6"), hexc("8a5a32"), hexc("8a5a32"), hexc("f4ead6"), hexc("f4ead6"), hexc("a0703c")]
 r = random.Random(9)
 for y in range(16):
-    col = LAY[(y // 2) % 8]
     for x in range(16):
+        row = y % 8
+        if row == 0:
+            col = hexc("6a4628")                                    # the cocoa on top / between
+        elif row in (1, 2, 3):
+            col = shade(hexc("f2e6cc"), 1.0 - 0.03 * (row - 1))      # mascarpone
+        else:
+            col = hexc("9a6a3c") if row in (4, 7) else hexc("b07c48")  # a soaked ladyfinger
+            if x % 5 == 4:
+                col = shade(col, 0.75)                             # where two ladyfingers meet
         side.p(x, y, shade(col, 1 + (r.random() - 0.5) * 0.08))
 side.save("block/tiramisu_side")
 
