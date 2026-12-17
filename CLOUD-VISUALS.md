@@ -13,7 +13,7 @@ on the owner's PC; do not change them here.
   shows the blocks (preview.py) with drinks on the café table.
 - Animated items (`save_strip`/`animate_steam` in art.py) are vertical 16x16-frame strips with a `.png.mcmeta`; sheets
   show frame 1, `pictures/animated-brew4.gif` plays them: steam on seven hot drinks, twinkling sparkles on hers and his.
-- `pictures/before-after-brew6.png` compares the items changed in rounds 24-26 with brew.5 (big, then on the dark hotbar
+- `pictures/before-after-brew6.png` compares the items changed in rounds 24-28 with brew.5 (big, then on the dark hotbar
   and the inventory grey); `pictures/art-sheet-brew6.png` is the item contact sheet after them.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
