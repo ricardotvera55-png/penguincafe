@@ -116,7 +116,8 @@ public final class PenguinCafe {
             new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).craftRemainder(Items.GLASS_BOTTLE)
                     .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()),
             true, false, 0, 60,
-            "Earl Grey, steamed vanilla milk and a pinch of stardust, under a cloud of foam: her Astral (and Ender) spells grow stronger, mana comes back faster.",
+            "For you mi reina, made with love",
+            "Earl Grey, steamed vanilla milk and a pinch of stardust, under a cloud of foam: your Astral (and Ender) spells grow stronger, mana comes back faster.",
             "A tea: it never brings the Jitters.")
             .with(CafeEffects.COSMIC_FOCUS, 6000, 0).with(CafeEffects.ARCANE_FOCUS, 4800, 0)
             .fine(MobEffects.SLOW_FALLING, 1200, 0).fine(MobEffects.NIGHT_VISION, 3600, 0).master(CafeEffects.OMEN_CROWN, 3600, 0));
