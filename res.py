@@ -132,6 +132,8 @@ table = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
                       # brew.4: a round (eight-sided) cast foot and a collar under the top
                       el([4, 0, 5], [12, 1, 11], "#metal"), el([5, 0, 4], [11, 1, 12], "#metal"), el([6.5, 1, 6.5], [9.5, 1.5, 9.5], "#metal"),
                       el([6, 12, 6], [10, 13.5, 10], "#metal"),
+                      # brew.11: a cast ring half way up the pole, as on a bistro table
+                      el([6.5, 6, 6.5], [9.5, 7, 9.5], "#metal"),
                       # brew.3: the cloth hangs a little over each edge (flat, cut out at the scalloped hem)
                       {"from": [0, 11.5, -0.05], "to": [16, 13.5, -0.05], "faces": {"north": DRAPE, "south": DRAPE}},
                       {"from": [0, 11.5, 16.05], "to": [16, 13.5, 16.05], "faces": {"south": DRAPE, "north": DRAPE}},

@@ -1494,6 +1494,19 @@ def icon(name, draw):
     c.save("mob_effect/" + name)
 
 
+def icon_frames(name, draw, n, frametime):
+    """brew.11: an animated effect icon: draw(c, frame) for each frame, outlined like the others."""
+    frames = []
+    for f in range(n):
+        c = C(18, 18)
+        post = draw(c, f)
+        c.outline(f=0.35)
+        if post:
+            post(c)
+        frames.append(c.im)
+    save_strip("mob_effect/" + name, frames, frametime)
+
+
 def icon_bean(c, base):
     bean(c, 8.5, 9.5, base, 0.45, rx=3.4, ry=4.9)
 
@@ -1558,7 +1571,7 @@ def i_arcane(c):
     return aura
 
 
-def i_ristretto(c):
+def i_ristretto(c, f=0):
     """A tiny espresso cup dashing to the right, orange speed lines behind it, a spark of heat over it."""
     paint(c, [
         "..................",
@@ -1585,9 +1598,10 @@ def i_ristretto(c):
     c.p(9, 9, hexc("6b4128"))
 
     def rush(c):
-        for (y, x0, x1) in ((9, 1, 6), (11, 0, 6), (13, 2, 7)):          # speed lines, fading behind the cup
-            for x in range(x0, x1 + 1):
-                c.p(x, y, hexc("f0a040", 110 + int(145 * (x - x0) / (x1 - x0))))
+        for k, (y, x0, x1) in enumerate(((9, 1, 6), (11, 0, 6), (13, 2, 7))):   # speed lines, fading behind the cup
+            sh = (f + k) % 3 - 1                                              # brew.11: they flicker back and forth
+            for x in range(max(0, x0 + sh), x1 + 1):
+                c.p(x, y, hexc("f0a040", 110 + int(145 * (x - x0) / (x1 - x0))) if x >= x0 else hexc("f0a040", 90))
         sparkle(c, 11, 5, hexc("ffb850"), False)
     return rush
 
@@ -1614,7 +1628,7 @@ def i_cold(c):
     return flake
 
 
-def i_cosmic(c):
+def i_cosmic(c, f=0):
     """Deep space with the cosmic-latte star in it."""
     for y in range(18):
         for x in range(18):
@@ -1622,15 +1636,16 @@ def i_cosmic(c):
             if d <= 7.5:
                 c.p(x, y, mix(hexc("5a3a9c"), hexc("1c1240"), min(1, d / 7.5)))
     star = hexc("f2e3c6")
-    for i in range(-5, 6):
+    reach = 5 if f % 2 == 0 else 4                              # brew.11: the star's rays pulse (animated)
+    for i in range(-reach, reach + 1):
         col = star if abs(i) < 4 else shade(star, 0.85)
         c.p(9 + i, 9, col); c.p(9, 9 + i, col)
     for i in (-1, 0, 1):
         for j in (-1, 0, 1):
             c.p(9 + i, 9 + j, star)
     c.p(9, 9, (255, 255, 255, 255))
-    for (x, y) in ((13, 13), (12, 4), (5, 13)):
-        c.p(x, y, hexc("cfe0ff"))
+    for k, (x, y) in enumerate(((13, 13), (12, 4), (5, 13))):
+        c.p(x, y, hexc("cfe0ff") if (f + k) % 4 else hexc("6a5aa8"))   # the little stars twinkle in turn
     for (x, y) in ((4, 4), (3, 5), (3, 6), (4, 7)):             # brew.7: her crescent moon
         c.p(x, y, hexc("ffe08a"))
     c.p(5, 4, hexc("d8a84a")); c.p(5, 7, hexc("d8a84a"))
@@ -1642,7 +1657,12 @@ def i_caramel(c):
     return lambda c: (sparkle(c, 15, 3, hexc("c9a0ff"), True), sparkle(c, 2, 12, hexc("f0b860"), False))
 
 
-def i_hour(c):
+MINUTE = [[(9, 9), (10, 9), (11, 9)], [(9, 10), (10, 11), (11, 12)], [(8, 10), (8, 11), (8, 12)],
+          [(7, 10), (6, 11), (5, 12)], [(5, 9), (6, 9), (7, 9)], [(7, 7), (6, 6), (5, 5)], [(8, 3), (8, 4)],
+          [(10, 7), (11, 6), (12, 5)]]
+
+
+def i_hour(c, f=0):
     """brew.6: a clock lit from the top left, twelve ticks, the hands at coffee o'clock, a bean at the pin."""
     for y in range(18):
         for x in range(18):
@@ -1659,8 +1679,8 @@ def i_hour(c):
         c.p(x, y, hexc("8b5a2b") if k % 3 == 0 else hexc("cdb898"))
     for y in range(5, 9):
         c.p(8, y, hexc("3b2314"))
-    for x in range(9, 12):
-        c.p(x, 9, hexc("3b2314"))
+    for (x, y) in MINUTE[f % 8]:                  # brew.11: the minute hand goes round (animated)
+        c.p(x, y, hexc("5a3a24"))
     c.p(8, 9, hexc("6b4128")); c.p(9, 8, hexc("6b4128")); c.p(8, 8, hexc("a8703c"))
 
 
@@ -1761,11 +1781,11 @@ def i_horseshoe(c):
 icon("perked_up", i_perked)
 icon("jitters", i_jitters)
 icon("arcane_focus", i_arcane)
-icon("ristretto_rush", i_ristretto)
+icon_frames("ristretto_rush", i_ristretto, 3, 3)
 icon("cold_focus", i_cold)
-icon("cosmic_focus", i_cosmic)
+icon_frames("cosmic_focus", i_cosmic, 4, 8)
 icon("caramel_focus", i_caramel)
-icon("coffee_hour", i_hour)
+icon_frames("coffee_hour", i_hour, 8, 10)
 icon("omen_crown", i_crown)
 icon("omen_bird", i_bird)
 icon("omen_fish", i_fish)
