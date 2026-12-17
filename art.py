@@ -672,7 +672,7 @@ hand("mocha", [
     "................",
     "................"],
     dict(SAUCER, W=hexc("fdf8ee"), w=hexc("e2d6c2"), c=hexc("5a3520"), m=hexc("b88458"), M=hexc("8e5c3a"), h=hexc("74482c")),
-    left_lit(2, 12, 1.22, 0.78))   # brew.9: a cocoa mug (the white one merged with the cream and its band read as a moustache)
+    left_lit(2, 12, 1.22, 0.78), post=wisps(((13, 2, 110), (12, 3, 160), (13, 4, 190))))   # brew.9: a cocoa mug (the white one merged with the cream and its band read as a moustache)
 
 # beans: plump, lit from the top left, the crease running down the middle
 BEAN = [".LLB.",
@@ -1002,7 +1002,7 @@ hand("pumpkin_spice_latte", [
     "................"],
     dict(SAUCER, W=hexc("fdf8ee"), w=hexc("e2d6c2"), c=hexc("b0602a"), m=hexc("f6b070"), M=hexc("e88a3c"),
          g=hexc("c0682c"), h=hexc("c06a2a")),
-    left_lit(2, 12))   # brew.9: pumpkin ribs down the mug instead of a band that read as a moustache
+    left_lit(2, 12), post=wisps(((13, 2, 110), (12, 3, 160), (13, 4, 190))))   # brew.9: pumpkin ribs down the mug instead of a band that read as a moustache
 
 # Greek Frappé: a tall glass, a thick cold foam over the coffee, ice, a striped straw
 hand("greek_frappe", [
@@ -1035,7 +1035,8 @@ demitasse("cafe_cubano", dict(CUP, U=hexc("f4d29a"), V=hexc("fbe8c4"), u=hexc("d
 demitasse("espresso_romano", dict(CUP, C=hexc("c8925a"), c=hexc("a8703c"), E=hexc("3b2314"), L=hexc("f8dc3c"),
                                   l=hexc("d0a818"), Y=hexc("fff4b0")),
           extra_rows={3: "...L............", 4: "...Llwwwwww.....",
-                      9: "LL.WWWWWWWWWhh..", 10: "lYL.WWWWWWW.....", 11: ".lYL.WWWWW......"})
+                      9: "LL.WWWWWWWWWhh..", 10: "lYL.WWWWWWW.....", 11: ".lYL.WWWWW......"},
+          post=wisps(((7, 1, 120), (8, 2, 170), (7, 3, 200), (10, 0, 100), (11, 1, 150), (10, 2, 190))))   # brew.11: it steams
 
 # Yuanyang: a glass mug of coffee and milk tea, the two meeting in the middle (the mandarin-duck pair)
 # brew.10: milk tea above, coffee below, a soft wave where they meet (the diagonal swirl read as a pattern on the glass)
@@ -1158,7 +1159,9 @@ animate_steam("starlit_chai")
 animate_steam("aurora_matcha_latte")
 
 # brew.8: the hot drinks steam
-for _n in ("moka_espresso", "turkish_coffee", "egg_coffee", "cascara_tea", "cafe_de_olla", "cafe_cubano", "yuanyang"):
+# brew.11: and the Romano, the mocha and the pumpkin spice latte
+for _n in ("moka_espresso", "turkish_coffee", "egg_coffee", "cascara_tea", "cafe_de_olla", "cafe_cubano", "yuanyang",
+           "espresso_romano", "mocha", "pumpkin_spice_latte"):
     animate_steam(_n)
 
 
