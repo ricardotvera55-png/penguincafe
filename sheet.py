@@ -18,6 +18,8 @@ sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h), (139, 139, 139, 255))
 d = ImageDraw.Draw(sheet)
 for i, n in enumerate(names):
     im = Image.open(os.path.join(TEX, n + ".png")).convert("RGBA")
+    if im.height > im.width:
+        im = im.crop((0, 0, im.width, im.width))  # animated strip: first frame
     x, y = (i % cols) * cell_w + 4, (i // cols) * cell_h + 4
     big = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
     sheet.alpha_composite(big, (x, y))

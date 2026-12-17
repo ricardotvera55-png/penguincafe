@@ -5,7 +5,7 @@ brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
 they border (darker), not one flat brown.
 
-brew.8: five new coffees (pumpkin spice latte, Greek frappé, café Cubano, yuanyang, espresso Romano); the burnt
+brew.8: animated: steam rises from the hot drinks, her and his drinks twinkle (save_strip, .mcmeta); five new coffees (pumpkin spice latte, Greek frappé, café Cubano, yuanyang, espresso Romano); the burnt
 beans and the ristretto elixir lifted so they still read on the dark hotbar.
 
 brew.7: hand-drawn flasks (liquid to the shoulder, glowing bubbles), a damp mound of spent grounds, the grimoire with gold
@@ -107,6 +107,53 @@ def sparkle(c, x, y, col, big=False):
             c.p(x + dx, y + dy, col[:3] + (150,))
 
 
+# ---------------------------------------------------------------- brew.8: animation
+def save_strip(rel, frames, frametime):
+    """An animated texture: the frames stacked top to bottom, with its .png.mcmeta beside it."""
+    w, h = frames[0].size
+    strip = Image.new("RGBA", (w, h * len(frames)), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        strip.paste(f, (0, i * h))
+    path = os.path.join(TEX, rel + ".png")
+    strip.save(path)
+    with open(path + ".mcmeta", "w", encoding="utf-8", newline="\n") as f:
+        f.write('{\n  "animation": {\n    "frametime": %d,\n    "interpolate": false\n  }\n}\n' % frametime)
+
+
+SWAY = [0, 0, 1, 1, 0, 0, -1, -1]
+
+
+def animate_steam(name, frames=4, frametime=5):
+    """Lift the steam (see-through white) off a hot drink and let it rise: each wisp becomes three pixels climbing from
+    where it started, fading as they go; a second wisp runs two frames behind the first."""
+    path = os.path.join(TEX, "item", name + ".png")
+    base = Image.open(path).convert("RGBA")
+    pts = [(x, y) for y in range(base.height) for x in range(base.width)
+           if base.getpixel((x, y))[:3] == (255, 255, 255) and 0 < base.getpixel((x, y))[3] < 255]
+    for (x, y) in pts:
+        base.putpixel((x, y), (0, 0, 0, 0))
+    clusters = []
+    for (x, y) in sorted(pts):
+        for cl in clusters:
+            if any(abs(x - cx) <= 1 for (cx, cy) in cl):
+                cl.append((x, y)); break
+        else:
+            clusters.append([(x, y)])
+    out = []
+    for f in range(frames):
+        im = base.copy()
+        for i, cl in enumerate(clusters):
+            x0, y0 = max(cl, key=lambda p: p[1])
+            phase = (f + 2 * i) % frames
+            for j, a in enumerate((200, 160, 110)):
+                k = phase + j
+                x, y = x0 + SWAY[k % len(SWAY)], y0 - k + 1
+                if 0 <= y < im.height and 0 <= x < im.width and im.getpixel((x, y))[3] == 0:
+                    im.putpixel((x, y), (255, 255, 255, a))
+        out.append(im)
+    save_strip("item/" + name, out, frametime)
+
+
 # ---------------------------------------------------------------- beans
 def bean(c, cx, cy, base, ang, rx=2.3, ry=3.1):
     """One roasted bean: an oval with light from the top left and the S-shaped crease."""
@@ -190,14 +237,23 @@ def glass_body(rows, pal, ramp, shine):
 
 
 def hand_glass(name, rows, pal, ramp, shine, sparkles, wisps=()):
-    c = glass_body(rows, pal, ramp, shine)
-    c.outline(minalpha=120)
-    for (x, y, col, big) in sparkles:
-        sparkle(c, x, y, col, big)
-    for (x, y, a) in wisps:                 # see-through, never outlined
-        if c.get(x, y)[3] == 0:
-            c.p(x, y, (228, 220, 250, a))
-    c.save("item/" + name)
+    """brew.8: four frames: the sparkles twinkle in turn (big, small, gone to a glint) and the fog drifts up a pixel."""
+    frames = []
+    for f in range(4):
+        c = glass_body(rows, pal, ramp, shine)
+        c.outline(minalpha=120)
+        for i, (x, y, col, big) in enumerate(sparkles):
+            step = (f + i) % 4
+            if step == 3:
+                c.p(x, y, col)                  # between twinkles: just a glint
+            else:
+                sparkle(c, x, y, col, big if step == 0 else False)
+        for (x, y, a) in wisps:                 # see-through, never outlined
+            yy = y - (1 if f >= 2 else 0)
+            if 0 <= yy and c.get(x, yy)[3] == 0:
+                c.p(x, yy, (228, 220, 250, a))
+        frames.append(c.im)
+    save_strip("item/" + name, frames, 6)
 
 
 CARAMEL_PAL = {"W": hexc("fdf8ee"), "v": hexc("e2d3bc"), "C": hexc("c97a26"), "K": hexc("f0b050"), "M": hexc("ead6b4"),
@@ -969,6 +1025,11 @@ hand("yuanyang", [
     "................"],
     {"T": hexc("c89a6a"), "K": hexc("6a4428"), "H": (196, 226, 234, 220)}, left_lit(4, 9), shine=(6, 7, 9), shine_x=4,
     post=wisps(((5, 1, 120), (6, 2, 160), (5, 3, 190), (8, 1, 120), (9, 2, 160), (8, 3, 190))))
+
+
+# brew.8: the hot drinks steam
+for _n in ("moka_espresso", "turkish_coffee", "egg_coffee", "cascara_tea", "cafe_de_olla", "cafe_cubano", "yuanyang"):
+    animate_steam(_n)
 
 
 # ---------------------------------------------------------------- block textures
