@@ -1368,19 +1368,25 @@ save_img(recolor_by(fd("block/honey_glazed_ham"), ham_rule), "block/coffee_glaze
 save_img(recolor_by(fd("block/honey_glazed_ham_details"), ham_rule), "block/coffee_glazed_ham_details")
 save_img(recolor_by(fd("item/honey_glazed_ham_block"), ham_rule), "item/coffee_glazed_ham_block")
 # brew.9: streusel, not a pie lattice: a golden crust ring, lumpy crumbs lit from the top left, one ribbon of icing
+# brew.11: the straight ribbon read as a cutting board; now heaped crumbs, each lit on top and shadowed below, and two wavy drizzles
 t = C()
 r = random.Random(11)
 for y in range(2, 14):
     for x in range(2, 14):
         edge = x in (2, 13) or y in (2, 13)
-        t.p(x, y, shade(hexc("d0a068") if edge else hexc("94602e"), (1.06 if x + y < 15 else 0.94) * (1 + (r.random() - 0.5) * 0.12)))
-for _ in range(16):
+        t.p(x, y, shade(hexc("c8904e") if edge else hexc("8a5428"), (1.06 if x + y < 15 else 0.94) * (1 + (r.random() - 0.5) * 0.12)))
+for _ in range(22):
     x, y = r.randint(3, 11), r.randint(3, 11)
-    t.p(x, y, hexc("e0b070")); t.p(x + 1, y, hexc("c48c52")); t.p(x, y + 1, hexc("b47e48"))
-for i in range(3, 13):
-    t.p(i, 15 - i, hexc("fbf3e4"))               # a ribbon of icing across the top
-    if 3 < i < 12:
-        t.p(i, 16 - i, hexc("e4d6c0"))
+    t.p(x, y, hexc("eabc7c")); t.p(x + 1, y, hexc("d09a5a")); t.p(x, y + 1, hexc("b47e48")); t.p(x + 1, y + 1, hexc("6e4020"))
+ice = set()
+for base, ph in ((5, 0.0), (10, 2.0)):
+    for x in range(3, 13):
+        ice.add((x, base + int(round(math.sin(x * math.pi / 3 + ph)))))
+for (x, y) in ice:
+    if (x, y + 1) not in ice:
+        t.p(x, y + 1, hexc("6e4020"))                # the drizzle's shadow on the crumbs
+for (x, y) in ice:
+    t.p(x, y, hexc("fbf3e4"))                        # two gentle drizzles of icing
 t.save("block/coffee_cake_top")
 # brew.9: the cut face matches the slice: streusel, sponge, the cinnamon ribbon, sponge
 t = C()
@@ -1395,25 +1401,25 @@ for x in range(2, 14):
         t.p(x, y, shade(c0, 1 + (r.random() - 0.5) * 0.08))
 t.save("block/coffee_cake_inner")
 # brew.9: the recoloured pie slice was a blob; a wedge cut from the coffee cake, streusel on top, a cinnamon ribbon inside
-hand("coffee_cake_slice", [
+hand("coffee_cake_slice", [   # brew.11: lumpy two-tone streusel standing above the cut, air holes in the sponge, a lit crust side
     "................",
     "................",
     "................",
-    "................",
-    "...........TtT..",
-    "........TtTTTTe.",
-    ".....TTtTTtTTeee",
-    "..TtTTTTTtTTeeee",
-    ".SSSSSSSSSSSeeee",
-    ".SSSSSSSSSSSeeee",
-    ".CcCCcCCcCCceeee",
-    ".SSSSSSSSSSSeeee",
-    ".SSSSSSSSSSSeee.",
-    ".bbbbbbbbbbbee..",
+    "...........kTk..",
+    "........tTkTtTE.",
+    ".....kTtTTkTtEEE",
+    "..tTkTtTTkTtTEEE",
+    ".kTTtTkTTtTkTEEE",
+    ".SSSSSSSSSSSEEEE",
+    ".SShSSSSShSSEEEE",
+    ".CcCCcCCcCCcEEEE",
+    ".SSSSShSSSSSEEEE",
+    ".SShSSSSSSSSEEE.",
+    ".bbbbbbbbbbbEE..",
     "................",
     "................"],
-    {"T": hexc("e2b070"), "t": hexc("9a5c30"), "S": hexc("f0cc8a"), "C": hexc("a0643a"), "c": hexc("7a4424"),
-     "b": hexc("c08a50"), "e": hexc("b47a48")},
+    {"T": hexc("c8904e"), "t": hexc("7a4424"), "k": hexc("f0c480"), "S": hexc("f2d29a"), "h": hexc("d8b070"),
+     "C": hexc("a0643a"), "c": hexc("7a4424"), "b": hexc("c08a50"), "E": hexc("b47a48")},
     left_lit(1, 12, 1.1, 0.88))
 
 
