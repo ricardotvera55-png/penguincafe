@@ -7,7 +7,8 @@ they border (darker), not one flat brown.
 
 brew.7: hand-drawn flasks (liquid to the shoulder, glowing bubbles), a damp mound of spent grounds, the grimoire with gold
 corners, a mug on the cover and a ribbon; the bowl servings in a bowl with a lit rim (bowl());
-the tiramisu feast on its tray, café de olla in a round clay jarrito.
+the tiramisu feast on its tray, café de olla in a round clay jarrito; the cup of grounds as an upturned fincan, an ink
+bottle with a quill; Farmer's Delight art recoloured by hue (recolor_by), so the ham stays pink under a coffee glaze.
 
 brew.6: demitasse and fincan with their coffee showing, a mocha mug under cream, plumper beans with a clear crease;
 icons for Jitters (after-image), Coffee Hour, the horseshoe and crown; lit edges on the moka pot.
@@ -121,18 +122,6 @@ def bean(c, cx, cy, base, ang, rx=2.3, ry=3.1):
 
 
 # ---------------------------------------------------------------- cups
-def body_ramp(base, n):
-    """Light from the left: highlight, base..., core shadow, a little darker at the far edge."""
-    out = []
-    for i in range(n):
-        t = i / max(1, n - 1)
-        f = 1.12 if i == 0 else (1.04 if i == 1 else 1.0 - 0.32 * max(0, t - 0.35) / 0.65)
-        if i == n - 1:
-            f = 0.78
-        out.append(shade(base, f))
-    return out
-
-
 # ---------------------------------------------------------------- glasses
 GLASS = (214, 236, 242, 150)
 GLASS_DK = (150, 186, 198, 190)
@@ -221,50 +210,6 @@ hand_glass("cosmic_london_fog", LONDON_FOG,
 
 
 # ---------------------------------------------------------------- flasks (the Alchemist Cauldron's coffees)
-def ink():
-    c = C()
-    c.rect(4, 9, 11, 14, hexc("24140a"))
-    c.rect(5, 8, 10, 8, hexc("24140a"))
-    for y in range(8, 15):
-        c.p(4, y, hexc("3a2416")); c.p(11, y, hexc("150b05"))
-    c.rect(6, 6, 9, 7, hexc("1c0f07"))
-    c.rect(6, 5, 9, 5, hexc("a8794e"))
-    c.rect(5, 11, 10, 12, hexc("e8d7b0"))         # the label
-    for (x, y) in ((6, 11), (7, 11), (8, 11), (6, 12), (7, 12)):   # brew.5: lines of writing on the label
-        s_ = hexc("6b4a2e"); c.p(x, y, s_)
-    c.blend(5, 9, (255, 255, 255, 120))
-    for i, (x, y) in enumerate(((10, 4), (11, 3), (12, 2), (13, 1))):   # a quill
-        c.p(x, y, hexc("f4efe6") if i else hexc("3b2314"))
-    c.p(12, 1, hexc("e0d8c8")); c.p(13, 2, hexc("e0d8c8"))
-    c.outline()
-    c.save("item/espresso_ink")
-
-
-ink()
-
-
-def cup_of_grounds():
-    """The Turkish cup turned over on its saucer, the grounds running down its side."""
-    c = C()
-    body = hexc("efe6d6")
-    ramp = body_ramp(body, 7)
-    for y in range(5, 12):
-        inset = 1 if y == 5 else 0
-        for x in range(5 + inset, 12 - inset):
-            c.p(x, y, ramp[x - 5])
-    c.rect(5, 9, 11, 9, hexc("b23a2e"))
-    for (x, y) in ((6, 6), (8, 7), (10, 6), (7, 10), (9, 11), (6, 11)):
-        c.p(x, y, hexc("3b2314"))
-    c.rect(2, 12, 13, 12, shade(body, 0.95))
-    c.rect(3, 13, 12, 13, shade(body, 0.72))
-    c.outline()
-    sparkle(c, 13, 4, hexc("e8c547"), False)
-    c.save("item/cup_of_grounds")
-
-
-cup_of_grounds()
-
-
 # ---------------------------------------------------------------- brew.4 food, hand-placed
 def paint(c, rows, pal, light=None):
     """One string per row, '.' empty; upper-case letters get light(x, y) as a shade factor."""
@@ -897,6 +842,52 @@ hand("cafe_de_olla", [
     post=wisps(((5, 1, 120), (6, 2, 160), (5, 3, 190), (8, 0, 100), (8, 1, 150), (7, 2, 180))))
 
 
+# ---------------------------------------------------------------- brew.7 cup of grounds, espresso ink
+# Cup of Grounds: the fincan turned over on its saucer to read the grounds, which run down its side; a glint of fortune
+hand("cup_of_grounds", [
+    "................",
+    "................",
+    "................",
+    "................",
+    "......wwwww.....",
+    ".....WWWWWWW....",
+    ".....WgWWWgW....",
+    ".....RRRRRRR....",
+    ".....WrWrWrW....",
+    "....WWWgWWWWW...",
+    "....WWWWWWWgW...",
+    "....yyyyyyyyy...",
+    ".SSSgSSSSSSgSSS.",
+    "..ssssssssssss..",
+    "................",
+    "................"],
+    {"W": hexc("f6f2ea"), "w": hexc("dcd6ca"), "R": hexc("b23a2e"), "r": hexc("e0b84a"), "y": hexc("e0b84a"),
+     "g": hexc("3b2314"), "S": hexc("efece6"), "s": hexc("b8b4ac")},
+    left_lit(4, 12), post=lambda c: sparkle(c, 13, 3, hexc("e8c547"), True))
+
+# Espresso Ink: a squat glass bottle of coffee-black ink with a parchment label, a cork and a quill in it
+hand("espresso_ink", [
+    "..............f.",
+    ".............fF.",
+    "............fF..",
+    "...........fF...",
+    "..........fF....",
+    "......kKqF......",
+    "......kKq.......",
+    ".....rGgGr......",
+    "....GIIIIIg.....",
+    "...GIIIIIIIg....",
+    "...GIPPPPPIg....",
+    "...GIPlllPIg....",
+    "...GIPPPPPIg....",
+    "...GIIIIIIIg....",
+    "....ggggggg.....",
+    "................"],
+    {"I": hexc("24140a"), "P": hexc("e8d7b0"), "l": hexc("6b4a2e"), "k": hexc("8a5e38"), "K": hexc("b88a5a"),
+     "q": hexc("cfc6b4"), "f": hexc("e0d8c8"), "F": hexc("fbf7ef")},
+    left_lit(4, 11), post=lambda c: (c.blend(5, 9, (255, 255, 255, 140)), c.blend(5, 13, (255, 255, 255, 90))))
+
+
 # ---------------------------------------------------------------- block textures
 def solid(base, noise=0.08, seed=1):
     r = random.Random(seed)
@@ -1067,12 +1058,47 @@ def save_img(img, rel):
 
 
 COFFEE_HUE = 0.07
-save_img(recolor(fd("block/honey_glazed_ham"), COFFEE_HUE, 1.0, 0.55), "block/coffee_glazed_ham")
-save_img(recolor(fd("block/honey_glazed_ham_details"), COFFEE_HUE, 0.9, 0.7), "block/coffee_glazed_ham_details")
-save_img(recolor(fd("item/honey_glazed_ham_block"), COFFEE_HUE, 1.0, 0.6), "item/coffee_glazed_ham_block")
-save_img(recolor(fd("block/apple_pie_top"), COFFEE_HUE, 0.8, 0.6), "block/coffee_cake_top")
-save_img(recolor(fd("block/apple_pie_inner"), COFFEE_HUE, 0.7, 0.7), "block/coffee_cake_inner")
-save_img(recolor(fd("item/apple_pie_slice"), COFFEE_HUE, 0.8, 0.65), "item/coffee_cake_slice")
+
+
+def recolor_by(img, rule):
+    """brew.7: recolour only some hues: rule(h, s, v) -> (h, s, v) or None to keep the pixel."""
+    out = img.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r_, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            h, s_, v = colorsys.rgb_to_hsv(r_ / 255, g / 255, b / 255)
+            n = rule(h, s_, v)
+            if n:
+                rr, gg, bb = colorsys.hsv_to_rgb(n[0], min(1, n[1]), min(1, n[2]))
+                px[x, y] = (int(rr * 255), int(gg * 255), int(bb * 255), a)
+    return out
+
+
+def ham_rule(h, s_, v):
+    """The honey glaze (orange to yellow) turns to a dark coffee glaze; the pink meat, the greens and the plate stay."""
+    if 0.035 < h < 0.18 and s_ > 0.3:
+        return COFFEE_HUE, s_ * 0.95, v * 0.6
+    return None
+
+
+def pie_rule(h, s_, v):
+    """The apple filling (red) turns to coffee and cinnamon; the golden crust becomes a browner cake crumb."""
+    if (h < 0.035 or h > 0.9) and s_ > 0.35:
+        return COFFEE_HUE, 0.62, v * 0.55
+    if 0.035 <= h < 0.2:
+        return 0.075, s_ * 0.8, v * 0.88
+    return None
+
+
+save_img(recolor_by(fd("block/honey_glazed_ham"), ham_rule), "block/coffee_glazed_ham")
+save_img(recolor_by(fd("block/honey_glazed_ham_details"), ham_rule), "block/coffee_glazed_ham_details")
+save_img(recolor_by(fd("item/honey_glazed_ham_block"), ham_rule), "item/coffee_glazed_ham_block")
+save_img(recolor_by(fd("block/apple_pie_top"), pie_rule), "block/coffee_cake_top")
+save_img(recolor_by(fd("block/apple_pie_inner"), pie_rule), "block/coffee_cake_inner")
+save_img(recolor_by(fd("item/apple_pie_slice"), pie_rule), "item/coffee_cake_slice")
 
 
 # ---------------------------------------------------------------- effect icons (18x18)
