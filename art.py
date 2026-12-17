@@ -1068,9 +1068,9 @@ hand("starlit_chai", [
     "................",
     "................",
     "...rrrrrrrrrr...",
-    "...GOOOcOOOOg...",
-    "...GOcOOOOcOg...",
-    "....GCDCCDCg....",
+    "...GOOOaOOOOg...",
+    "...GOOaAaOcOg...",
+    "....GCDaCDCg....",
     "....GCDCCDCg....",
     "....GCDCCDCg....",
     "....GCDCCDCg....",
@@ -1079,8 +1079,8 @@ hand("starlit_chai", [
     "................",
     "................",
     "................"],
-    {"O": hexc("f0d8b0"), "c": hexc("9a5a34"), "C": hexc("c4864a"), "D": hexc("dca870")},
-    left_lit(4, 11), shine=(7, 8, 9), shine_x=5,
+    {"O": hexc("f0d8b0"), "c": hexc("9a5a34"), "C": hexc("c4864a"), "D": hexc("dca870"), "a": hexc("6a2e1a"), "A": hexc("b0603a")},
+    left_lit(4, 11), shine=(8, 9), shine_x=5,   # brew.10: a star anise afloat on the foam (her "starlit")
     post=lambda c: (wisps(((6, 1, 120), (7, 2, 170), (6, 3, 200), (9, 0, 100), (10, 1, 150), (9, 2, 190)))(c),
                     sparkle(c, 13, 2, hexc("ffd870"), False)))
 # Aurora Matcha Latte: a cream cup of whisked matcha with a white leaf of milk on top, a green-teal glint, steam
@@ -1094,14 +1094,15 @@ hand("aurora_matcha_latte", [
     "..wMMMLLLMMMMwhh",
     "..WwmMMLMMMmwW.h",
     "..WWwwwwwwwwWWhh",
-    "..WWWWWWWWWWWW..",
+    "..ggggttttvvvv..",
     "...WWWWWWWWWW...",
     "....WWWWWWWW....",
     ".SSSSSSSSSSSSSS.",
     "..ssssssssssss..",
     "................",
     "................"],
-    dict(SAUCER, W=hexc("f4efe2"), w=hexc("d8cfbc"), h=hexc("d2c8b4"), M=hexc("7cc24a"), m=hexc("5e9a36"), L=hexc("f4f6e4")),
+    dict(SAUCER, W=hexc("f4efe2"), w=hexc("d8cfbc"), h=hexc("d2c8b4"), M=hexc("7cc24a"), m=hexc("5e9a36"), L=hexc("f4f6e4"),
+         g=hexc("6ad88a"), t=hexc("4cc8c8"), v=hexc("a684e8")),   # brew.10: an aurora band, green to teal to violet
     left_lit(2, 13, 1.16, 0.8),
     post=lambda c: (wisps(((6, 1, 120), (7, 2, 170), (6, 3, 200), (10, 0, 100), (11, 1, 150), (10, 2, 190)))(c),
                     sparkle(c, 14, 3, hexc("7ff0c8"), False)))
@@ -1113,8 +1114,8 @@ NEBULA_ROSE = [
     "................",
     "................",
     "...rrrrrrrrrr...",
-    "...GPPPPPPPPg...",
-    "...GPpppPPxPgHH.",
+    "...GPPkkPPPPg...",
+    "...GPkppPPxPgHH.",
     "...GQQQQQQQQg..H",
     "...GQQQxQQQQg..H",
     "....GVVVVVVg.HH.",
@@ -1124,7 +1125,7 @@ NEBULA_ROSE = [
     "................",
     "................"]
 hand_glass("nebula_rose_tea", NEBULA_ROSE,
-           dict(SAUCER, r=(240, 250, 252, 190), H=(196, 226, 234, 220), P=hexc("f6bcd6"), p=hexc("c8304a"),
+           dict(SAUCER, r=(240, 250, 252, 190), H=(196, 226, 234, 220), P=hexc("f6bcd6"), p=hexc("e0406a"), k=hexc("ff9ab8"),
                 Q=hexc("d47ab4"), V=hexc("8a4a9e"), x=hexc("fff6b0")), "PQV", (7, 9),
            [(13, 3, hexc("ffb8dc"), True), (1, 8, hexc("b9a6ff"), False)],
            wisps=((6, 3, 140), (7, 2, 110), (6, 1, 80), (10, 3, 130), (11, 2, 100)))
