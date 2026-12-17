@@ -6,7 +6,8 @@ faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table'
 they border (darker), not one flat brown.
 
 brew.7: hand-drawn flasks (liquid to the shoulder, glowing bubbles), a damp mound of spent grounds, the grimoire with gold
-corners, a mug on the cover and a ribbon; the bowl servings in a bowl with a lit rim (bowl()).
+corners, a mug on the cover and a ribbon; the bowl servings in a bowl with a lit rim (bowl());
+the tiramisu feast on its tray, café de olla in a round clay jarrito.
 
 brew.6: demitasse and fincan with their coffee showing, a mocha mug under cream, plumper beans with a clear crease;
 icons for Jitters (after-image), Coffee Hour, the horseshoe and crown; lit edges on the moka pot.
@@ -93,14 +94,6 @@ class C:
         self.im.save(path)
 
 
-def steam(c, xs, top=0, length=3):
-    """Thin wisps over a hot drink (drawn last, never outlined)."""
-    for i, x0 in enumerate(xs):
-        for k in range(length):
-            x = x0 + (1 if (k + i) % 2 else 0)
-            c.p(x, top + k, (255, 255, 255, 70 + 25 * k))
-
-
 def sparkle(c, x, y, col, big=False):
     c.p(x, y, (255, 255, 255, 255))
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -138,60 +131,6 @@ def body_ramp(base, n):
             f = 0.78
         out.append(shade(base, f))
     return out
-
-
-def cup(name, liquid, body=hexc("f4f0e8"), saucer=True, crema=None, deco=None, small=False, hot=True, extra=None):
-    c = C()
-    x0, x1 = (4, 10) if small else (3, 11)
-    ytop = 7 if small else 5
-    ybot = 12
-    ramp = body_ramp(body, x1 - x0 + 1)
-    for y in range(ytop + 1, ybot + 1):
-        inset = 1 if y == ybot else 0
-        for x in range(x0 + inset, x1 + 1 - inset):
-            c.p(x, y, ramp[x - x0])
-    # the opening: back rim, the coffee, the front lip
-    c.rect(x0 + 1, ytop - 1, x1 - 1, ytop - 1, shade(body, 0.92))
-    c.p(x0, ytop, shade(body, 1.08)); c.p(x1, ytop, shade(body, 0.85))
-    for x in range(x0 + 1, x1):
-        edge = x in (x0 + 1, x1 - 1)
-        if crema:
-            col = crema if edge else (mix(liquid, crema, 0.35) if (x - x0) % 3 == 0 else liquid)
-        else:
-            col = shade(liquid, 1.15) if edge else liquid
-        c.p(x, ytop, col)
-    c.rect(x0 + 1, ytop + 1, x1 - 1, ytop + 1, shade(body, 1.02))
-    c.p(x0 + 1, ytop + 1, shade(body, 1.15))
-    # the handle: a ring with a hole
-    h = shade(body, 0.86)
-    hy = ytop + 2
-    for (dx, dy) in ((1, 0), (2, 0), (2, 1), (2, 2), (1, 3), (2, 3)):
-        c.p(x1 + dx, hy + dy, h)
-    c.p(x1 + 2, hy + 1, shade(body, 0.72)); c.p(x1 + 2, hy + 2, shade(body, 0.72))
-    if deco:
-        for x in range(x0, x1 + 1):
-            c.p(x, ybot - 3, deco if x < x1 - 1 else shade(deco, 0.75))
-        for x in range(x0 + 1, x1, 3):
-            c.p(x, ybot - 2, shade(deco, 0.9))
-    if extra:
-        extra(c)
-    if saucer:
-        c.rect(1, 13, 14, 13, shade(body, 0.97))
-        c.p(1, 13, shade(body, 1.08)); c.p(14, 13, shade(body, 0.8))
-        c.rect(2, 14, 13, 14, shade(body, 0.72))
-        c.rect(x0 + 1, 13, x1 - 1, 13, shade(body, 0.8))   # the cup's shadow on the saucer
-    c.outline()
-    if hot:
-        steam(c, [x0 + 2, x1 - 2] if not small else [x0 + 2], top=max(0, ytop - 5), length=3)
-    c.save("item/" + name)
-
-
-def cinnamon(c):
-    for i, (x, y) in enumerate(((12, 1), (12, 2), (11, 3), (11, 4))):
-        c.p(x, y, hexc("8a4a24") if i % 2 else hexc("a8602e"))
-
-
-cup("cafe_de_olla", hexc("4a2a16"), body=hexc("b8683a"), saucer=False, extra=cinnamon, deco=hexc("e8c58a"))
 
 
 # ---------------------------------------------------------------- glasses
@@ -910,6 +849,54 @@ bowl("coffee_glazed_ham", [
     post=lambda c: [c.p(x, y, hexc("e8a888")) for (x, y) in ((4, 7), (8, 7))])
 
 
+# ---------------------------------------------------------------- brew.7 tiramisu feast, café de olla
+hand("tiramisu", [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".....TTTTTTTTTT.",
+    "....TTTTTTTTTTR.",
+    "...TTTTTTTTTTRR.",
+    "...CCCCCCCCCCRR.",
+    "...MMMMMMMMMMRR.",
+    "...LLLLLLLLLLRR.",
+    "...MMMMMMMMMMRR.",
+    "...LLLLLLLLLLR..",
+    "YYYYYYYYYYYYYYYY",
+    "yyyyyyyyyyyyyyyy",
+    ".ssssssssssssss.",
+    "................"],
+    {"T": hexc("6b4a2e"), "C": hexc("5a3a22"), "M": hexc("f4ead6"), "L": hexc("9a6a3c"), "R": hexc("cfc2a8"),
+     "Y": hexc("c8c8c8"), "y": hexc("9a9a9a"), "s": hexc("6a6a6a")},
+    lambda x, y: 1.1 - 0.018 * x,
+    post=lambda c: [c.p(x, y, hexc("4a2a16")) for (x, y) in ((6, 4), (9, 5), (12, 4), (5, 6), (8, 6), (11, 6), (7, 5))]
+    + [c.p(x, 9, hexc("7a5030")) for x in (5, 8, 11)] + [c.p(x, 11, hexc("7a5030")) for x in (6, 9)])
+
+# Café de olla: a round clay jarrito with a cream-painted band, a cinnamon stick standing in the coffee, steam
+hand("cafe_de_olla", [
+    "................",
+    "...........kK...",
+    "..........kK....",
+    "....ooooookKo...",
+    "....oEEEEkKEo...",
+    "...TTTTTTTTTTT..",
+    "..TTTTTTTTTTTThh",
+    "..TTTPTTTPTTTT.h",
+    "..PPPPPPPPPPPP.h",
+    "..TTTTTTTTTTTThh",
+    "..TTTTTTTTTTTT..",
+    "...TTTTTTTTTT...",
+    "....TTTTTTTT....",
+    "................",
+    "................",
+    "................"],
+    {"o": hexc("d08a58"), "E": hexc("4a2a16"), "T": hexc("b8683a"), "P": hexc("f0d8a8"), "p": hexc("d8a060"),
+     "h": hexc("9a5430"), "k": hexc("8a4a24"), "K": hexc("b06a34")},
+    lambda x, y: 1.14 - 0.03 * x,
+    post=wisps(((5, 1, 120), (6, 2, 160), (5, 3, 190), (8, 0, 100), (8, 1, 150), (7, 2, 180))))
+
+
 # ---------------------------------------------------------------- block textures
 def solid(base, noise=0.08, seed=1):
     r = random.Random(seed)
@@ -1082,24 +1069,6 @@ save_img(recolor(fd("item/honey_glazed_ham_block"), COFFEE_HUE, 1.0, 0.6), "item
 save_img(recolor(fd("block/apple_pie_top"), COFFEE_HUE, 0.8, 0.6), "block/coffee_cake_top")
 save_img(recolor(fd("block/apple_pie_inner"), COFFEE_HUE, 0.7, 0.7), "block/coffee_cake_inner")
 save_img(recolor(fd("item/apple_pie_slice"), COFFEE_HUE, 0.8, 0.65), "item/coffee_cake_slice")
-
-
-def item_from_feast():
-    c = C()
-    tray = hexc("9a9a9a")
-    c.rect(1, 11, 14, 13, tray)
-    c.rect(1, 11, 14, 11, shade(tray, 1.15))
-    c.rect(2, 14, 13, 14, shade(tray, 0.7))
-    for y, col in ((5, hexc("6b4a2e")), (6, hexc("f4ead6")), (7, hexc("f4ead6")), (8, hexc("8a5a32")), (9, hexc("f4ead6")), (10, hexc("a0703c"))):
-        for x in range(3, 13):
-            c.p(x, y, shade(col, 1.08 - 0.02 * (x - 3)))
-    for x in (4, 6, 8, 10):
-        c.p(x, 5, hexc("4a2a16"))
-    c.outline()
-    c.save("item/tiramisu")
-
-
-item_from_feast()
 
 
 # ---------------------------------------------------------------- effect icons (18x18)
