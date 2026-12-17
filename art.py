@@ -336,11 +336,11 @@ SLAB = [
 "..LLLLLLLLLLR...",
 "................",
 "................"]
-def slab(top, left, right, deco):
+def slab(top, left, right, deco, edge=0.42, lip=1.18):
     c = C()
-    paint(c, SLAB, {"T": top, "L": left, "R": right, "E": shade(left, 1.18)}, lambda x, y: 1.1 - 0.02 * x)
+    paint(c, SLAB, {"T": top, "L": left, "R": right, "E": shade(left, lip)}, lambda x, y: 1.1 - 0.02 * x)
     deco(c)
-    c.outline()
+    c.outline(f=edge)
     return c
 
 def brownie_deco(c):
@@ -371,30 +371,30 @@ def cake_deco(c):
         c.p(x, 11, hexc("9a5a32"))
 
 # ---- pancakes: a stack of three, chocolate-coffee syrup running down, a dollop of cream, a plate
-CAKES = [
+CAKES = [   # brew.10: three pancakes as lenses (lit golden edge over a shadowed underside), syrup running down two sides
 "................",
 "................",
 "................",
-"................",
-".......wW.......",
+".......Ww.......",
 "......WWWw......",
-"....sTTsssTTs...",
-"..TTssSSSSsTTT..",
-".PPPsPPPPPPsPPP.",
-".pppspppppppspp.",
-".QQQQQQQQQQQsQQ.",
-".qqqqqqqqqqqqsq.",
-".PPPPPPPPPPPPPP.",
-".pppppppppppppp.",
+".....WWcWWw.....",
+"...TTsSSSSsTT...",
+"..PPPsPPPPPsPPP.",
+"...pppspppppsp..",
+"..QQQQsQQQQQsQQ.",
+"...qqqqqqqqqqq..",
+"..PPPPPPPPPPPPP.",
+"...ppppppppppp..",
+".DDDDDDDDDDDDDD.",
 "DDDDDDDDDDDDDDDD",
 ".dddddddddddddd."]
 def pancakes():
     c = C()
-    paint(c, CAKES, {"P": hexc("8a5634"), "p": hexc("5e3a22"), "Q": hexc("9c6640"), "q": hexc("6a4228"), "T": hexc("b07a4a"),
-                     "S": hexc("3b2314"), "s": hexc("4a2a16"), "W": hexc("fbf7ef"), "w": hexc("e2d6c2"),
+    paint(c, CAKES, {"P": hexc("a06c3e"), "p": hexc("5a3620"), "Q": hexc("b07a48"), "q": hexc("643e24"), "T": hexc("c08e5c"),
+                     "S": hexc("3b2314"), "s": hexc("4a2a16"), "W": hexc("fbf7ef"), "w": hexc("e2d6c2"), "c": hexc("6b4128"),
                      "D": hexc("eceae4"), "d": hexc("b8b4ac")}, lambda x, y: 1.1 - 0.018 * x)
-    c.p(7, 7, hexc("6b4128"))      # shine on the syrup
-    c.outline()
+    c.p(7, 6, hexc("7a4c2c"))      # shine on the syrup
+    c.outline(f=0.55)
     return c
 
 # ---- cascara: dried coffee-cherry husks, curled and wrinkled, red-brown with a paler, ochre inside
@@ -419,7 +419,7 @@ def cascara():
 
 
 steak().save("item/coffee_rubbed_steak")
-slab(hexc("74452a"), hexc("4a2a18"), hexc("341c0e"), brownie_deco).save("item/espresso_brownie")   # brew.9: lifted for the dark hotbar
+slab(hexc("74452a"), hexc("4a2a18"), hexc("341c0e"), brownie_deco, edge=0.6, lip=1.55).save("item/espresso_brownie")   # brew.9: lifted for the dark hotbar; brew.10: a lit crust edge and a softer outline
 slab(hexc("a06c3a"), hexc("e8bc84"), hexc("b88a58"), cake_deco).save("item/coffee_cake")
 pancakes().save("item/mocha_pancakes")
 cascara().save("item/cascara")
