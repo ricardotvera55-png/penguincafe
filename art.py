@@ -941,7 +941,9 @@ s.save("block/cezve")
 s = C()
 for y in range(16):
     for x in range(16):
-        s.p(x, y, shade(hexc("6a4428"), 1.15 if y % 4 == 0 else (0.88 if (x + y) % 5 == 0 else 1.0)))
+        g = (y + int(round(1.2 * math.sin(x * 0.55 + y * 1.3)))) % 3      # brew.7: wavy grain along the handle
+        s.p(x, y, shade(hexc("6a4428"), 1.12 if g == 0 else (0.86 if g == 2 else 1.0)))
+s.p(4, 6, hexc("4a2c18")); s.p(5, 6, hexc("3a2210")); s.p(11, 12, hexc("4a2c18"))   # knots
 s.save("block/cezve_handle")
 
 # inside the cezve: dark tinned copper when empty, foaming coffee when the cups are ready
@@ -1002,7 +1004,9 @@ s.save("block/cafe_table_wood")
 s = C()
 for y in range(16):
     for x in range(16):
-        s.p(x, y, shade(hexc("2e2e33"), 1.4 if x % 8 == 1 else (0.8 if x % 8 == 6 else 1.0)))
+        # brew.7: wrought iron, a polished streak where the pole shows it (columns 7-8) and on the foot
+        f = {7: 1.55, 8: 1.12, 2: 1.25, 12: 1.2, 13: 0.85}.get(x, 1.0)
+        s.p(x, y, shade(hexc("2e2e33"), f * (1.06 if y % 5 == 0 else 1.0)))
 s.save("block/cafe_table_metal")
 
 # tiramisu block: cocoa-dusted top, layered side

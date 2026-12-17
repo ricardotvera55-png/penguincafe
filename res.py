@@ -88,6 +88,7 @@ moka = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
                      el([5, 9, 6.5], [11, 9.5, 9.5], "#pot"), el([6.5, 9, 5], [9.5, 9.5, 11], "#pot"),
                      el([6, 9.5, 6.5], [10, 10, 9.5], "#pot"), el([6.5, 9.5, 6], [9.5, 10, 10], "#pot"),
                      el([7.5, 10, 7.5], [8.5, 11, 8.5], "#handle"),
+                     el([4.3, 2, 7.5], [5, 3, 8.5], "#pot"),   # brew.7: the safety valve on the boiler
                      el([7, 7.5, 3.5], [9, 9, 4.5], "#pot"), el([7.5, 8.5, 2.7], [8.5, 9.2, 3.5], "#pot"),
                      el([11.5, 5.5, 7.5], [13, 6.5, 8.5], "#handle"), el([12, 5.5, 7.5], [13, 9, 8.5], "#handle"), el([11.5, 8, 7.5], [12, 9, 8.5], "#handle")],
         "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 1, 0], "scale": [1.2, 1.2, 1.2]},
