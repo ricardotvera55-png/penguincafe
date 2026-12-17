@@ -5,6 +5,9 @@ brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
 they border (darker), not one flat brown.
 
+brew.5: every other drink in its own vessel (hand(): a bombón glass with a spoon, egg coffee in its hot-water bowl,
+a cascara tea mug, a dalgona cloud, cold brew on the rocks, her Cosmic Latte, a penguin affogato in a coupe).
+
 brew.4 (polish): his Caramel Magic Latte and her Cosmic London Fog drawn pixel by pixel (draw_map), the steak, brownie,
 coffee cake, pancakes and cascara redrawn (paint); new icons for Caramel Focus (his latte), Perked Up, Ristretto Rush,
 and the bird and fish omens."""
@@ -248,87 +251,6 @@ GLASS = (214, 236, 242, 150)
 GLASS_DK = (150, 186, 198, 190)
 
 
-def glass(name, layers, top=None, ice=False, stars=None, drizzle=None, sparkles=None, float_bits=None, rise=0, cream=None, beads=False):
-    """layers: (rows, colour) from the bottom; where two meet they blend a little."""
-    c = C()
-    xl, xr = 4, 11
-    ytop, ybot = 2 + rise, 14
-    for y in range(ytop, ybot + 1):
-        c.p(xl, y, GLASS); c.p(xr, y, GLASS_DK)
-    c.rect(xl, ybot, xr, ybot, GLASS_DK)
-    c.rect(xl + 1, ybot - 1, xr - 1, ybot - 1, (226, 242, 246, 170))   # the thick glass foot
-    c.rect(xl, ytop, xr, ytop, (240, 250, 252, 170))                   # rim
-    rows = []
-    for h, col in layers:
-        rows += [col] * h
-    y = ybot - 2
-    for i, col in enumerate(rows):
-        if y <= ytop:
-            break
-        if i + 1 < len(rows) and rows[i + 1] != col:
-            col = mix(col, rows[i + 1], 0.35)
-        ramp = body_ramp(col, xr - xl - 1)
-        for x in range(xl + 1, xr):
-            c.p(x, y, ramp[x - xl - 1])
-        y -= 1
-    surface = y
-    if top:
-        c.rect(xl + 1, surface, xr - 1, surface, top)
-        c.p(xl + 1, surface, shade(top, 1.08))
-        c.p(xr - 1, surface, shade(top, 0.85))
-    if cream:
-        cr, crs = cream
-        c.rect(xl + 1, surface, xr - 1, surface, cr)
-        c.rect(xl + 1, surface - 1, xr - 1, surface - 1, cr)
-        c.rect(xl + 2, surface - 2, xr - 2, surface - 2, cr)
-        c.rect(xl + 3, surface - 3, xr - 3, surface - 3, cr)
-        for (x, yy) in ((xr - 1, surface), (xr - 2, surface - 1), (xr - 1, surface - 1), (xr - 3, surface - 2)):
-            c.p(x, yy, crs)
-        c.p(xl + 2, surface - 1, shade(cr, 1.05))
-    if ice:
-        for (x, yy, w) in ((5, surface + 1, 2), (8, surface + 3, 2), (6, surface + 6, 2)):
-            c.rect(x, yy, x + w - 1, yy + w - 1, (226, 246, 255, 235))
-            c.p(x, yy, (255, 255, 255, 255))
-            c.p(x + w - 1, yy + w - 1, (170, 210, 228, 235))
-    if float_bits:
-        for (x, yy, col) in float_bits:
-            c.p(x, surface + yy, col)
-    if stars:
-        for (x, yy, col) in stars:
-            c.p(x, yy, col)
-    if drizzle:
-        drizzle(c, surface)
-    # the shine on the glass
-    for yy in range(ytop + 2, ybot - 3):
-        if yy != ytop + 5:
-            c.blend(xl + 1, yy, (255, 255, 255, 80))
-    c.blend(xl + 2, ytop + 3, (255, 255, 255, 70))
-    if beads:
-        for (x, yy) in ((xr, 6), (xl, 10), (xr, 11)):
-            c.p(x, yy, (240, 252, 255, 230))
-    c.outline(minalpha=120)
-    if sparkles:
-        for (x, yy, col, big) in sparkles:
-            sparkle(c, x, yy, col, big)
-    c.save("item/" + name)
-
-
-glass("egg_coffee", [(6, hexc("3b2314")), (3, hexc("f4d06f"))], top=hexc("fbe7a6"),
-      float_bits=[(7, 0, hexc("c8925a")), (9, 0, hexc("c8925a"))])
-glass("cafe_bombon", [(4, hexc("efe1bd")), (5, hexc("3b2314"))], top=hexc("6b4a2e"))
-glass("dalgona_coffee", [(5, hexc("f3f0ea")), (2, hexc("e6d2b8"))], cream=(hexc("d39a5e"), hexc("b47c45")), rise=1)
-glass("cascara_tea", [(8, hexc("c0602e", 225))], top=hexc("d8854e", 230),
-      float_bits=[(6, 2, hexc("8c2f1e")), (9, 4, hexc("8c2f1e")), (7, 6, hexc("6a2316"))])
-glass("cold_brew_of_focus", [(9, hexc("3e2a1e"))], top=hexc("6b4a32"), ice=True, beads=True,
-      sparkles=[(13, 4, hexc("bfefff"), False)])
-
-# her Cosmic Latte: the colour of the universe on top, deep space underneath, a few stars
-COSMIC = [(3, hexc("2a1a5e")), (2, hexc("5a3a8c")), (2, hexc("b48ab8")), (2, hexc("f2e3c6"))]
-glass("cosmic_latte", COSMIC, top=hexc("fff4dc"),
-      stars=[(6, 12, hexc("fff6b0")), (9, 11, hexc("cfe0ff")), (7, 10, hexc("fff6b0")), (9, 9, hexc("ffffff"))],
-      sparkles=[(13, 4, hexc("ffe9a8"), True), (2, 9, hexc("b9a6ff"), False)])
-
-
 def draw_map(c, rows, pal, ramp=""):
     """Hand-placed pixels: one string per row, '.' is empty; letters in ramp get the light-from-the-left ramp."""
     shades = {5: 1.12, 6: 1.04, 7: 1.0, 8: 0.95, 9: 0.88, 10: 0.78}
@@ -468,7 +390,8 @@ def ink():
     c.rect(6, 6, 9, 7, hexc("1c0f07"))
     c.rect(6, 5, 9, 5, hexc("a8794e"))
     c.rect(5, 11, 10, 12, hexc("e8d7b0"))         # the label
-    c.p(6, 11, hexc("6b4a2e")); c.p(7, 12, hexc("6b4a2e")); c.p(9, 11, hexc("6b4a2e"))
+    for (x, y) in ((6, 11), (7, 11), (8, 11), (6, 12), (7, 12)):   # brew.5: lines of writing on the label
+        s_ = hexc("6b4a2e"); c.p(x, y, s_)
     c.blend(5, 9, (255, 255, 255, 120))
     for i, (x, y) in enumerate(((10, 4), (11, 3), (12, 2), (13, 1))):   # a quill
         c.p(x, y, hexc("f4efe6") if i else hexc("3b2314"))
@@ -557,18 +480,8 @@ def ham_mound(c):
     c.rect(11, 3, 12, 4, hexc("efe8dc"))
 
 
-def affogato_mound(c):
-    c.rect(5, 4, 10, 8, hexc("f6f1e7"))
-    c.rect(6, 3, 9, 3, hexc("f6f1e7"))
-    c.rect(5, 7, 10, 8, hexc("6b4a2e"))
-    c.p(5, 6, hexc("6b4a2e")); c.p(10, 6, hexc("4a2a16"))
-    c.p(6, 5, hexc("2a1a12")); c.p(9, 5, hexc("2a1a12")); c.p(7, 6, hexc("f0a030")); c.p(8, 6, hexc("f0a030"))
-    c.p(6, 3, (255, 255, 255, 255))
-
-
 bowl_food("tiramisu_slice", tiramisu_mound)
 bowl_food("coffee_glazed_ham", ham_mound)
-bowl_food("penguin_affogato", affogato_mound)
 
 
 # ---------------------------------------------------------------- brew.4 food, hand-placed
@@ -721,6 +634,189 @@ slab(hexc("62391f"), hexc("3a2012"), hexc("26140a"), brownie_deco).save("item/es
 slab(hexc("c08a56"), hexc("e0b47c"), hexc("b88a58"), cake_deco).save("item/coffee_cake")
 pancakes().save("item/mocha_pancakes")
 cascara().save("item/cascara")
+
+
+# ---------------------------------------------------------------- brew.5 drinks, each in its own vessel
+GL = {"G": GLASS, "g": GLASS_DK, "f": GLASS_DK, "r": (240, 250, 252, 190)}
+
+
+def left_lit(x0, x1, hi=1.12, lo=0.8):
+    return lambda x, y: hi - (hi - lo) * min(1, max(0, (x - x0) / max(1, x1 - x0)))
+
+
+def hand(name, rows, pal, light=None, shine=(), shine_x=5, post=None, minalpha=120, save=True):
+    c = C(len(rows[0]), len(rows))
+    paint(c, rows, dict(GL, **pal), light)
+    for y in shine:
+        c.blend(shine_x, y, (255, 255, 255, 85))
+    c.outline(minalpha=minalpha)
+    if post:
+        post(c)
+    if save:
+        c.save("item/" + name)
+    return c
+
+
+def wisps(pts, col=(255, 255, 255)):
+    def draw(c):
+        for (x, y, a) in pts:
+            if c.get(x, y)[3] == 0:
+                c.p(x, y, col + (a,))
+    return draw
+
+
+# Café Bombón: a short glass, condensed milk under espresso, a long spoon to stir them
+hand("cafe_bombon", [
+    "................",
+    "................",
+    "............s...",
+    "...........s....",
+    "..........s.....",
+    "....rrrrrsrr....",
+    "....GCCCsCCg....",
+    "....GEEEsEEg....",
+    "....GEEEEEEg....",
+    "....GEEEEEEg....",
+    "....GeeeeeeG....",
+    "....GMMMMMMg....",
+    "....GMMMMMMg....",
+    "....GMMMMMMg....",
+    "....ffffffff....",
+    "................"],
+    {"C": hexc("c8925a"), "E": hexc("3b2314"), "e": hexc("8a6a4a"), "M": hexc("f2e4c0"), "s": hexc("cfd4da")},
+    left_lit(5, 10), shine=(8, 9, 12))
+
+# Vietnamese egg coffee: a cup of coffee under golden whipped egg, standing in a bowl of hot water to keep it warm
+hand("egg_coffee", [
+    "................",
+    "................",
+    "................",
+    "................",
+    "......YYYY......",
+    ".....YYcYYYy....",
+    "....YYYYYcYYy...",
+    "....WWWWWWWW....",
+    "....WWWWWWWWh...",
+    "....WWWWWWWW.h..",
+    ".BBwwWWWWWWwwBB.",
+    ".BBBBBBBBBBBBBB.",
+    "..bbbbbbbbbbbb..",
+    "...BBBBBBBBBB...",
+    ".....BBBBBB.....",
+    "................"],
+    {"Y": hexc("f6d880"), "y": hexc("d8b058"), "c": hexc("8a5a34"), "W": hexc("f4f0e8"), "h": hexc("d8d2c6"),
+     "B": hexc("eef0f2"), "b": hexc("4a78b8"), "w": (170, 210, 232, 255)},
+    left_lit(2, 13), post=wisps(((6, 1, 120), (7, 2, 160), (6, 3, 190), (10, 1, 120), (9, 2, 160), (10, 3, 190))))
+
+# Cascara tea: a glass mug of ruby-amber tea, husks floating in it, steam
+hand("cascara_tea", [
+    "................",
+    "................",
+    "................",
+    "................",
+    "...rrrrrrrr.....",
+    "...GTkTTTTg.....",
+    "...GAAAAAAgHH...",
+    "...GAAAAkAg..H..",
+    "...GAAAAAAg..H..",
+    "...GAkAAAAgHH...",
+    "...GAAAAAAg.....",
+    "...GAAAAkAg.....",
+    "...GAAAAAAg.....",
+    "...ffffffff.....",
+    "................",
+    "................"],
+    {"T": hexc("e8925a"), "A": hexc("b8542a", 235), "k": hexc("6a1e12"), "H": (196, 226, 234, 220)},
+    left_lit(4, 9), shine=(6, 7, 9, 10), shine_x=4,
+    post=wisps(((5, 1, 120), (6, 2, 160), (5, 3, 190), (8, 0, 100), (9, 1, 140), (8, 2, 170))))
+
+# Dalgona: a cloud of whipped coffee heaped on iced milk, coffee bleeding down into the milk
+hand("dalgona_coffee", [
+    "................",
+    "................",
+    ".....LD.LDd.....",
+    "....LDDDDDDd....",
+    "...LDDLDDDDDd...",
+    "...DDDDDDDDdd...",
+    "....GDDdDDdg....",
+    "....GMDMMDMg....",
+    "....GMMMMMMg....",
+    "....GMMMIiMg....",
+    "....GMMMiiMg....",
+    "....GMMMMMMg....",
+    "....GMIiMMMg....",
+    "....GMMMMMMg....",
+    "....ffffffff....",
+    "................"],
+    {"D": hexc("d39a5e"), "d": hexc("a8703c"), "L": hexc("f0c890"), "M": hexc("f4f0e8"), "I": hexc("ffffff"),
+     "i": hexc("d6eaf2")},
+    left_lit(5, 10), shine=(10, 13))
+
+# Cold Brew of Focus: a tall tumbler, big ice, beads of cold on the glass, a frosty spark
+hand("cold_brew_of_focus", [
+    "................",
+    "................",
+    "....rrrrrrrr....",
+    "....GSSSSSSg....",
+    "....GCIICCCg....",
+    "....GCIiCCCg....",
+    "....GCCCCCCb....",
+    "....GCCCCIIg....",
+    "....GCCCCIig....",
+    "....bCCCCCCg....",
+    "....GCCIICCg....",
+    "....GCCIiCCb....",
+    "....GCCCCCCg....",
+    "....GCCCCCCg....",
+    "....ffffffff....",
+    "................"],
+    {"S": hexc("6b4a32"), "C": hexc("3a2618"), "I": (232, 248, 255, 240), "i": (176, 214, 232, 240), "b": (240, 252, 255, 255)},
+    left_lit(5, 10), shine=(5, 6, 9, 12), post=lambda c: sparkle(c, 13, 2, hexc("bfefff"), True))
+
+# Cosmic Latte (hers): the colour of the universe as foam, sinking through dawn pinks into deep space, a gold star afloat
+hand("cosmic_latte", [
+    "................",
+    "........y.......",
+    ".......yYy......",
+    "....rrrrYrrr....",
+    "....GOOOOOOg....",
+    "....GPPPPPPg....",
+    "....GQQQQQQg....",
+    "....GVVVVVVg....",
+    "....GVVsVVVg....",
+    "....GNNNNNbg....",
+    "....GNsNNNNg....",
+    "....GKKKbKKg....",
+    "....GKKKKKsg....",
+    "....GKbKKKKg....",
+    "....ffffffff....",
+    "................"],
+    {"O": hexc("fff4dc"), "P": hexc("f2d4c8"), "Q": hexc("c8a0c8"), "V": hexc("7a58b0"), "N": hexc("4a3290"),
+     "K": hexc("261a5a"), "s": hexc("fff6b0"), "b": hexc("cfe0ff"), "Y": hexc("ffe08a"), "y": hexc("e0b040")},
+    left_lit(5, 10), shine=(5, 6, 8, 10),
+    post=lambda c: (sparkle(c, 13, 5, hexc("ffe9a8"), True), sparkle(c, 2, 10, hexc("b9a6ff"), False)))
+
+# Penguin Affogato: a penguin of ice cream in a glass coupe, espresso poured round it
+hand("penguin_affogato", [
+    "................",
+    "................",
+    "......KKKK......",
+    ".....KKKKKK.....",
+    ".....KWWWWK.....",
+    ".....KeWWeK.....",
+    ".....KWooWK.....",
+    "....kKWWWWKk....",
+    "..rCEEWWWWEECr..",
+    "..GEEEEEEEEEEg..",
+    "...GEEEEEEEEg...",
+    "....GggggggG....",
+    "......Gg........",
+    "......Gg........",
+    "....ffffffff....",
+    "................"],
+    {"K": hexc("2a2a36"), "k": hexc("1a1a24"), "W": hexc("fbf8f2"), "e": hexc("101018"), "o": hexc("f0a030"),
+     "C": hexc("c8925a"), "E": hexc("3b2314")},
+    left_lit(3, 12), post=lambda c: c.p(6, 4, (255, 255, 255, 255)))
 
 
 # ---------------------------------------------------------------- block textures
