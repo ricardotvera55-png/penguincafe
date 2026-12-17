@@ -643,12 +643,12 @@ demitasse("turkish_coffee", dict(CUP, C=hexc("7a5434"), c=hexc("5a3a22"), E=hexc
 hand("mocha", [
     "................",
     ".......Ww.......",
-    "......WWWw......",
-    ".....WcWWcw.....",
-    "....WWWWcWWw....",
-    "...WcWWWWWcWw...",
-    "..MMMMMMMMMMM...",
-    "..MBBBBBBBBBMhh.",
+    "......WcWw......",
+    ".....WWWccw.....",
+    "....WcWWWWWw....",
+    "...WWccWWWccw...",
+    "..mmmmmmmmmmm...",
+    "..MMMMMMMMMMMhh.",
     "..MMMMMMMMMMM..h",
     "..MMMMMMMMMMM..h",
     "..MMMMMMMMMMMhh.",
@@ -657,8 +657,8 @@ hand("mocha", [
     "..ssssssssssss..",
     "................",
     "................"],
-    dict(SAUCER, W=hexc("fdf8ee"), w=hexc("e2d6c2"), c=hexc("5a3520"), M=hexc("f4f0e8"), B=hexc("8a5a34"), h=hexc("d8d2c6")),
-    left_lit(2, 12))
+    dict(SAUCER, W=hexc("fdf8ee"), w=hexc("e2d6c2"), c=hexc("5a3520"), m=hexc("b88458"), M=hexc("8e5c3a"), h=hexc("74482c")),
+    left_lit(2, 12, 1.22, 0.78))   # brew.9: a cocoa mug (the white one merged with the cream and its band read as a moustache)
 
 # beans: plump, lit from the top left, the crease running down the middle
 BEAN = [".LLB.",
@@ -756,7 +756,8 @@ potion("ristretto_elixir", VIAL, hexc("2e1609"), hexc("f0a040"), ((5, 10), (6, 1
 
 
 def grounds():
-    """Spent grounds: a damp, crumbly mound (lit from the top left, darker and wetter at the foot), crumbs round it."""
+    """Spent grounds: a damp, grainy mound (two-tone dither, lit top left, wet and dark at the foot),
+    a pressed dent on top and crumbs that rolled away.  brew.9: more grain and light so it is not a flat dome."""
     c = C()
     r = random.Random(7)
     for y in range(4, 15):
@@ -764,16 +765,18 @@ def grounds():
             dx, dy = (x + 0.5 - 8) / 7.0, (14.5 - y) / 9.5
             if dx * dx + dy * dy > 1 or dy < 0:
                 continue
-            f = 1.05 + 0.35 * dy - 0.25 * dx - (0.18 if y >= 13 else 0) + (r.random() - 0.5) * 0.35
+            f = 1.0 + 0.55 * dy - 0.35 * dx - (0.22 if y >= 13 else 0)
+            f *= 1.12 if (x + y) % 2 else 0.9                  # coarse grain
+            f *= 1 + (r.random() - 0.5) * 0.2
             c.p(x, y, shade(hexc("4a3020"), f))
-    for _ in range(6):
-        x, y = r.randint(5, 10), r.randint(6, 11)
-        c.p(x, y, hexc("7a5638"))                     # dry crumbs on top
-    for _ in range(5):
-        x, y = r.randint(4, 12), r.randint(9, 13)
-        c.p(x, y, hexc("24160c"))                     # wet clumps
+    for (x, y) in ((7, 7), (8, 7), (9, 8)):
+        c.p(x, y, hexc("2a1a10"))                     # pressed dent
+    for (x, y) in ((7, 8), (8, 8)):
+        c.p(x, y, hexc("8a6444"))                     # its lit lower lip
+    for (x, y) in ((5, 6), (10, 6), (4, 9), (6, 5), (11, 9)):
+        c.p(x, y, hexc("9a7450"))                     # dry crumbs catching the light
     c.outline()
-    for (x, y) in ((1, 14), (14, 13), (15, 14)):
+    for (x, y) in ((1, 14), (14, 13), (15, 14), (2, 13)):
         c.p(x, y, hexc("3a2416"))                     # crumbs that rolled away
     c.save("item/spent_coffee_grounds")
 
@@ -963,18 +966,19 @@ hand("pumpkin_spice_latte", [
     ".....WWWWcw.....",
     "....WcWWWWWw....",
     "...WWWWcWWcWw...",
-    "..MMMMMMMMMMM...",
-    "..MBBBBBBBBBMhh.",
-    "..MMMMMMMMMMM..h",
-    "..MMMMMMMMMMM..h",
-    "..MMMMMMMMMMMhh.",
-    "...MMMMMMMMM....",
+    "..mmmmmmmmmmm...",
+    "..MMMgMMMgMMMhh.",
+    "..MMMgMMMgMMM..h",
+    "..MMMgMMMgMMM..h",
+    "..MMMgMMMgMMMhh.",
+    "...MMgMMMgMM....",
     ".SSSSSSSSSSSSSS.",
     "..ssssssssssss..",
     "................",
     "................"],
-    dict(SAUCER, W=hexc("fdf8ee"), w=hexc("e2d6c2"), c=hexc("b0602a"), M=hexc("e88a3c"), B=hexc("8a4a24"), h=hexc("c06a2a")),
-    left_lit(2, 12))
+    dict(SAUCER, W=hexc("fdf8ee"), w=hexc("e2d6c2"), c=hexc("b0602a"), m=hexc("f6b070"), M=hexc("e88a3c"),
+         g=hexc("c0682c"), h=hexc("c06a2a")),
+    left_lit(2, 12))   # brew.9: pumpkin ribs down the mug instead of a band that read as a moustache
 
 # Greek Frappé: a tall glass, a thick cold foam over the coffee, ice, a striped straw
 hand("greek_frappe", [
@@ -1242,7 +1246,27 @@ save_img(recolor_by(fd("block/honey_glazed_ham_details"), ham_rule), "block/coff
 save_img(recolor_by(fd("item/honey_glazed_ham_block"), ham_rule), "item/coffee_glazed_ham_block")
 save_img(recolor_by(fd("block/apple_pie_top"), pie_rule), "block/coffee_cake_top")
 save_img(recolor_by(fd("block/apple_pie_inner"), pie_rule), "block/coffee_cake_inner")
-save_img(recolor_by(fd("item/apple_pie_slice"), pie_rule), "item/coffee_cake_slice")
+# brew.9: the recoloured pie slice was a blob; a wedge cut from the coffee cake, streusel on top, a cinnamon ribbon inside
+hand("coffee_cake_slice", [
+    "................",
+    "................",
+    "................",
+    "................",
+    "...........TtT..",
+    "........TtTTTTe.",
+    ".....TTtTTtTTeee",
+    "..TtTTTTTtTTeeee",
+    ".SSSSSSSSSSSeeee",
+    ".SSSSSSSSSSSeeee",
+    ".CcCCcCCcCCceeee",
+    ".SSSSSSSSSSSeeee",
+    ".SSSSSSSSSSSeee.",
+    ".bbbbbbbbbbbee..",
+    "................",
+    "................"],
+    {"T": hexc("e2b070"), "t": hexc("9a5c30"), "S": hexc("f0cc8a"), "C": hexc("a0643a"), "c": hexc("7a4424"),
+     "b": hexc("c08a50"), "e": hexc("b47a48")},
+    left_lit(1, 12, 1.1, 0.88))
 
 
 # ---------------------------------------------------------------- effect icons (18x18)
