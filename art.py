@@ -622,8 +622,8 @@ for y in range(16):
     for x in range(16):
         band = 1.25 if x in (6, 7) else (1.1 if x in (5, 8) else (0.82 if x >= 10 else 1.0))
         s.p(x, y, shade(hexc("c06a3a"), band * (1 + (r.random() - 0.5) * 0.12)))
-for (x, y) in ((2, 12), (9, 13), (13, 11), (4, 14), (11, 13), (7, 12)):
-    s.p(x, y, shade(hexc("c06a3a"), 1.35)); s.p(x + 1, y + 1, shade(hexc("c06a3a"), 0.75))
+for (x, y) in ((2, 12), (9, 13), (13, 11), (4, 14), (11, 13), (7, 12)):   # soft hammer dents (lit top, shaded bottom)
+    s.p(x, y, shade(s.get(x, y), 1.12)); s.p(x, y + 1, shade(s.get(x, y + 1), 0.92))
 for x in range(16):
     s.p(x, 10, hexc("e0b050")); s.p(x, 15, hexc("7a3a1c"))
 s.save("block/cezve")
@@ -666,11 +666,11 @@ for y in range(16):
         cloth.p(x, y, col)
 cloth.save("block/cafe_table_top")
 drape = C()
-for y in range(5):
+for y in range(16):
     for x in range(16):
-        if y == 4 and x % 4 in (0, 3):
+        if y >= 2 or (y == 1 and x % 4 in (0, 3)):
             continue
-        drape.p(x, y, shade(cloth.get(x, y), 0.92 - 0.04 * y))
+        drape.p(x, y, shade(cloth.get(x, y), 0.9 - 0.06 * y))
 drape.save("block/cafe_table_drape")
 s = solid(hexc("6a4428"), 0.1, 5)
 for y in range(16):

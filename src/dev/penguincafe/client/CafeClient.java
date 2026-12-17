@@ -89,6 +89,23 @@ public final class CafeClient {
                 ir.renderStatic(s, ItemDisplayContext.FIXED, above, overlay, ps, buf, lv, (int) be.getBlockPos().asLong() + i);
                 ps.popPose();
             }
+            till(be, ps, buf, above, overlay);
+        }
+
+        // brew.3: the till's emeralds lie flat in the middle of the cloth, one to three by how full it is
+        private static final ItemStack EMERALD = new ItemStack(net.minecraft.world.item.Items.EMERALD);
+        static void till(CafeTable.Tile be, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
+            int n = be.till() <= 0 ? 0 : be.till() < 8 ? 1 : be.till() < 24 ? 2 : 3;
+            var ir = Minecraft.getInstance().getItemRenderer();
+            for (int k = 0; k < n; k++) {
+                ps.pushPose();
+                ps.translate(0.5 + (k - 1) * 0.06, 1.005 + k * 0.012, 0.5 + (k % 2) * 0.05);
+                ps.mulPose(Axis.YP.rotationDegrees(25 + 50 * k));
+                ps.mulPose(Axis.XP.rotationDegrees(90));
+                ps.scale(0.26F, 0.26F, 0.26F);
+                ir.renderStatic(EMERALD, ItemDisplayContext.FIXED, light, overlay, ps, buf, be.getLevel(), (int) be.getBlockPos().asLong() + 31 + k);
+                ps.popPose();
+            }
         }
 
         /** The cups stand above the block: keep drawing them while only the top of the table is on screen. */

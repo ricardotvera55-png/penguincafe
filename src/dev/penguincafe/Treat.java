@@ -78,6 +78,14 @@ public class Treat extends Item {
         return d == null ? null : d.getUnsafe();
     }
 
+    /** brew.3: a penguin's brew wears its quality in its name's colour: Good green, Fine aqua, Masterwork gold. */
+    static final ChatFormatting[] TIER = {null, ChatFormatting.GREEN, ChatFormatting.AQUA, ChatFormatting.GOLD};
+    @Override public Component getName(ItemStack s) {
+        Component n = super.getName(s);
+        int q = quality(s);
+        return q > 0 ? n.copy().withStyle(TIER[q]) : n;
+    }
+
     /** brew.3: a penguin's Masterwork cup shimmers like an enchanted item. */
     @Override public boolean isFoil(ItemStack s) { return quality(s) >= 3 || super.isFoil(s); }
 
@@ -153,7 +161,9 @@ public class Treat extends Item {
         int q = quality(s);
         if (q > 0) {
             String who = brewer(s);
-            t.add(Component.literal("★".repeat(q) + " " + QUALITY[q] + " brew" + (who.isEmpty() ? "" : " by " + who)).withStyle(ChatFormatting.GOLD));
+            t.add(Component.literal("★".repeat(q)).withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal("☆".repeat(3 - q)).withStyle(ChatFormatting.DARK_GRAY))
+                    .append(Component.literal(" " + QUALITY[q] + " brew" + (who.isEmpty() ? "" : " by " + who)).withStyle(TIER[q])));
         }
         for (String l : lines) t.add(Component.literal(l).withStyle(ChatFormatting.GRAY));
         if (q > 0) t.add(Component.literal("Lasts " + (20 * q) + "% longer" + (mana > 0 ? ", " + (25 * q) + "% more mana" : "")

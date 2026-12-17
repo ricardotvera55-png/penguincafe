@@ -140,6 +140,8 @@ public final class CafeTable extends BaseEntityBlock {
         public Tile(BlockPos pos, BlockState s) { super(PenguinCafe.CAFE_TILE.get(), pos, s); }
 
         int count() { int n = 0; for (ItemStack s : stacks) if (!s.isEmpty()) n++; return n; }
+        /** brew.3: for the table's renderer (the emeralds lie in the middle of the cloth). */
+        public int till() { return till; }
 
         void sync() {
             setChanged();

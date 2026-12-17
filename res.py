@@ -79,9 +79,15 @@ def el(frm, to, tex, **kw):
 
 moka = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
         "textures": {"particle": f"{NS}:block/moka_pot", "pot": f"{NS}:block/moka_pot", "handle": f"{NS}:block/moka_pot_handle"},
-        "elements": [el([5, 0, 5], [11, 4, 11], "#pot"), el([6, 4, 6], [10, 5, 10], "#pot"), el([5, 5, 5], [11, 9, 11], "#pot"),
-                     el([6, 9, 6], [10, 10, 10], "#pot"), el([7.5, 10, 7.5], [8.5, 11, 8.5], "#handle"),
-                     el([7, 8, 4], [9, 9, 5], "#pot"), el([11, 5.5, 7.5], [13, 8.5, 8.5], "#handle"), el([12, 5.5, 7.5], [13, 6.5, 8.5], "#handle")],
+        # brew.3: eight-sided (two crossed boxes per chamber), the waist where the halves screw together, a lid with a
+        # black knob, a pointed spout at the front and the black handle at the side
+        "elements": [el([5, 0, 6], [11, 4, 10], "#pot"), el([6, 0, 5], [10, 4, 11], "#pot"),
+                     el([6, 4, 6.5], [10, 5, 9.5], "#pot"), el([6.5, 4, 6], [9.5, 5, 10], "#pot"),
+                     el([5, 5, 6], [11, 9, 10], "#pot"), el([6, 5, 5], [10, 9, 11], "#pot"),
+                     el([6, 9, 6.5], [10, 10, 9.5], "#pot"), el([6.5, 9, 6], [9.5, 10, 10], "#pot"),
+                     el([7.5, 10, 7.5], [8.5, 11, 8.5], "#handle"),
+                     el([7, 7.5, 4], [9, 9, 5], "#pot"), el([7.5, 8.5, 3.2], [8.5, 9.2, 4], "#pot"),
+                     el([11, 5.5, 7.5], [13, 6.5, 8.5], "#handle"), el([12, 5.5, 7.5], [13, 9, 8.5], "#handle"), el([11, 8, 7.5], [12, 9, 8.5], "#handle")],
         "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 1, 0], "scale": [1.2, 1.2, 1.2]},
                     "ground": {"translation": [0, 3, 0], "scale": [0.6, 0.6, 0.6]},
                     "fixed": {"scale": [1, 1, 1]},
@@ -101,16 +107,16 @@ def cezve_model(inside):
 
 w(os.path.join(A, "models", "block", "cezve.json"), cezve_model("cezve_inside"))
 w(os.path.join(A, "models", "block", "cezve_full.json"), cezve_model("coffee_inside"))
-DRAPE = {"uv": [0, 0, 16, 4], "texture": "#drape"}
+DRAPE = {"uv": [0, 0, 16, 2], "texture": "#drape"}
 table = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
          "textures": {"particle": f"{NS}:block/cafe_table_wood", "top": f"{NS}:block/cafe_table_top", "wood": f"{NS}:block/cafe_table_wood",
                       "metal": f"{NS}:block/cafe_table_metal", "drape": f"{NS}:block/cafe_table_drape"},
-         "elements": [el([0, 13, 0], [16, 16, 16], "#top", down="#wood"), el([7, 1, 7], [9, 13, 9], "#metal"), el([4, 0, 4], [12, 1, 12], "#metal"),
+         "elements": [el([0, 13.5, 0], [16, 16, 16], "#top", down="#wood"), el([7, 1, 7], [9, 13, 9], "#metal"), el([4, 0, 4], [12, 1, 12], "#metal"),
                       # brew.3: the cloth hangs a little over each edge (flat, cut out at the scalloped hem)
-                      {"from": [0, 9, -0.05], "to": [16, 13, -0.05], "faces": {"north": DRAPE, "south": DRAPE}},
-                      {"from": [0, 9, 16.05], "to": [16, 13, 16.05], "faces": {"south": DRAPE, "north": DRAPE}},
-                      {"from": [-0.05, 9, 0], "to": [-0.05, 13, 16], "faces": {"west": DRAPE, "east": DRAPE}},
-                      {"from": [16.05, 9, 0], "to": [16.05, 13, 16], "faces": {"east": DRAPE, "west": DRAPE}}]}
+                      {"from": [0, 11.5, -0.05], "to": [16, 13.5, -0.05], "faces": {"north": DRAPE, "south": DRAPE}},
+                      {"from": [0, 11.5, 16.05], "to": [16, 13.5, 16.05], "faces": {"south": DRAPE, "north": DRAPE}},
+                      {"from": [-0.05, 11.5, 0], "to": [-0.05, 13.5, 16], "faces": {"west": DRAPE, "east": DRAPE}},
+                      {"from": [16.05, 11.5, 0], "to": [16.05, 13.5, 16], "faces": {"east": DRAPE, "west": DRAPE}}]}
 w(os.path.join(A, "models", "block", "penguin_cafe_table.json"), table)
 
 
