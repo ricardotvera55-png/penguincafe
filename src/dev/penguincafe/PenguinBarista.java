@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -24,6 +25,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
@@ -48,6 +50,9 @@ import org.joml.Vector3f;
  *     the pot.</li>
  * <li>At the café table a penguin that takes a cup on its break drinks it (a sip, coffee drops, a happy puff), and a
  *     penguin that sets a cup down gives the table a little flourish and a puff of steam.</li>
+ * <li>brew.6 round 45: a barista with cups on its table wipes it down now and then; a penguin at the table turns,
+ *     waves and hops when a player walks up (once a minute and a half per player); and a penguin near a player who
+ *     drinks a coffee hops along, while one of her teas brings petals and a little heart over it.</li>
  * </ul>
  */
 @EventBusSubscriber(modid = PenguinCafe.ID)
@@ -234,7 +239,10 @@ public final class PenguinBarista {
         int n = t.count();
         if (t.seen < 0) { t.seen = n; t.snap(); return; }
         if (n == t.seen) {
-            if ((w.getGameTime() / 10) % 6 == 0) for (Mob m : near(w, pos, 2.5)) if (!RUNS.containsKey(m)) look(m, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5);
+            long k = w.getGameTime() / 10;
+            if (k % 2 == 0 && greet(w, pos)) return;
+            if (k % 6 == 0) for (Mob m : near(w, pos, 2.5)) if (!RUNS.containsKey(m)) look(m, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5);
+            if (n > 0 && (k + pos.asLong()) % 30 == 0) tidy(w, pos);
             return;
         }
         boolean byHand = w.getGameTime() - t.touched < 12;   // a player or a villager did it: they have their own sounds
@@ -260,6 +268,77 @@ public final class PenguinBarista {
             w.playSound(null, m.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.NEUTRAL, 0.6F, 1.3F);
             if (!taken.isEmpty()) w.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, taken), m.getX(), hy, m.getZ(), 6, 0.12, 0.05, 0.12, 0.05);
             w.sendParticles(ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + m.getBbHeight() + 0.25, m.getZ(), 3, 0.2, 0.1, 0.2, 0);
+        }
+    }
+
+    /** "" for a coffee, "tea" for a tea, "hers" for one of her teas. */
+    static final Set<String> HERS = Set.of("starlit_chai", "aurora_matcha_latte", "nebula_rose_tea", "twilight_butterfly_pea_tea",
+            "cosmic_london_fog", "cosmic_london_fog_arcane");
+    static String kind(ItemStack s) {
+        if (s.isEmpty()) return "";
+        var id = BuiltInRegistries.ITEM.getKey(s.getItem());
+        if (!id.getNamespace().equals(PenguinCafe.ID)) return "";
+        return HERS.contains(id.getPath()) ? "hers" : id.getPath().equals("cascara_tea") ? "tea" : "";
+    }
+
+    /** A player drinks a café drink near a penguin: it turns to watch. A coffee earns an approving hop; one of her teas,
+     *  petals and a little heart over the penguin. */
+    @SubscribeEvent static void drank(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish e) {
+        if (!(e.getEntity() instanceof Player p) || !(p.level() instanceof ServerLevel w) || !(e.getItem().getItem() instanceof Treat)) return;
+        Mob m = null;
+        for (Mob o : near(w, p.blockPosition(), 5)) if (!RUNS.containsKey(o) && (m == null || o.distanceToSqr(p) < m.distanceToSqr(p))) m = o;
+        if (m == null) return;
+        look(m, p.getX(), p.getEyeY(), p.getZ());
+        double top = m.getY() + m.getBbHeight() + 0.3;
+        switch (kind(e.getItem())) {
+            case "hers" -> {
+                w.sendParticles(ParticleTypes.CHERRY_LEAVES, m.getX(), top, m.getZ(), 5, 0.3, 0.1, 0.3, 0);
+                w.sendParticles(ParticleTypes.HEART, m.getX(), top + 0.1, m.getZ(), 1, 0.1, 0.05, 0.1, 0);
+            }
+            case "tea" -> w.sendParticles(ParticleTypes.CHERRY_LEAVES, m.getX(), top, m.getZ(), 3, 0.3, 0.1, 0.3, 0);
+            default -> {
+                if (!Treat.isCoffee(e.getItem())) return;
+                hop(m);
+                w.sendParticles(ParticleTypes.HAPPY_VILLAGER, m.getX(), top, m.getZ(), 3, 0.2, 0.1, 0.2, 0);
+            }
+        }
+    }
+
+    /** A player walks up to the table: the nearest penguin at it turns, waves and hops. */
+    private static final Map<Player, Long> GREETED = new WeakHashMap<>();
+    static boolean greet(ServerLevel w, BlockPos pos) {
+        long now = w.getGameTime();
+        Vec3 c = Vec3.atCenterOf(pos);
+        for (Player p : w.players()) {
+            if (p.isSpectator() || p.distanceToSqr(c) > 16) continue;
+            Long last = GREETED.get(p);
+            if (last != null && now - last < 1800 && now >= last) continue;
+            List<Mob> ps = near(w, pos, 2.5);
+            if (ps.isEmpty()) return false;
+            Mob m = ps.get(0);
+            if (RUNS.containsKey(m)) return false;
+            GREETED.put(p, now);
+            look(m, p.getX(), p.getEyeY(), p.getZ());
+            flipper(m);
+            hop(m);
+            w.playSound(null, m.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.5F, 1.9F);
+            w.sendParticles(ParticleTypes.NOTE, m.getX(), m.getY() + m.getBbHeight() + 0.3, m.getZ(), 1, 0, 0, 0, w.random.nextDouble());
+            return true;
+        }
+        return false;
+    }
+
+    /** Now and then a barista wipes its table down: a flipper swish across the cloth, a soft brush. */
+    static void tidy(ServerLevel w, BlockPos pos) {
+        long now = w.getGameTime();
+        for (Mob m : near(w, pos, 2.5)) {
+            if (RUNS.containsKey(m) || !barista(m, now)) continue;
+            look(m, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+            flipper(m);
+            w.playSound(null, pos, SoundEvents.BRUSH_GENERIC, SoundSource.NEUTRAL, 0.35F, 1.3F);
+            for (int i = 0; i < 3; i++)
+                w.sendParticles(ParticleTypes.POOF, pos.getX() + 0.25 + i * 0.25, pos.getY() + 1.05, pos.getZ() + 0.5 + (w.random.nextDouble() - 0.5) * 0.4, 1, 0, 0.01, 0, 0.005);
+            return;
         }
     }
 
