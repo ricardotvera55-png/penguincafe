@@ -852,25 +852,25 @@ grounds()
 
 def grimoire():
     """The Barista's Grimoire: leather with a darker spine, gold corners and a gold cup with steam on the cover,
-    the page edges showing, a red ribbon to keep the place."""
+    the page edges showing, a red ribbon to keep the place.  brew.11: a tooled bevel round the cover, lit top left."""
     hand("baristas_grimoire", [
         "................",
         "..YDDDDDDDDDY...",
-        "..DBBBBBBBBBDPp.",
-        "..DBBBBBBBBBDPp.",
-        "..DBBBsBsBBBDPp.",
-        "..DBBBBsBsBBDPp.",
-        "..DBGGGGGBBBDPp.",
-        "..DBGHHHGggBDPp.",
-        "..DBGGGGGBgBDPp.",
-        "..DBGGGGGggBDPp.",
-        "..DBBGGGBBBBDPp.",
-        "..DBYYYYYYYBDPp.",
-        "..DBBBBBBBBBDPp.",
+        "..DbbbbbbbbbDPp.",
+        "..DbBBBBBBBcDPp.",
+        "..DbBBsBsBBcDPp.",
+        "..DbBBBsBsBcDPp.",
+        "..DbGGGGGBBcDPp.",
+        "..DbGHHHGggcDPp.",
+        "..DbGGGGGBgcDPp.",
+        "..DbGGGGGggcDPp.",
+        "..DbBGGGBBBcDPp.",
+        "..DbYYYYYYYcDPp.",
+        "..DbccccccccDPp.",
         "..YDDDDDDDDDYpp.",
         "......RR........",
         "......Rr........"],
-        {"B": hexc("6a3c22"), "D": hexc("3e2214"), "Y": hexc("e8c547"), "G": hexc("e8c547"), "g": hexc("b08a20"),
+        {"B": hexc("6a3c22"), "D": hexc("3e2214"), "b": hexc("8e5634"), "c": hexc("4a2a16"), "Y": hexc("e8c547"), "G": hexc("e8c547"), "g": hexc("b08a20"),
          "H": hexc("fff0a0"), "s": (255, 255, 255, 170), "P": hexc("f0e4c8"), "p": hexc("cdbd9a"),
          "R": hexc("c0392b"), "r": hexc("8a2418")}, lambda x, y: 1.1 - 0.025 * x)
 
@@ -1009,13 +1009,13 @@ twinkle("cup_of_grounds", _c, [(13, 3, hexc("e8c547"), True)])   # brew.11: the 
 # snowman in a scarf)
 
 # Espresso Ink: a squat glass bottle of coffee-black ink with a parchment label, a cork and a quill in it
-hand("espresso_ink", [
-    "..............f.",
-    ".............fF.",
-    "............fF..",
-    "...........fF...",
-    "..........fF....",
-    "......kKqF......",
+hand("espresso_ink", [   # brew.11: a real feather quill: a vane either side of a darker shaft, the barb tips shaded
+    "............FFf.",
+    "..........FFqfw.",
+    ".........FFqfw..",
+    "........FFqfw...",
+    "........Fqf.....",
+    "......kKq.......",
     "......kKq.......",
     ".....rGgGr......",
     "....GIIIIIg.....",
@@ -1027,7 +1027,7 @@ hand("espresso_ink", [
     "....ggggggg.....",
     "................"],
     {"I": hexc("24140a"), "P": hexc("e8d7b0"), "l": hexc("6b4a2e"), "k": hexc("8a5e38"), "K": hexc("b88a5a"),
-     "q": hexc("cfc6b4"), "f": hexc("e0d8c8"), "F": hexc("fbf7ef")},
+     "q": hexc("a89a80"), "f": hexc("e0d8c8"), "F": hexc("fbf7ef"), "w": hexc("c8bca4")},
     left_lit(4, 11), post=lambda c: (c.blend(5, 9, (255, 255, 255, 140)), c.blend(5, 13, (255, 255, 255, 90))))
 
 
