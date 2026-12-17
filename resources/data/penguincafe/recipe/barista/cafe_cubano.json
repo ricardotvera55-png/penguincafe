@@ -1,0 +1,22 @@
+{
+  "type": "penguincafe:barista",
+  "station": "moka",
+  "ingredients": [
+    {
+      "item": "penguincafe:dark_roast_beans"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "penguincafe:cafe_cubano"
+  }
+}

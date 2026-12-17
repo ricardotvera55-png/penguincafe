@@ -33,6 +33,9 @@ NAMES = {
     "cup_of_grounds": "Cup of Grounds", "baristas_grimoire": "Barista's Grimoire", "tiramisu_slice": "Tiramisu",
     "coffee_glazed_ham": "Coffee-Glazed Ham", "coffee_rubbed_steak": "Coffee-Rubbed Steak", "mocha_pancakes": "Mocha Pancakes",
     "espresso_brownie": "Espresso Brownie", "coffee_cake_slice": "Slice of Coffee Cake", "penguin_affogato": "Penguin Affogato",
+    # brew.4: five more coffees
+    "pumpkin_spice_latte": "Pumpkin Spice Latte", "greek_frappe": "Greek Frappé", "cafe_cubano": "Café Cubano",
+    "yuanyang": "Yuanyang", "espresso_romano": "Espresso Romano",
 }
 BLOCKS = {"moka_pot": "Moka Pot", "cezve": "Cezve", "penguin_cafe_table": "Penguin Café Table", "tiramisu": "Tiramisu Feast",
           "coffee_glazed_ham_block": "Coffee-Glazed Ham Feast", "coffee_cake": "Coffee Cake"}
@@ -81,15 +84,19 @@ moka = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
         "textures": {"particle": f"{NS}:block/moka_pot", "pot": f"{NS}:block/moka_pot", "handle": f"{NS}:block/moka_pot_handle"},
         # brew.3: eight-sided (two crossed boxes per chamber), the waist where the halves screw together, a lid with a
         # black knob, a pointed spout at the front and the black handle at the side
-        "elements": [el([5, 0, 6], [11, 4, 10], "#pot"), el([6, 0, 5], [10, 4, 11], "#pot"),
-                     el([6, 4, 6.5], [10, 5, 9.5], "#pot"), el([6.5, 4, 6], [9.5, 5, 10], "#pot"),
-                     # brew.4: the upper chamber a little wider than the boiler, and a lid whose lip overhangs it
-                     el([4.5, 5, 6], [11.5, 9, 10], "#pot"), el([6, 5, 4.5], [10, 9, 11.5], "#pot"),
+        # brew.9: an hourglass, as a real moka pot: each chamber flares away from the joint, a dark seal ring between
+        "elements": [el([5, 0, 6], [11, 1, 10], "#pot"), el([6, 0, 5], [10, 1, 11], "#pot"),
+                     el([5.5, 1, 6.5], [10.5, 4, 9.5], "#pot"), el([6.5, 1, 5.5], [9.5, 4, 10.5], "#pot"),
+                     el([6, 4, 6.5], [10, 5, 9.5], "#handle"), el([6.5, 4, 6], [9.5, 5, 10], "#handle"),
+                     el([5.5, 5, 6.5], [10.5, 7, 9.5], "#pot"), el([6.5, 5, 5.5], [9.5, 7, 10.5], "#pot"),
+                     el([4.5, 7, 6], [11.5, 9, 10], "#pot"), el([6, 7, 4.5], [10, 9, 11.5], "#pot"),
                      el([5, 9, 6.5], [11, 9.5, 9.5], "#pot"), el([6.5, 9, 5], [9.5, 9.5, 11], "#pot"),
                      el([6, 9.5, 6.5], [10, 10, 9.5], "#pot"), el([6.5, 9.5, 6], [9.5, 10, 10], "#pot"),
                      el([7.5, 10, 7.5], [8.5, 11, 8.5], "#handle"),
+                     el([4.8, 2, 7.5], [5.5, 3, 8.5], "#pot"),   # the safety valve on the boiler
                      el([7, 7.5, 3.5], [9, 9, 4.5], "#pot"), el([7.5, 8.5, 2.7], [8.5, 9.2, 3.5], "#pot"),
-                     el([11.5, 5.5, 7.5], [13, 6.5, 8.5], "#handle"), el([12, 5.5, 7.5], [13, 9, 8.5], "#handle"), el([11.5, 8, 7.5], [12, 9, 8.5], "#handle")],
+                     el([11.5, 8, 7.5], [13, 9, 8.5], "#handle"), el([12, 5, 7.5], [13, 9, 8.5], "#handle"),
+                     el([10.5, 5, 7.5], [12, 6, 8.5], "#handle")],
         "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 1, 0], "scale": [1.2, 1.2, 1.2]},
                     "ground": {"translation": [0, 3, 0], "scale": [0.6, 0.6, 0.6]},
                     "fixed": {"scale": [1, 1, 1]},
@@ -209,7 +216,7 @@ ROASTED = [f"{NS}:light_roast_beans", f"{NS}:medium_roast_beans", f"{NS}:dark_ro
 w(os.path.join(T, "item", "roasted_coffee.json"), {"values": ROASTED})
 COFFEES = ["moka_espresso", "turkish_coffee", "cafe_de_olla", "egg_coffee", "cafe_bombon", "dalgona_coffee", "mocha",
            "arcane_espresso", "mana_mocha", "ristretto_elixir", "cold_brew_of_focus", "cosmic_latte", "caramel_magic_latte",
-           "cosmic_london_fog"]   # her tea: in the tag so a Courier's Coffee Run finds it (the café table still takes coffee only)
+           "cosmic_london_fog", "pumpkin_spice_latte", "greek_frappe", "cafe_cubano", "yuanyang", "espresso_romano"]   # her tea: in the tag so a Courier's Coffee Run finds it (the café table still takes coffee only)
 w(os.path.join(T, "item", "coffee_drinks.json"), {"values": [f"{NS}:{c}" for c in COFFEES]})
 w(os.path.join(T, "item", "ice_cream.json"), {"values": [{"id": i, "required": False} for i in (
     "frostworks:glacier_ice_cream", "farmers_spell:frosted_ice_cream_bucket", "farmers_spell:frosted_shaved_ice",
@@ -282,6 +289,12 @@ pot("egg_coffee", [ROAST, EGG, "minecraft:sugar", MILK], P + "egg_coffee")
 pot("cafe_bombon", [P + "moka_espresso", MILK, "minecraft:sugar"], P + "cafe_bombon")
 pot("dalgona_coffee", [ROAST, "minecraft:sugar", "minecraft:sugar", MILK], P + "dalgona_coffee")
 pot("mocha", [ROAST, "minecraft:cocoa_beans", MILK], P + "mocha")
+# brew.4: five more coffees from the Cooking Pot
+pot("pumpkin_spice_latte", [ROAST, "minecraft:pumpkin", "pamhc2trees:cinnamonitem", MILK, "minecraft:sugar"], P + "pumpkin_spice_latte")
+pot("greek_frappe", [P + "moka_espresso", "minecraft:sugar", "minecraft:ice"], P + "greek_frappe")
+pot("cafe_cubano", [P + "moka_espresso", "minecraft:sugar", "minecraft:sugar"], P + "cafe_cubano")
+pot("yuanyang", [ROAST, "pamhc2crops:tealeafitem", MILK, "minecraft:sugar"], P + "yuanyang")
+pot("espresso_romano", [P + "moka_espresso", "pamhc2trees:lemonitem"], P + "espresso_romano")
 pot("mocha_pancakes", [EGG, "minecraft:wheat", MILK, "minecraft:cocoa_beans", ROAST], P + "mocha_pancakes", tab="meals", n=2)
 
 # CD5, CD6: crafting
@@ -352,5 +365,11 @@ barista("cosmic_latte", "cauldron", [P + "arcane_espresso", "astralsorcery:stard
 barista("caramel_magic_latte", "cauldron", [P + "arcane_espresso", "minecraft:sugar"], P + "caramel_magic_latte")
 barista("cosmic_london_fog", "cauldron", FOG + ["astralsorcery:stardust"], P + "cosmic_london_fog", cond=ASTRAL)
 barista("cosmic_london_fog_arcane", "cauldron", FOG + ["irons_spellbooks:arcane_essence"], P + "cosmic_london_fog", cond=NO_ASTRAL)
+# brew.4: the new coffees, for the penguins too (the café table's counter, or the Moka Pot for the cubano)
+barista("cafe_cubano", "moka", [P + "dark_roast_beans", "minecraft:sugar", BOTTLE, BOTTLE], P + "cafe_cubano", 2)
+barista("pumpkin_spice_latte", "counter", [P + "medium_roast_beans", "minecraft:pumpkin", "pamhc2trees:cinnamonitem", BOTTLE], P + "pumpkin_spice_latte")
+barista("greek_frappe", "counter", [P + "moka_espresso", "minecraft:sugar", "minecraft:ice"], P + "greek_frappe")
+barista("yuanyang", "counter", [P + "medium_roast_beans", "pamhc2crops:tealeafitem", "minecraft:sugar", BOTTLE], P + "yuanyang")
+barista("espresso_romano", "counter", [P + "moka_espresso", "pamhc2trees:lemonitem"], P + "espresso_romano")
 barista("penguin_affogato", "counter", [P + "moka_espresso", "#penguincafe:ice_cream", "minecraft:bowl"], P + "penguin_affogato")
 print("resources written")

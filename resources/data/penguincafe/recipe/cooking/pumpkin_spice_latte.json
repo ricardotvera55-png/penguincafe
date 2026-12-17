@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 0.5,
+  "ingredients": [
+    {
+      "tag": "penguincafe:roasted_coffee"
+    },
+    {
+      "item": "minecraft:pumpkin"
+    },
+    {
+      "item": "pamhc2trees:cinnamonitem"
+    },
+    {
+      "tag": "c:drinks/milk"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "recipe_book_tab": "drinks",
+  "result": {
+    "count": 1,
+    "id": "penguincafe:pumpkin_spice_latte"
+  }
+}

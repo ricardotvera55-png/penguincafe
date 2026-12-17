@@ -72,6 +72,24 @@ public final class PenguinCafe {
     public static final DeferredItem<Item> DALGONA = ITEMS.register("dalgona_coffee", () -> drinkT(2, 4800, "Whipped coffee on cold milk.").with(MobEffects.MOVEMENT_SPEED, 1200, 0));
     public static final DeferredItem<Item> MOCHA = ITEMS.register("mocha", () -> drinkT(3, 4800, "Coffee, chocolate and milk.").with(MobEffects.REGENERATION, 120, 0));
 
+    // ------------------------------------------------------------------ brew.4: five more coffees, all from the Cooking Pot
+    public static final DeferredItem<Item> PUMPKIN_SPICE_LATTE = ITEMS.register("pumpkin_spice_latte", () -> drinkT(4, 4800,
+            "Coffee, pumpkin, cinnamon and steamed milk: autumn in a mug.").with(ModEffects.COMFORT, 3600, 0)
+            .fine(MobEffects.REGENERATION, 200, 0).master(MobEffects.ABSORPTION, 2400, 0));
+    public static final DeferredItem<Item> GREEK_FRAPPE = ITEMS.register("greek_frappe", () -> drinkT(2, 3600,
+            "Greek: espresso shaken with sugar and ice into a cold foam. Keeps you cool.").with(MobEffects.FIRE_RESISTANCE, 1200, 0)
+            .fine(MobEffects.MOVEMENT_SPEED, 1200, 0).master(MobEffects.WATER_BREATHING, 2400, 0));
+    public static final DeferredItem<Item> CAFE_CUBANO = ITEMS.register("cafe_cubano", () -> drinkT(2, 3000,
+            "Cuban: espresso whipped with sugar into a sweet crema (the espumita). Short and fierce.").with(MobEffects.DIG_SPEED, 900, 1)
+            .fine(MobEffects.JUMP, 1200, 0).master(MobEffects.MOVEMENT_SPEED, 1200, 1));
+    public static final DeferredItem<Item> YUANYANG = ITEMS.register("yuanyang", () -> drinkT(3, 4800,
+            "Hong Kong: coffee and milk tea in one glass, the two birds of a pair.").with(MobEffects.MOVEMENT_SPEED, 1200, 0)
+            .with(MobEffects.DIG_SPEED, 1200, 0).fine(ModEffects.NOURISHMENT, 2400, 0).master(CafeEffects.OMEN_FISH, 2400, 0));
+    public static final DeferredItem<Item> ESPRESSO_ROMANO = ITEMS.register("espresso_romano", () -> drinkT(1, 3600,
+            "Espresso with a twist of lemon: settles the stomach (cures poison).").with(MobEffects.REGENERATION, 160, 0)
+            .fine(MobEffects.SATURATION, 4, 0).master(MobEffects.HEALTH_BOOST, 2400, 0)
+            .then(p -> p.removeEffect(MobEffects.POISON)));
+
     // ------------------------------------------------------------------ magic coffees (CM1-CM7), from the Alchemist Cauldron
     public static final DeferredItem<Item> ARCANE_ESPRESSO = ITEMS.register("arcane_espresso", () -> magic(2400, 0,
             "Espresso and Arcane Essence from the Alchemist Cauldron: mana comes back faster.").with(CafeEffects.ARCANE_FOCUS, 3600, 0)
