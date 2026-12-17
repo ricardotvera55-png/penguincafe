@@ -4,40 +4,40 @@
       "model": "penguincafe:block/cezve"
     },
     "brewing=false,cups=1,facing=north": {
-      "model": "penguincafe:block/cezve"
+      "model": "penguincafe:block/cezve_full"
     },
     "brewing=false,cups=2,facing=north": {
-      "model": "penguincafe:block/cezve"
+      "model": "penguincafe:block/cezve_full"
     },
     "brewing=false,cups=3,facing=north": {
-      "model": "penguincafe:block/cezve"
+      "model": "penguincafe:block/cezve_full"
     },
     "brewing=true,cups=0,facing=north": {
       "model": "penguincafe:block/cezve"
     },
     "brewing=true,cups=1,facing=north": {
-      "model": "penguincafe:block/cezve"
+      "model": "penguincafe:block/cezve_full"
     },
     "brewing=true,cups=2,facing=north": {
-      "model": "penguincafe:block/cezve"
+      "model": "penguincafe:block/cezve_full"
     },
     "brewing=true,cups=3,facing=north": {
-      "model": "penguincafe:block/cezve"
+      "model": "penguincafe:block/cezve_full"
     },
     "brewing=false,cups=0,facing=east": {
       "model": "penguincafe:block/cezve",
       "y": 90
     },
     "brewing=false,cups=1,facing=east": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 90
     },
     "brewing=false,cups=2,facing=east": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 90
     },
     "brewing=false,cups=3,facing=east": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 90
     },
     "brewing=true,cups=0,facing=east": {
@@ -45,15 +45,15 @@
       "y": 90
     },
     "brewing=true,cups=1,facing=east": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 90
     },
     "brewing=true,cups=2,facing=east": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 90
     },
     "brewing=true,cups=3,facing=east": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 90
     },
     "brewing=false,cups=0,facing=south": {
@@ -61,15 +61,15 @@
       "y": 180
     },
     "brewing=false,cups=1,facing=south": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 180
     },
     "brewing=false,cups=2,facing=south": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 180
     },
     "brewing=false,cups=3,facing=south": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 180
     },
     "brewing=true,cups=0,facing=south": {
@@ -77,15 +77,15 @@
       "y": 180
     },
     "brewing=true,cups=1,facing=south": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 180
     },
     "brewing=true,cups=2,facing=south": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 180
     },
     "brewing=true,cups=3,facing=south": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 180
     },
     "brewing=false,cups=0,facing=west": {
@@ -93,15 +93,15 @@
       "y": 270
     },
     "brewing=false,cups=1,facing=west": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 270
     },
     "brewing=false,cups=2,facing=west": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 270
     },
     "brewing=false,cups=3,facing=west": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 270
     },
     "brewing=true,cups=0,facing=west": {
@@ -109,15 +109,15 @@
       "y": 270
     },
     "brewing=true,cups=1,facing=west": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 270
     },
     "brewing=true,cups=2,facing=west": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 270
     },
     "brewing=true,cups=3,facing=west": {
-      "model": "penguincafe:block/cezve",
+      "model": "penguincafe:block/cezve_full",
       "y": 270
     }
   }

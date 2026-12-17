@@ -1,6 +1,10 @@
-"""Penguin Café textures (pixel art drawn in code; the feast, pie and tray reuse Farmer's Delight's own art, recoloured).
-python -I art.py  ->  resources/assets/penguincafe/textures/..."""
-import colorsys, io, os, zipfile
+"""Penguin Café textures (pixel art drawn in code; the feast, pie and ham reuse Farmer's Delight's own art, recoloured).
+python -I art.py  ->  resources/assets/penguincafe/textures/...
+
+brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round flasks, proper beans, new effect icons,
+faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
+they border (darker), not one flat brown."""
+import colorsys, io, math, os, random, zipfile
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +21,10 @@ def shade(c, f):
     return tuple(max(0, min(255, int(v * f))) for v in c[:3]) + (c[3],)
 
 
+def mix(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(4))
+
+
 class C:
     def __init__(self, w=16, h=16):
         self.im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -26,6 +34,18 @@ class C:
         if 0 <= x < self.w and 0 <= y < self.h:
             self.im.putpixel((x, y), c)
 
+    def blend(self, x, y, c):
+        """Paint c over what is there (c's alpha says how much)."""
+        if not (0 <= x < self.w and 0 <= y < self.h):
+            return
+        under = self.im.getpixel((x, y))
+        a = c[3] / 255
+        if under[3] == 0:
+            self.im.putpixel((x, y), c)
+            return
+        out = tuple(int(round(under[i] * (1 - a) + c[i] * a)) for i in range(3)) + (max(under[3], c[3]),)
+        self.im.putpixel((x, y), out)
+
     def rect(self, x0, y0, x1, y1, c):
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
@@ -34,15 +54,23 @@ class C:
     def get(self, x, y):
         return self.im.getpixel((x, y))
 
-    def outline(self, c):
+    def filled(self, x, y):
+        return 0 <= x < self.w and 0 <= y < self.h and self.im.getpixel((x, y))[3] > 0
+
+    def outline(self, c=None, f=0.42, minalpha=90):
+        """Selective outline: each empty pixel next to the drawing takes the darkened colour of its neighbour (or c)."""
         src = self.im.copy()
         for y in range(self.h):
             for x in range(self.w):
-                if src.getpixel((x, y))[3] == 0:
-                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        xx, yy = x + dx, y + dy
-                        if 0 <= xx < self.w and 0 <= yy < self.h and src.getpixel((xx, yy))[3] > 0 and src.getpixel((xx, yy)) != c:
-                            self.p(x, y, c)
+                if src.getpixel((x, y))[3] != 0:
+                    continue
+                for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)):
+                    xx, yy = x + dx, y + dy
+                    if 0 <= xx < self.w and 0 <= yy < self.h:
+                        n = src.getpixel((xx, yy))
+                        if n[3] >= minalpha:
+                            col = c if c else shade(n, f)
+                            self.p(x, y, col[:3] + (255,))
                             break
 
     def save(self, rel):
@@ -51,42 +79,71 @@ class C:
         self.im.save(path)
 
 
-OUT = hexc("2a1a12")
+def steam(c, xs, top=0, length=3):
+    """Thin wisps over a hot drink (drawn last, never outlined)."""
+    for i, x0 in enumerate(xs):
+        for k in range(length):
+            x = x0 + (1 if (k + i) % 2 else 0)
+            c.p(x, top + k, (255, 255, 255, 70 + 25 * k))
+
+
+def sparkle(c, x, y, col, big=False):
+    c.p(x, y, (255, 255, 255, 255))
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        c.p(x + dx, y + dy, col)
+    if big:
+        for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+            c.p(x + dx, y + dy, col[:3] + (150,))
 
 
 # ---------------------------------------------------------------- beans
+def bean(c, cx, cy, base, ang, rx=2.3, ry=3.1):
+    """One roasted bean: an oval with light from the top left and the S-shaped crease."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    for y in range(c.h):
+        for x in range(c.w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            u, v = dx * ca + dy * sa, -dx * sa + dy * ca      # u across, v along
+            if (u / rx) ** 2 + (v / ry) ** 2 > 1:
+                continue
+            light = 1.0 + 0.28 * (-(dx + dy) / (rx + ry) * 1.6)
+            col = shade(base, light)
+            if abs(u - 0.55 * math.sin(v * 1.1 * 3.1 / ry)) < 0.5 and abs(v) < ry - 0.5:
+                col = shade(base, 0.5)
+            c.p(x, y, col)
+
+
 def beans(name, base):
     c = C()
-    spots = [(3, 5), (8, 3), (9, 9), (4, 10)]
-    for (x, y) in spots:
-        for dy in range(4):
-            for dx in range(3):
-                if (dx, dy) in ((0, 0), (2, 0), (0, 3), (2, 3)):
-                    continue
-                c.p(x + dx, y + dy, shade(base, 1.15 if dx == 0 else (0.85 if dx == 2 else 1.0)))
-        c.p(x + 1, y + 1, shade(base, 0.55))
-        c.p(x + 1, y + 2, shade(base, 0.55))
-    c.outline(shade(base, 0.45))
+    for (cx, cy, ang) in ((4.6, 4.8, 0.5), (11.2, 5.6, -0.4), (7.4, 11.4, 1.2)):
+        one = C()
+        bean(one, cx, cy, base, ang, rx=2.1, ry=2.9)
+        one.outline()
+        c.im.alpha_composite(one.im)
+    c.p(4, 3, shade(base, 1.5)); c.p(10, 4, shade(base, 1.5)); c.p(6, 10, shade(base, 1.5))
     c.save("item/" + name)
 
 
 beans("green_coffee_beans", hexc("8fae6b"))
 beans("light_roast_beans", hexc("b5814c"))
 beans("medium_roast_beans", hexc("7c4a26"))
-beans("dark_roast_beans", hexc("4a2a16"))
-beans("burnt_coffee_beans", hexc("231a16"))
+beans("dark_roast_beans", hexc("4f2d17"))
+beans("burnt_coffee_beans", hexc("2a1f1a"))
 
 
 def grounds():
     c = C()
-    import random
     r = random.Random(7)
-    for y in range(8, 15):
-        half = (y - 7) + 1
+    for y in range(7, 15):
+        half = int((y - 6) * 0.95) + 1
         for x in range(8 - half, 8 + half):
             if 1 <= x <= 14:
-                c.p(x, y, shade(hexc("4a3020"), 0.7 + 0.6 * r.random()))
-    c.outline(hexc("1d120b"))
+                top = y - 7
+                f = 0.65 + 0.5 * r.random() + (0.25 if top < 2 else 0) - 0.03 * (x - 8)
+                c.p(x, y, shade(hexc("4a3020"), f))
+    for _ in range(5):
+        c.p(r.randint(5, 10), r.randint(10, 13), hexc("2a1a10"))
+    c.outline()
     c.save("item/spent_coffee_grounds")
 
 
@@ -95,135 +152,295 @@ grounds()
 
 def cascara():
     c = C()
-    for (x, y) in ((3, 4), (9, 3), (6, 9), (10, 10), (2, 11)):
-        c.rect(x, y, x + 2, y + 1, hexc("8c2f1e"))
-        c.p(x + 1, y, hexc("b9503a"))
-        c.p(x + 3, y + 1, hexc("6a2316"))
-    c.outline(hexc("3a120b"))
+    for (x, y, a) in ((3, 4, 0), (9, 3, 1), (6, 9, 0), (10, 10, 1), (2, 11, 1)):
+        red, dark, lit = hexc("9a3322"), hexc("6a2316"), hexc("c9654a")
+        c.rect(x, y, x + 2, y + 1, red)
+        c.p(x + (0 if a else 2), y, lit)
+        c.p(x + 1, y + 1, dark)
+        c.p(x + 3, y + 1, dark)
+    c.outline()
     c.save("item/cascara")
 
 
 cascara()
 
 
-# ---------------------------------------------------------------- cups, glasses, bottles
-def cup(name, liquid, body=hexc("f2efe8"), saucer=True, foam=None, deco=None):
+# ---------------------------------------------------------------- cups
+def body_ramp(base, n):
+    """Light from the left: highlight, base..., core shadow, a little darker at the far edge."""
+    out = []
+    for i in range(n):
+        t = i / max(1, n - 1)
+        f = 1.12 if i == 0 else (1.04 if i == 1 else 1.0 - 0.32 * max(0, t - 0.35) / 0.65)
+        if i == n - 1:
+            f = 0.78
+        out.append(shade(base, f))
+    return out
+
+
+def cup(name, liquid, body=hexc("f4f0e8"), saucer=True, crema=None, deco=None, small=False, hot=True, extra=None):
     c = C()
-    for y in range(6, 13):
-        for x in range(3, 12):
-            col = body
-            if x >= 10:
-                col = shade(body, 0.85)
-            if x == 3:
-                col = shade(body, 1.05)
-            c.p(x, y, col)
-    c.rect(4, 13, 10, 13, shade(body, 0.8))
-    for (x, y) in ((12, 7), (13, 8), (13, 9), (13, 10), (12, 11)):
-        c.p(x, y, shade(body, 0.8))
-    c.rect(3, 5, 11, 5, shade(body, 0.95))
-    c.rect(4, 5, 10, 5, liquid)
-    c.rect(4, 6, 10, 6, shade(liquid, 0.8))
-    if foam:
-        c.rect(5, 5, 9, 5, foam)
+    x0, x1 = (4, 10) if small else (3, 11)
+    ytop = 7 if small else 5
+    ybot = 12
+    ramp = body_ramp(body, x1 - x0 + 1)
+    for y in range(ytop + 1, ybot + 1):
+        inset = 1 if y == ybot else 0
+        for x in range(x0 + inset, x1 + 1 - inset):
+            c.p(x, y, ramp[x - x0])
+    # the opening: back rim, the coffee, the front lip
+    c.rect(x0 + 1, ytop - 1, x1 - 1, ytop - 1, shade(body, 0.92))
+    c.p(x0, ytop, shade(body, 1.08)); c.p(x1, ytop, shade(body, 0.85))
+    for x in range(x0 + 1, x1):
+        edge = x in (x0 + 1, x1 - 1)
+        if crema:
+            col = crema if edge else (mix(liquid, crema, 0.35) if (x - x0) % 3 == 0 else liquid)
+        else:
+            col = shade(liquid, 1.15) if edge else liquid
+        c.p(x, ytop, col)
+    c.rect(x0 + 1, ytop + 1, x1 - 1, ytop + 1, shade(body, 1.02))
+    c.p(x0 + 1, ytop + 1, shade(body, 1.15))
+    # the handle: a ring with a hole
+    h = shade(body, 0.86)
+    hy = ytop + 2
+    for (dx, dy) in ((1, 0), (2, 0), (2, 1), (2, 2), (1, 3), (2, 3)):
+        c.p(x1 + dx, hy + dy, h)
+    c.p(x1 + 2, hy + 1, shade(body, 0.72)); c.p(x1 + 2, hy + 2, shade(body, 0.72))
     if deco:
-        c.rect(3, 9, 11, 9, deco)
-        c.p(5, 10, deco); c.p(8, 10, deco)
+        for x in range(x0, x1 + 1):
+            c.p(x, ybot - 3, deco if x < x1 - 1 else shade(deco, 0.75))
+        for x in range(x0 + 1, x1, 3):
+            c.p(x, ybot - 2, shade(deco, 0.9))
+    if extra:
+        extra(c)
     if saucer:
-        c.rect(1, 14, 14, 14, shade(body, 0.9))
-        c.rect(2, 15, 13, 15, shade(body, 0.7))
-    c.outline(hexc("4b3a30"))
-    c.save("item/" + name)
-
-
-def glass(name, layers, top=None, ice=False, star=False):
-    """layers: list of (height, colour) from the bottom."""
-    c = C()
-    rim = hexc("d9eef2", 200)
-    for y in range(3, 15):
-        c.p(4, y, rim)
-        c.p(11, y, rim)
-    c.rect(5, 14, 10, 14, rim)
-    y = 13
-    for h, col in layers:
-        for _ in range(h):
-            if y < 4:
-                break
-            c.rect(5, y, 10, y, col)
-            c.p(5, y, shade(col, 1.12))
-            c.p(10, y, shade(col, 0.85))
-            y -= 1
-    if top:
-        c.rect(5, y, 10, y, top)
-        c.p(6, y - 1, top); c.p(8, y - 1, top)
-    if ice:
-        c.rect(6, 6, 7, 7, hexc("e9f8ff", 230))
-        c.rect(8, 9, 9, 10, hexc("e9f8ff", 210))
-    if star:
-        for (x, yy) in ((6, 6), (9, 8), (7, 11)):
-            c.p(x, yy, hexc("fff6b0"))
-    c.outline(hexc("5d7480"))
-    c.save("item/" + name)
-
-
-def bottle(name, liquid, glow=None, small=False):
-    c = C()
-    cork = hexc("a07850")
-    if small:
-        c.rect(6, 3, 9, 3, cork)
-        c.rect(6, 4, 9, 5, hexc("cfe3e8", 200))
-        body = [(6, 5, 9), (7, 4, 11), (8, 4, 11), (9, 4, 11), (10, 4, 11), (11, 4, 11), (12, 5, 10), (13, 6, 9)]
-        y0 = 6
-    else:
-        c.rect(6, 1, 9, 2, cork)
-        c.rect(6, 3, 9, 4, hexc("cfe3e8", 200))
-        body = [(5, 5, 10), (6, 4, 11), (7, 3, 12), (8, 3, 12), (9, 3, 12), (10, 3, 12), (11, 3, 12), (12, 4, 11), (13, 5, 10)]
-        y0 = 5
-    for (y, a, b) in body:
-        for x in range(a, b + 1):
-            col = liquid if y >= y0 + 1 else hexc("cfe3e8", 200)
-            if x == a:
-                col = shade(col, 1.2)
-            if x == b:
-                col = shade(col, 0.8)
-            c.p(x, y, col)
-    if glow:
-        for (x, y) in ((6, 9), (9, 11), (8, 8), (10, 10)):
-            c.p(x, y, glow)
-    c.outline(hexc("2c2c38"))
+        c.rect(1, 13, 14, 13, shade(body, 0.97))
+        c.p(1, 13, shade(body, 1.08)); c.p(14, 13, shade(body, 0.8))
+        c.rect(2, 14, 13, 14, shade(body, 0.72))
+        c.rect(x0 + 1, 13, x1 - 1, 13, shade(body, 0.8))   # the cup's shadow on the saucer
+    c.outline()
+    if hot:
+        steam(c, [x0 + 2, x1 - 2] if not small else [x0 + 2], top=max(0, ytop - 5), length=3)
     c.save("item/" + name)
 
 
 ESP = hexc("3b2314")
 CREMA = hexc("c8925a")
-cup("moka_espresso", ESP, foam=CREMA)
-cup("turkish_coffee", hexc("2a170c"), body=hexc("e9e1d4"), deco=hexc("b23a2e"), foam=hexc("6b4a2e"))
-cup("cafe_de_olla", hexc("4a2a16"), body=hexc("b8683a"), saucer=False)
-cup("mocha", hexc("5a3520"), foam=hexc("f4efe6"))
-glass("egg_coffee", [(6, hexc("3b2314"))], top=hexc("f4d06f"))
-glass("cafe_bombon", [(4, hexc("efe1bd")), (4, hexc("3b2314"))])
-glass("dalgona_coffee", [(5, hexc("f3f0ea")), (3, hexc("c48a52"))], top=hexc("d9a46b"))
-glass("cascara_tea", [(8, hexc("b5532e", 220))])
-bottle("arcane_espresso", hexc("5b3a8c"), glow=hexc("c9a8ff"))
-bottle("mana_mocha", hexc("4f5fc0"), glow=hexc("a9c9ff"))
-bottle("ristretto_elixir", hexc("1e0f07"), glow=hexc("d08c3a"), small=True)
-glass("cold_brew_of_focus", [(8, hexc("3e2a1e"))], ice=True)
-glass("cosmic_latte", [(8, hexc("f2e3c6"))], top=hexc("fff8e8"), star=True)
-glass("caramel_magic_latte", [(3, hexc("4a2c1a")), (4, hexc("d8b58a")), (2, hexc("efe2cc"))], top=hexc("c98b4a"))
-bottle("espresso_ink", hexc("24140a"), glow=hexc("6b4a2e"), small=True)
+cup("moka_espresso", ESP, crema=CREMA, small=True)
+cup("turkish_coffee", hexc("2a170c"), body=hexc("efe6d6"), deco=hexc("b23a2e"), crema=hexc("7a5434"), small=True)
+
+
+def cinnamon(c):
+    for i, (x, y) in enumerate(((12, 1), (12, 2), (11, 3), (11, 4))):
+        c.p(x, y, hexc("8a4a24") if i % 2 else hexc("a8602e"))
+
+
+cup("cafe_de_olla", hexc("4a2a16"), body=hexc("b8683a"), saucer=False, extra=cinnamon, deco=hexc("e8c58a"))
+
+
+def mocha_top(c):
+    """Whipped cream piled over the rim, chocolate drizzled on it."""
+    cream = hexc("fbf7ef")
+    c.rect(4, 4, 10, 5, cream)
+    c.rect(5, 3, 9, 3, cream)
+    c.rect(6, 2, 8, 2, cream)
+    for (x, y) in ((4, 5), (10, 5), (9, 4)):
+        c.p(x, y, hexc("e6dccb"))
+    for (x, y) in ((5, 4), (6, 3), (7, 4), (8, 3), (9, 5)):
+        c.p(x, y, hexc("5a3520"))
+
+
+cup("mocha", hexc("5a3520"), crema=hexc("f4efe6"), extra=mocha_top, hot=False)
+
+
+# ---------------------------------------------------------------- glasses
+GLASS = (214, 236, 242, 150)
+GLASS_DK = (150, 186, 198, 190)
+
+
+def glass(name, layers, top=None, ice=False, stars=None, drizzle=None, sparkles=None, float_bits=None, rise=0, cream=None, beads=False):
+    """layers: (rows, colour) from the bottom; where two meet they blend a little."""
+    c = C()
+    xl, xr = 4, 11
+    ytop, ybot = 2 + rise, 14
+    for y in range(ytop, ybot + 1):
+        c.p(xl, y, GLASS); c.p(xr, y, GLASS_DK)
+    c.rect(xl, ybot, xr, ybot, GLASS_DK)
+    c.rect(xl + 1, ybot - 1, xr - 1, ybot - 1, (226, 242, 246, 170))   # the thick glass foot
+    c.rect(xl, ytop, xr, ytop, (240, 250, 252, 170))                   # rim
+    rows = []
+    for h, col in layers:
+        rows += [col] * h
+    y = ybot - 2
+    for i, col in enumerate(rows):
+        if y <= ytop:
+            break
+        if i + 1 < len(rows) and rows[i + 1] != col:
+            col = mix(col, rows[i + 1], 0.35)
+        ramp = body_ramp(col, xr - xl - 1)
+        for x in range(xl + 1, xr):
+            c.p(x, y, ramp[x - xl - 1])
+        y -= 1
+    surface = y
+    if top:
+        c.rect(xl + 1, surface, xr - 1, surface, top)
+        c.p(xl + 1, surface, shade(top, 1.08))
+        c.p(xr - 1, surface, shade(top, 0.85))
+    if cream:
+        cr, crs = cream
+        c.rect(xl + 1, surface, xr - 1, surface, cr)
+        c.rect(xl + 1, surface - 1, xr - 1, surface - 1, cr)
+        c.rect(xl + 2, surface - 2, xr - 2, surface - 2, cr)
+        c.rect(xl + 3, surface - 3, xr - 3, surface - 3, cr)
+        for (x, yy) in ((xr - 1, surface), (xr - 2, surface - 1), (xr - 1, surface - 1), (xr - 3, surface - 2)):
+            c.p(x, yy, crs)
+        c.p(xl + 2, surface - 1, shade(cr, 1.05))
+    if ice:
+        for (x, yy, w) in ((5, surface + 1, 2), (8, surface + 3, 2), (6, surface + 6, 2)):
+            c.rect(x, yy, x + w - 1, yy + w - 1, (226, 246, 255, 235))
+            c.p(x, yy, (255, 255, 255, 255))
+            c.p(x + w - 1, yy + w - 1, (170, 210, 228, 235))
+    if float_bits:
+        for (x, yy, col) in float_bits:
+            c.p(x, surface + yy, col)
+    if stars:
+        for (x, yy, col) in stars:
+            c.p(x, yy, col)
+    if drizzle:
+        drizzle(c, surface)
+    # the shine on the glass
+    for yy in range(ytop + 2, ybot - 3):
+        if yy != ytop + 5:
+            c.blend(xl + 1, yy, (255, 255, 255, 80))
+    c.blend(xl + 2, ytop + 3, (255, 255, 255, 70))
+    if beads:
+        for (x, yy) in ((xr, 6), (xl, 10), (xr, 11)):
+            c.p(x, yy, (240, 252, 255, 230))
+    c.outline(minalpha=120)
+    if sparkles:
+        for (x, yy, col, big) in sparkles:
+            sparkle(c, x, yy, col, big)
+    c.save("item/" + name)
+
+
+glass("egg_coffee", [(6, hexc("3b2314")), (3, hexc("f4d06f"))], top=hexc("fbe7a6"),
+      float_bits=[(7, 0, hexc("c8925a")), (9, 0, hexc("c8925a"))])
+glass("cafe_bombon", [(4, hexc("efe1bd")), (5, hexc("3b2314"))], top=hexc("6b4a2e"))
+glass("dalgona_coffee", [(5, hexc("f3f0ea")), (2, hexc("e6d2b8"))], cream=(hexc("d39a5e"), hexc("b47c45")), rise=1)
+glass("cascara_tea", [(8, hexc("c0602e", 225))], top=hexc("d8854e", 230),
+      float_bits=[(6, 2, hexc("8c2f1e")), (9, 4, hexc("8c2f1e")), (7, 6, hexc("6a2316"))])
+glass("cold_brew_of_focus", [(9, hexc("3e2a1e"))], top=hexc("6b4a32"), ice=True, beads=True,
+      sparkles=[(13, 4, hexc("bfefff"), False)])
+
+# her Cosmic Latte: the colour of the universe on top, deep space underneath, a few stars
+COSMIC = [(3, hexc("2a1a5e")), (2, hexc("5a3a8c")), (2, hexc("b48ab8")), (2, hexc("f2e3c6"))]
+glass("cosmic_latte", COSMIC, top=hexc("fff4dc"),
+      stars=[(6, 12, hexc("fff6b0")), (9, 11, hexc("cfe0ff")), (7, 10, hexc("fff6b0")), (9, 9, hexc("ffffff"))],
+      sparkles=[(13, 4, hexc("ffe9a8"), True), (2, 9, hexc("b9a6ff"), False)])
+
+
+def caramel_drizzle(c, surface):
+    """His Caramel Magic Latte: caramel zig-zagged over the cream and running down inside the glass."""
+    car = hexc("c27a2c")
+    for (x, y) in ((5, surface - 1), (6, surface - 2), (7, surface - 1), (8, surface - 3), (9, surface - 2), (10, surface - 1)):
+        c.p(x, y, car)
+    for y in range(surface + 1, surface + 4):
+        c.p(5, y, shade(car, 0.95))
+    for y in range(surface + 1, surface + 3):
+        c.p(10, y, shade(car, 0.85))
+    c.p(8, surface - 4, hexc("e0a050"))   # a bead of caramel on the very top
+
+
+glass("caramel_magic_latte", [(3, hexc("3b2314")), (3, hexc("b07a48")), (3, hexc("e0c49c"))],
+      cream=(hexc("fbf6ec"), hexc("e3d6c1")), drizzle=caramel_drizzle, rise=1,
+      sparkles=[(13, 6, hexc("c9a0ff"), True), (2, 10, hexc("f0b860"), False), (13, 12, hexc("c9a0ff"), False)])
+
+
+# ---------------------------------------------------------------- flasks (the Alchemist Cauldron's coffees)
+def flask(name, liquid, glow, small=False, sparkles=None):
+    c = C()
+    cx, cy, r = (8.0, 10.5, 4.3) if not small else (8.0, 11.0, 3.2)
+    neck_top = 3 if not small else 5
+    cork = hexc("a8794e")
+    c.rect(7, neck_top - 2, 8, neck_top - 1, cork)
+    c.p(6, neck_top - 1, shade(cork, 0.8)); c.p(9, neck_top - 1, shade(cork, 0.8))
+    c.p(7, neck_top - 2, shade(cork, 1.2))
+    for y in range(neck_top, int(cy - r) + 1):
+        c.p(7, y, GLASS); c.p(8, y, GLASS_DK)
+    level = cy - r * 0.35
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            d = math.hypot(dx, dy)
+            if d > r:
+                continue
+            if y + 0.5 < level:
+                col = (220, 238, 244, 120)
+            else:
+                f = 1.0 + 0.32 * (-(dx * 0.8 + dy * 0.6) / r)
+                col = shade(liquid, f)
+                if d > r - 1.0:
+                    col = shade(col, 0.85)
+            c.p(x, y, col)
+    ly = int(level)
+    for x in range(16):
+        if c.filled(x, ly) and c.get(x, ly)[3] == 255:
+            c.p(x, ly, shade(liquid, 1.35))                 # the surface
+    c.blend(int(cx - r * 0.5), int(cy - r * 0.45), (255, 255, 255, 200))
+    c.blend(int(cx - r * 0.5), int(cy - r * 0.45) + 1, (255, 255, 255, 110))
+    rr = random.Random(len(name))
+    for _ in range(3 if not small else 2):
+        x = int(cx + rr.uniform(-r * 0.5, r * 0.5)); y = int(cy + rr.uniform(-r * 0.1, r * 0.6))
+        c.p(x, y, glow)
+    c.outline(minalpha=110)
+    if sparkles:
+        for (x, y, col, big) in sparkles:
+            sparkle(c, x, y, col, big)
+    c.save("item/" + name)
+
+
+flask("arcane_espresso", hexc("5b3a8c"), hexc("d4b8ff"), sparkles=[(13, 4, hexc("c9a8ff"), False)])
+flask("mana_mocha", hexc("3f55b8"), hexc("b9d4ff"), sparkles=[(2, 5, hexc("9fc0ff"), False)])
+flask("ristretto_elixir", hexc("241208"), hexc("f0a040"), small=True, sparkles=[(12, 6, hexc("ffb850"), False)])
+
+
+def ink():
+    c = C()
+    c.rect(4, 9, 11, 14, hexc("24140a"))
+    c.rect(5, 8, 10, 8, hexc("24140a"))
+    for y in range(8, 15):
+        c.p(4, y, hexc("3a2416")); c.p(11, y, hexc("150b05"))
+    c.rect(6, 6, 9, 7, hexc("1c0f07"))
+    c.rect(6, 5, 9, 5, hexc("a8794e"))
+    c.rect(5, 11, 10, 12, hexc("e8d7b0"))         # the label
+    c.p(6, 11, hexc("6b4a2e")); c.p(7, 12, hexc("6b4a2e")); c.p(9, 11, hexc("6b4a2e"))
+    c.blend(5, 9, (255, 255, 255, 120))
+    for i, (x, y) in enumerate(((10, 4), (11, 3), (12, 2), (13, 1))):   # a quill
+        c.p(x, y, hexc("f4efe6") if i else hexc("3b2314"))
+    c.p(12, 1, hexc("e0d8c8")); c.p(13, 2, hexc("e0d8c8"))
+    c.outline()
+    c.save("item/espresso_ink")
+
+
+ink()
 
 
 def cup_of_grounds():
+    """The Turkish cup turned over on its saucer, the grounds running down its side."""
     c = C()
-    body = hexc("e9e1d4")
+    body = hexc("efe6d6")
+    ramp = body_ramp(body, 7)
     for y in range(5, 12):
-        for x in range(4, 12):
-            c.p(x, y, body if x < 10 else shade(body, 0.85))
-    c.rect(4, 11, 11, 11, hexc("b23a2e"))
-    for (x, y) in ((5, 6), (7, 7), (9, 6), (6, 9), (8, 9)):
+        inset = 1 if y == 5 else 0
+        for x in range(5 + inset, 12 - inset):
+            c.p(x, y, ramp[x - 5])
+    c.rect(5, 9, 11, 9, hexc("b23a2e"))
+    for (x, y) in ((6, 6), (8, 7), (10, 6), (7, 10), (9, 11), (6, 11)):
         c.p(x, y, hexc("3b2314"))
-    c.rect(2, 13, 13, 13, shade(body, 0.9))
-    c.rect(3, 14, 12, 14, shade(body, 0.7))
-    c.outline(hexc("4b3a30"))
+    c.rect(2, 12, 13, 12, shade(body, 0.95))
+    c.rect(3, 13, 12, 13, shade(body, 0.72))
+    c.outline()
+    sparkle(c, 13, 4, hexc("e8c547"), False)
     c.save("item/cup_of_grounds")
 
 
@@ -233,44 +450,54 @@ cup_of_grounds()
 def grimoire():
     c = C()
     leather = hexc("5a3520")
-    c.rect(3, 2, 12, 13, leather)
+    for y in range(2, 14):
+        for x in range(3, 13):
+            c.p(x, y, shade(leather, 1.1 - 0.04 * (x - 3)))
     c.rect(3, 2, 4, 13, shade(leather, 0.7))
     c.rect(12, 3, 13, 13, hexc("efe3c8"))
-    c.rect(5, 2, 12, 2, shade(leather, 1.2))
+    for y in range(4, 13, 2):
+        c.p(13, y, hexc("d8c8a8"))
     gold = hexc("e8c547")
-    for (x, y) in ((7, 6), (8, 5), (9, 6), (9, 7), (9, 8), (8, 9), (7, 8), (7, 7)):
-        c.p(x, y, gold)
-    c.p(8, 7, shade(leather, 0.6)); c.p(8, 6, hexc("3b2314")); c.p(8, 8, hexc("3b2314"))
-    c.rect(5, 11, 11, 11, gold)
-    c.outline(hexc("24140a"))
+    c.rect(5, 3, 11, 3, gold); c.rect(5, 12, 11, 12, gold)
+    c.rect(6, 6, 9, 9, gold)                     # a gold coffee cup on the cover
+    c.p(10, 7, gold); c.p(10, 8, gold)
+    c.rect(6, 6, 9, 6, hexc("fff0a0"))
+    c.p(7, 5, (255, 255, 255, 140)); c.p(8, 4, (255, 255, 255, 110))
+    c.rect(5, 10, 10, 10, shade(gold, 0.8))
+    c.outline()
     c.save("item/baristas_grimoire")
 
 
 grimoire()
 
 
+# ---------------------------------------------------------------- food
 def bowl_food(name, mound):
     c = C()
     wood = hexc("8a5a32")
     for y in range(9, 14):
         inset = (y - 9) // 2
-        c.rect(2 + inset, y, 13 - inset, y, wood if y > 9 else shade(wood, 1.15))
-    c.rect(2, 9, 13, 9, shade(wood, 0.8))
+        for x in range(2 + inset, 14 - inset):
+            c.p(x, y, shade(wood, 1.12 - 0.035 * (x - 2) - (0.1 if y == 13 else 0)))
+    c.rect(2, 9, 13, 9, shade(wood, 0.78))
     mound(c)
-    c.outline(hexc("2a1a12"))
+    c.outline()
     c.save("item/" + name)
 
 
 def tiramisu_mound(c):
-    for y, col in ((5, hexc("6b4a2e")), (6, hexc("f1e6cf")), (7, hexc("8a5a32")), (8, hexc("f1e6cf"))):
-        c.rect(4, y, 11, y, col)
-    for x in (5, 7, 9):
+    for y, col in ((5, hexc("6b4a2e")), (6, hexc("f4ead6")), (7, hexc("8a5a32")), (8, hexc("f4ead6"))):
+        for x in range(4, 12):
+            c.p(x, y, shade(col, 1.06 - 0.02 * (x - 4)))
+    for x in (5, 7, 10):
         c.p(x, 5, hexc("4a2a16"))
+    c.p(6, 4, hexc("6b4a2e")); c.p(8, 4, hexc("6b4a2e"))
 
 
 def ham_mound(c):
     c.rect(4, 5, 11, 8, hexc("6a3a22"))
     c.rect(5, 4, 10, 4, hexc("8a4e2c"))
+    c.p(5, 5, hexc("a8643c")); c.p(6, 4, hexc("b07048"))
     c.p(6, 6, hexc("c08060")); c.p(9, 7, hexc("c08060"))
     c.rect(11, 3, 12, 4, hexc("efe8dc"))
 
@@ -279,7 +506,9 @@ def affogato_mound(c):
     c.rect(5, 4, 10, 8, hexc("f6f1e7"))
     c.rect(6, 3, 9, 3, hexc("f6f1e7"))
     c.rect(5, 7, 10, 8, hexc("6b4a2e"))
+    c.p(5, 6, hexc("6b4a2e")); c.p(10, 6, hexc("4a2a16"))
     c.p(6, 5, hexc("2a1a12")); c.p(9, 5, hexc("2a1a12")); c.p(7, 6, hexc("f0a030")); c.p(8, 6, hexc("f0a030"))
+    c.p(6, 3, (255, 255, 255, 255))
 
 
 bowl_food("tiramisu_slice", tiramisu_mound)
@@ -289,15 +518,18 @@ bowl_food("penguin_affogato", affogato_mound)
 
 def steak():
     c = C()
-    c.rect(3, 5, 12, 11, hexc("7a3a22"))
-    c.rect(4, 4, 11, 4, hexc("7a3a22"))
-    c.rect(4, 12, 11, 12, hexc("7a3a22"))
-    import random
+    meat = hexc("7a3a22")
+    for y in range(4, 13):
+        for x in range(3, 13):
+            if y in (4, 12) and x in (3, 12):
+                continue
+            c.p(x, y, shade(meat, 1.12 - 0.03 * (x - 3) - 0.02 * (y - 4)))
     r = random.Random(3)
-    for _ in range(14):
+    for _ in range(16):
         c.p(r.randint(4, 11), r.randint(5, 11), hexc("2a170c"))
     c.rect(11, 6, 12, 9, hexc("efe3c8"))
-    c.outline(hexc("2a1208"))
+    c.p(5, 5, hexc("a8583a"))
+    c.outline()
     c.save("item/coffee_rubbed_steak")
 
 
@@ -307,11 +539,15 @@ steak()
 def pancakes():
     c = C()
     for i, y in enumerate((12, 10, 8)):
-        c.rect(3, y, 12, y + 1, hexc("6b4128") if i % 2 == 0 else hexc("8a5634"))
+        col = hexc("6b4128") if i % 2 == 0 else hexc("8a5634")
+        for x in range(3, 13):
+            c.p(x, y, shade(col, 1.1 - 0.025 * (x - 3)))
+            c.p(x, y + 1, shade(col, 0.85))
     c.rect(5, 7, 10, 7, hexc("3b2314"))
-    c.p(7, 6, hexc("f4efe6")); c.p(8, 6, hexc("f4efe6"))
+    c.p(4, 8, hexc("3b2314")); c.p(11, 9, hexc("3b2314"))
+    c.p(7, 6, hexc("f4efe6")); c.p(8, 6, hexc("f4efe6")); c.p(8, 5, hexc("ffffff"))
     c.rect(2, 14, 13, 14, hexc("e9e6e0"))
-    c.outline(hexc("24140a"))
+    c.outline()
     c.save("item/mocha_pancakes")
 
 
@@ -320,33 +556,22 @@ pancakes()
 
 def brownie():
     c = C()
-    c.rect(4, 6, 11, 11, hexc("3a2012"))
+    for y in range(6, 12):
+        for x in range(4, 12):
+            c.p(x, y, shade(hexc("3a2012"), 1.12 - 0.03 * (x - 4)))
     c.rect(4, 6, 11, 6, hexc("5a3520"))
+    c.p(4, 6, hexc("6b4a2e"))
     c.p(6, 8, hexc("6b4a2e")); c.p(9, 9, hexc("6b4a2e")); c.p(7, 10, hexc("6b4a2e"))
-    c.outline(hexc("160b05"))
+    c.p(9, 5, hexc("4f2d17")); c.p(10, 5, hexc("3b2314"))   # a coffee bean on top
+    c.outline()
     c.save("item/espresso_brownie")
 
 
 brownie()
 
 
-def cake_slice():
-    c = C()
-    c.rect(3, 7, 12, 12, hexc("c89462"))
-    c.rect(3, 9, 12, 9, hexc("6b4a2e"))
-    c.rect(3, 6, 12, 6, hexc("e8d7b0"))
-    for x in (4, 6, 8, 10):
-        c.p(x, 5, hexc("8a5a32"))
-    c.outline(hexc("3a2012"))
-    c.save("item/coffee_cake_slice")
-
-
-cake_slice()
-
-
 # ---------------------------------------------------------------- block textures
-def solid(rel, base, noise=0.08, seed=1):
-    import random
+def solid(base, noise=0.08, seed=1):
     r = random.Random(seed)
     c = C()
     for y in range(16):
@@ -355,38 +580,102 @@ def solid(rel, base, noise=0.08, seed=1):
     return c
 
 
-s = solid("block/moka_pot", hexc("a8adb3"), 0.06)
-for y in range(16):
-    for x in (3, 7, 11):
-        s.p(x, y, hexc("8d9298"))
-s.save("block/moka_pot")
-solid("block/moka_pot_handle", hexc("26262b"), 0.05).save("block/moka_pot_handle")
-s = solid("block/cezve", hexc("c06a3a"), 0.1, 2)
-for x in range(16):
-    s.p(x, 2, hexc("e08a52")); s.p(x, 13, hexc("8a4424"))
-s.save("block/cezve")
-solid("block/cezve_handle", hexc("6a4428"), 0.1, 3).save("block/cezve_handle")
-solid("block/coffee_inside", hexc("2a170c"), 0.12, 4).save("block/coffee_inside")
-
-cloth = C()
+# moka pot: brushed, eight-sided aluminium (a facet every six pixels, so every face shows two)
+s = C()
+r = random.Random(11)
+FACET = [1.18, 1.08, 1.0, 0.93, 0.84, 0.76]
 for y in range(16):
     for x in range(16):
-        cloth.p(x, y, hexc("c0392b") if ((x // 4) + (y // 4)) % 2 == 0 else hexc("f4efe6"))
+        s.p(x, y, shade(hexc("a9aeb4"), FACET[(x + 1) % 6] * (1 + (r.random() - 0.5) * 0.05)))
+for x in range(16):
+    s.p(x, 10, shade(hexc("a9aeb4"), 0.7))      # where the two halves screw together (y 6 in the model)
+s.save("block/moka_pot")
+s = C()
+for y in range(16):
+    for x in range(16):
+        s.p(x, y, shade(hexc("26262b"), 1.35 if (x + y) % 7 == 0 else 1.0))
+s.save("block/moka_pot_handle")
+
+# cezve: hammered copper with a shine down the middle and a brass rim (rows 10-15 are the body's sides)
+s = C()
+r = random.Random(2)
+for y in range(16):
+    for x in range(16):
+        band = 1.25 if x in (6, 7) else (1.1 if x in (5, 8) else (0.82 if x >= 10 else 1.0))
+        s.p(x, y, shade(hexc("c06a3a"), band * (1 + (r.random() - 0.5) * 0.12)))
+for (x, y) in ((2, 12), (9, 13), (13, 11), (4, 14), (11, 13), (7, 12)):
+    s.p(x, y, shade(hexc("c06a3a"), 1.35)); s.p(x + 1, y + 1, shade(hexc("c06a3a"), 0.75))
+for x in range(16):
+    s.p(x, 10, hexc("e0b050")); s.p(x, 15, hexc("7a3a1c"))
+s.save("block/cezve")
+s = C()
+for y in range(16):
+    for x in range(16):
+        s.p(x, y, shade(hexc("6a4428"), 1.15 if y % 4 == 0 else (0.88 if (x + y) % 5 == 0 else 1.0)))
+s.save("block/cezve_handle")
+
+# inside the cezve: dark tinned copper when empty, foaming coffee when the cups are ready
+s = solid(hexc("3a2418"), 0.1, 4)
+for x in range(5, 11):
+    s.p(x, 5, hexc("8a4a24")); s.p(x, 10, hexc("5a2e16"))
+s.save("block/cezve_inside")
+s = C()
+r = random.Random(5)
+for y in range(16):
+    for x in range(16):
+        d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+        col = mix(hexc("8a5a34"), hexc("c8925a"), min(1, max(0, (d - 0.5) / 2.8)))
+        s.p(x, y, shade(col, 1 + (r.random() - 0.5) * 0.12))
+for (x, y) in ((6, 6), (9, 7), (7, 9), (9, 9), (6, 8)):
+    s.p(x, y, hexc("e8c08a"))
+s.save("block/coffee_inside")
+
+# the tablecloth: red and cream gingham; the drape's hem is scalloped (cut out)
+cloth = C()
+RED, CREAM = hexc("c0392b"), hexc("f4efe6")
+for y in range(16):
+    for x in range(16):
+        a, b = (x // 4) % 2, (y // 4) % 2
+        if a == 0 and b == 0:
+            col = RED
+        elif a == 1 and b == 1:
+            col = CREAM
+        else:
+            col = mix(RED, CREAM, 0.55)
+        if (x + y) % 2 == 0:
+            col = shade(col, 0.96)
+        cloth.p(x, y, col)
 cloth.save("block/cafe_table_top")
-s = solid("block/cafe_table_wood", hexc("6a4428"), 0.1, 5)
+drape = C()
+for y in range(5):
+    for x in range(16):
+        if y == 4 and x % 4 in (0, 3):
+            continue
+        drape.p(x, y, shade(cloth.get(x, y), 0.92 - 0.04 * y))
+drape.save("block/cafe_table_drape")
+s = solid(hexc("6a4428"), 0.1, 5)
 for y in range(16):
     s.p(5, y, hexc("5a3820")); s.p(11, y, hexc("5a3820"))
 s.save("block/cafe_table_wood")
-solid("block/cafe_table_metal", hexc("2e2e33"), 0.06, 6).save("block/cafe_table_metal")
+s = C()
+for y in range(16):
+    for x in range(16):
+        s.p(x, y, shade(hexc("2e2e33"), 1.4 if x % 8 == 1 else (0.8 if x % 8 == 6 else 1.0)))
+s.save("block/cafe_table_metal")
 
 # tiramisu block: cocoa-dusted top, layered side
-t = solid("x", hexc("6b4a2e"), 0.18, 7)
+t = solid(hexc("6b4a2e"), 0.18, 7)
+r = random.Random(8)
+for _ in range(14):
+    t.p(r.randint(0, 15), r.randint(0, 15), hexc("4a2a16"))
 t.save("block/tiramisu_top")
 side = C()
+LAY = [hexc("6b4a2e"), hexc("f4ead6"), hexc("f4ead6"), hexc("8a5a32"), hexc("8a5a32"), hexc("f4ead6"), hexc("f4ead6"), hexc("a0703c")]
+r = random.Random(9)
 for y in range(16):
-    col = [hexc("6b4a2e"), hexc("f1e6cf"), hexc("f1e6cf"), hexc("8a5a32"), hexc("8a5a32"), hexc("f1e6cf"), hexc("f1e6cf"), hexc("a0703c")][(y // 2) % 8]
+    col = LAY[(y // 2) % 8]
     for x in range(16):
-        side.p(x, y, col)
+        side.p(x, y, shade(col, 1 + (r.random() - 0.5) * 0.08))
 side.save("block/tiramisu_side")
 
 
@@ -401,10 +690,10 @@ def recolor(img, hue, sat_mul, val_mul):
     px = out.load()
     for y in range(out.height):
         for x in range(out.width):
-            r, g, b, a = px[x, y]
+            r_, g, b, a = px[x, y]
             if a == 0:
                 continue
-            h, s_, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            h, s_, v = colorsys.rgb_to_hsv(r_ / 255, g / 255, b / 255)
             if hue is not None:
                 h = hue
             s_ = min(1, s_ * sat_mul)
@@ -433,12 +722,14 @@ def item_from_feast():
     c = C()
     tray = hexc("9a9a9a")
     c.rect(1, 11, 14, 13, tray)
+    c.rect(1, 11, 14, 11, shade(tray, 1.15))
     c.rect(2, 14, 13, 14, shade(tray, 0.7))
-    for y, col in ((5, hexc("6b4a2e")), (6, hexc("f1e6cf")), (7, hexc("f1e6cf")), (8, hexc("8a5a32")), (9, hexc("f1e6cf")), (10, hexc("a0703c"))):
-        c.rect(3, y, 12, y, col)
+    for y, col in ((5, hexc("6b4a2e")), (6, hexc("f4ead6")), (7, hexc("f4ead6")), (8, hexc("8a5a32")), (9, hexc("f4ead6")), (10, hexc("a0703c"))):
+        for x in range(3, 13):
+            c.p(x, y, shade(col, 1.08 - 0.02 * (x - 3)))
     for x in (4, 6, 8, 10):
         c.p(x, 5, hexc("4a2a16"))
-    c.outline(hexc("2a1a12"))
+    c.outline()
     c.save("item/tiramisu")
 
 
@@ -447,13 +738,15 @@ item_from_feast()
 
 def coffee_cake_item():
     c = C()
-    c.rect(2, 8, 13, 13, hexc("c89462"))
+    for y in range(8, 14):
+        for x in range(2, 14):
+            c.p(x, y, shade(hexc("c89462"), 1.08 - 0.02 * (x - 2)))
     c.rect(2, 10, 13, 10, hexc("6b4a2e"))
     c.rect(2, 7, 13, 7, hexc("e8d7b0"))
     for x in range(3, 13, 2):
         c.p(x, 6, hexc("8a5a32"))
     c.rect(1, 14, 14, 14, hexc("d9d4c8"))
-    c.outline(hexc("3a2012"))
+    c.outline()
     c.save("item/coffee_cake")
 
 
@@ -463,32 +756,195 @@ coffee_cake_item()
 # ---------------------------------------------------------------- effect icons (18x18)
 def icon(name, draw):
     c = C(18, 18)
-    draw(c)
-    c.outline(hexc("1a1a1a"))
+    post = draw(c)
+    c.outline(f=0.35)
+    if post:
+        post(c)
     c.save("mob_effect/" + name)
 
 
-def bean_icon(col):
-    def d(c):
-        for y in range(4, 14):
-            for x in range(5, 13):
-                if (x - 8.5) ** 2 / 14 + (y - 8.5) ** 2 / 26 <= 1:
-                    c.p(x, y, col)
-        for y in range(5, 13):
-            c.p(9 if y % 3 else 8, y, shade(col, 0.5))
-    return d
+def icon_bean(c, base):
+    bean(c, 8.5, 9.5, base, 0.45, rx=3.4, ry=4.9)
 
 
-icon("perked_up", bean_icon(hexc("8b5a2b")))
-icon("jitters", lambda c: [c.p(x, 9 + (2 if x % 4 < 2 else -2), hexc("e8a040")) for x in range(2, 16)] and None)
-icon("arcane_focus", bean_icon(hexc("7a52d0")))
-icon("ristretto_rush", bean_icon(hexc("2a1408")))
-icon("cold_focus", bean_icon(hexc("9fd8f0")))
-icon("cosmic_focus", lambda c: [c.p(x, y, hexc("f2e3c6")) for x in range(4, 14) for y in range(4, 14) if abs(x - 8.5) + abs(y - 8.5) <= 5] and None)
-icon("caramel_focus", lambda c: ([c.p(x, y, hexc("c98b4a")) for x in range(4, 14) for y in range(5, 14) if (x - 8.5) ** 2 + (y - 9.5) ** 2 <= 18], [c.p(x, 4 + (x % 3 == 0), hexc("f4d9a8")) for x in range(5, 13)], c.p(8, 7, hexc("b47ef0")), c.p(10, 10, hexc("b47ef0"))) and None)
-icon("coffee_hour", lambda c: (c.rect(5, 7, 12, 13, hexc("f2efe8")), c.rect(6, 7, 11, 7, hexc("3b2314")), c.p(13, 9, hexc("f2efe8")), c.p(13, 10, hexc("f2efe8"))) and None)
-icon("omen_crown", lambda c: (c.rect(4, 9, 13, 12, hexc("e8c547")), [c.p(x, 8, hexc("e8c547")) for x in (4, 8, 9, 13)], [c.p(x, 7, hexc("e8c547")) for x in (4, 8, 13)]) and None)
-icon("omen_bird", lambda c: [c.p(x, 8 + abs(x - 9) // 2, hexc("8fc9e8")) for x in range(3, 16)] and None)
-icon("omen_fish", lambda c: (c.rect(5, 7, 11, 11, hexc("4c7fd0")), c.rect(12, 6, 13, 12, hexc("4c7fd0")), c.p(6, 8, hexc("ffffff"))) and None)
-icon("omen_horseshoe", lambda c: ([c.p(x, y, hexc("7bc96f")) for x in range(4, 14) for y in range(4, 15) if 9 <= (x - 8.5) ** 2 + (y - 8) ** 2 <= 22 and y < 13 or (y >= 13 and x in (4, 5, 12, 13))]) and None)
+def i_perked(c):
+    """A mug with steam and a green up arrow."""
+    body = hexc("f4f0e8")
+    ramp = body_ramp(body, 8)
+    for y in range(8, 15):
+        for x in range(3, 11):
+            c.p(x, y, ramp[x - 3])
+    c.rect(4, 8, 9, 8, hexc("8b5a2b"))
+    for (x, y) in ((11, 10), (12, 10), (12, 11), (12, 12), (11, 13)):
+        c.p(x, y, shade(body, 0.85))
+    green = hexc("6ad06a")
+    for (x, y) in ((14, 3), (13, 4), (14, 4), (15, 4), (12, 5), (14, 5), (16, 5), (14, 6), (14, 7)):
+        c.p(x, y, green)
+    for (x, y) in ((5, 6), (6, 5), (5, 4), (8, 6), (9, 5), (8, 4)):
+        c.p(x, y, (255, 255, 255, 190))
+
+
+def i_jitters(c):
+    icon_bean(c, hexc("8b5a2b"))
+    zz = hexc("f0b040")
+    for (x, y) in ((1, 6), (2, 7), (1, 8), (2, 9), (1, 10), (15, 7), (16, 8), (15, 9), (16, 10), (15, 11)):
+        c.p(x, y, zz)
+    c.p(13, 3, hexc("9fd8ff")); c.p(13, 4, hexc("9fd8ff")); c.p(12, 4, hexc("cfefff"))   # a drop of sweat
+
+
+def i_arcane(c):
+    icon_bean(c, hexc("7a52d0"))
+    sparkle(c, 14, 4, hexc("e0c8ff"), True)
+
+
+def i_ristretto(c):
+    body = hexc("f4f0e8")
+    ramp = body_ramp(body, 6)
+    for y in range(9, 15):
+        for x in range(7, 13):
+            c.p(x, y, ramp[x - 7])
+    c.rect(8, 9, 11, 9, hexc("2a1408"))
+    for (x, y) in ((13, 11), (14, 11), (14, 12), (13, 13)):
+        c.p(x, y, shade(body, 0.85))
+    c.rect(5, 15, 15, 15, shade(body, 0.85))
+    rush = hexc("f0a040")
+    for (y, x0, x1) in ((9, 2, 5), (11, 1, 5), (13, 3, 5)):
+        for x in range(x0, x1 + 1):
+            c.p(x, y, rush)
+
+
+def i_cold(c):
+    icon_bean(c, hexc("8fcfec"))
+
+    def flake(c):
+        for (x, y) in ((14, 1), (14, 2), (14, 4), (14, 5), (12, 3), (13, 3), (15, 3), (16, 3), (12, 1), (16, 1), (12, 5), (16, 5)):
+            c.p(x, y, hexc("dff6ff"))
+        c.p(14, 3, (255, 255, 255, 255))
+    return flake
+
+
+def i_cosmic(c):
+    """Deep space with the cosmic-latte star in it."""
+    for y in range(18):
+        for x in range(18):
+            d = math.hypot(x + 0.5 - 9, y + 0.5 - 9)
+            if d <= 7.5:
+                c.p(x, y, mix(hexc("5a3a9c"), hexc("1c1240"), min(1, d / 7.5)))
+    star = hexc("f2e3c6")
+    for i in range(-5, 6):
+        col = star if abs(i) < 4 else shade(star, 0.85)
+        c.p(9 + i, 9, col); c.p(9, 9 + i, col)
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            c.p(9 + i, 9 + j, star)
+    c.p(9, 9, (255, 255, 255, 255))
+    for (x, y) in ((4, 5), (13, 13), (12, 4), (5, 13)):
+        c.p(x, y, hexc("cfe0ff"))
+
+
+def i_caramel(c):
+    """A little latte glass: cream crown, caramel drizzle, a purple spark."""
+    for y in range(6, 17):
+        c.p(4, y, GLASS); c.p(12, y, GLASS_DK)
+    c.rect(4, 16, 12, 16, GLASS_DK)
+    cols = [hexc("3b2314")] * 3 + [hexc("b07a48")] * 3 + [hexc("e0c49c")] * 3
+    for i, col in enumerate(cols):
+        ramp = body_ramp(col, 7)
+        for x in range(5, 12):
+            c.p(x, 15 - i, ramp[x - 5])
+    cream = hexc("fbf6ec")
+    c.rect(5, 6, 11, 6, cream); c.rect(5, 5, 11, 5, cream); c.rect(6, 4, 10, 4, cream); c.rect(7, 3, 9, 3, cream)
+    car = hexc("c27a2c")
+    for (x, y) in ((5, 5), (6, 4), (7, 5), (8, 3), (9, 4), (10, 5), (11, 6), (5, 7), (5, 8), (11, 7)):
+        c.p(x, y, car)
+    sparkle(c, 15, 4, hexc("c9a0ff"), True)
+
+
+def i_hour(c):
+    """A clock face with a coffee bean at its heart."""
+    for y in range(18):
+        for x in range(18):
+            d = math.hypot(x + 0.5 - 9, y + 0.5 - 9)
+            if d <= 7.6:
+                c.p(x, y, hexc("f2e8d4") if d < 6.6 else hexc("c69c6d"))
+    for (x, y) in ((9, 3), (15, 9), (9, 15), (3, 9)):
+        c.p(x, y, hexc("8b5a2b"))
+    for y in range(5, 10):
+        c.p(9, y, hexc("3b2314"))
+    for x in range(9, 13):
+        c.p(x, 9, hexc("3b2314"))
+    c.p(9, 9, hexc("8b5a2b"))
+
+
+def i_crown(c):
+    gold, dk = hexc("f0cc4a"), hexc("b08a20")
+    for y in range(9, 14):
+        for x in range(3, 15):
+            c.p(x, y, gold if y < 13 else dk)
+    for (x, top) in ((3, 5), (6, 7), (9, 4), (12, 7), (14, 5)):
+        for y in range(top, 9):
+            c.p(x, y, gold)
+            if x == 9 and y > top + 1:
+                c.p(x - 1, y, gold); c.p(x + 1, y, gold)
+    c.p(3, 4, hexc("ff6060")); c.p(9, 3, hexc("60c0ff")); c.p(14, 4, hexc("ff6060"))
+    c.p(6, 11, hexc("c0392b")); c.p(9, 11, hexc("3a7ad0")); c.p(12, 11, hexc("c0392b"))
+    c.rect(3, 9, 14, 9, hexc("fff0a0"))
+
+
+def i_bird(c):
+    """A swallow in flight: wings in a wide V, forked tail."""
+    blue, dk, belly = hexc("5a9fd0"), hexc("2f6a98"), hexc("f0f8ff")
+    for (x, y) in ((1, 5), (2, 5), (3, 6), (4, 6), (5, 7), (6, 7), (7, 8), (16, 5), (15, 5), (14, 6), (13, 6), (12, 7), (11, 7), (10, 8),
+                   (2, 6), (4, 7), (6, 8), (15, 6), (13, 7), (11, 8)):
+        c.p(x, y, blue)
+    for (x, y) in ((7, 9), (8, 8), (9, 8), (10, 9), (8, 9), (9, 9), (8, 10), (9, 10), (8, 11), (9, 11)):
+        c.p(x, y, dk)
+    c.p(8, 9, belly); c.p(9, 10, belly)
+    for (x, y) in ((7, 12), (6, 13), (10, 12), (11, 13)):
+        c.p(x, y, dk)
+    c.p(9, 7, hexc("f0b040"))
+
+
+def i_fish(c):
+    blue = hexc("4c7fd0")
+    for y in range(18):
+        for x in range(18):
+            if ((x + 0.5 - 8) / 5.5) ** 2 + ((y + 0.5 - 9) / 3.4) ** 2 <= 1:
+                c.p(x, y, shade(blue, 1.2 - 0.06 * (y - 6)))
+    for y in range(5, 14):
+        w = abs(y - 9)
+        for x in range(13, 14 + max(0, 4 - w)):
+            c.p(x + (0 if w < 2 else 1), y, shade(blue, 0.9))
+    c.p(5, 8, (255, 255, 255, 255)); c.p(5, 9, hexc("1a1a2a"))
+    for (x, y) in ((8, 8), (10, 9), (8, 10)):
+        c.p(x, y, shade(blue, 0.8))
+
+
+def i_horseshoe(c):
+    """An upturned horseshoe (luck stays in), nail holes along it."""
+    g, dk = hexc("8fd87f"), hexc("4f9a45")
+    for y in range(18):
+        for x in range(18):
+            dx, dy = x + 0.5 - 9, y + 0.5 - 10
+            d = math.hypot(dx, dy)
+            if dy >= 0 and 3.2 <= d <= 6.3:
+                c.p(x, y, g if d < 5.3 else dk)
+            elif dy < 0 and (3.2 <= abs(dx) <= 6.3) and dy > -7:
+                c.p(x, y, g if abs(dx) < 5.3 else dk)
+    for (x, y) in ((4, 6), (4, 10), (13, 6), (13, 10), (7, 14), (10, 14)):
+        c.p(x, y, hexc("2a4a24"))
+
+
+icon("perked_up", i_perked)
+icon("jitters", i_jitters)
+icon("arcane_focus", i_arcane)
+icon("ristretto_rush", i_ristretto)
+icon("cold_focus", i_cold)
+icon("cosmic_focus", i_cosmic)
+icon("caramel_focus", i_caramel)
+icon("coffee_hour", i_hour)
+icon("omen_crown", i_crown)
+icon("omen_bird", i_bird)
+icon("omen_fish", i_fish)
+icon("omen_horseshoe", i_horseshoe)
 print("art done")

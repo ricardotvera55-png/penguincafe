@@ -88,15 +88,29 @@ moka = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
                     "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.6, 0.6, 0.6]},
                     "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 2, 0], "scale": [0.6, 0.6, 0.6]}}}
 w(os.path.join(A, "models", "block", "moka_pot.json"), moka)
-cezve = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
-         "textures": {"particle": f"{NS}:block/cezve", "pot": f"{NS}:block/cezve", "handle": f"{NS}:block/cezve_handle", "inside": f"{NS}:block/coffee_inside"},
-         "elements": [el([5, 0, 5], [11, 6, 11], "#pot", up="#inside"), el([4.5, 5, 7], [5, 6, 9], "#pot"),
-                      el([11, 4, 7.5], [16, 5, 8.5], "#handle")],
-         "display": moka["display"]}
-w(os.path.join(A, "models", "block", "cezve.json"), cezve)
-table = {"parent": "minecraft:block/block",
-         "textures": {"particle": f"{NS}:block/cafe_table_wood", "top": f"{NS}:block/cafe_table_top", "wood": f"{NS}:block/cafe_table_wood", "metal": f"{NS}:block/cafe_table_metal"},
-         "elements": [el([0, 13, 0], [16, 16, 16], "#top", down="#wood"), el([7, 1, 7], [9, 13, 9], "#metal"), el([4, 0, 4], [12, 1, 12], "#metal")]}
+def cezve_model(inside):
+    """brew.3: the coffee sits a pixel below a rim; empty it shows the dark copper inside, ready it foams."""
+    return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+            "textures": {"particle": f"{NS}:block/cezve", "pot": f"{NS}:block/cezve", "handle": f"{NS}:block/cezve_handle", "inside": f"{NS}:block/{inside}"},
+            "elements": [el([5, 0, 5], [11, 5, 11], "#pot", up="#inside"),
+                         el([5, 5, 5], [11, 6, 5.5], "#pot"), el([5, 5, 10.5], [11, 6, 11], "#pot"),
+                         el([5, 5, 5.5], [5.5, 6, 10.5], "#pot"), el([10.5, 5, 5.5], [11, 6, 10.5], "#pot"),
+                         el([4.5, 5, 7], [5, 6, 9], "#pot"), el([11, 4, 7.5], [16, 5, 8.5], "#handle")],
+            "display": moka["display"]}
+
+
+w(os.path.join(A, "models", "block", "cezve.json"), cezve_model("cezve_inside"))
+w(os.path.join(A, "models", "block", "cezve_full.json"), cezve_model("coffee_inside"))
+DRAPE = {"uv": [0, 0, 16, 4], "texture": "#drape"}
+table = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
+         "textures": {"particle": f"{NS}:block/cafe_table_wood", "top": f"{NS}:block/cafe_table_top", "wood": f"{NS}:block/cafe_table_wood",
+                      "metal": f"{NS}:block/cafe_table_metal", "drape": f"{NS}:block/cafe_table_drape"},
+         "elements": [el([0, 13, 0], [16, 16, 16], "#top", down="#wood"), el([7, 1, 7], [9, 13, 9], "#metal"), el([4, 0, 4], [12, 1, 12], "#metal"),
+                      # brew.3: the cloth hangs a little over each edge (flat, cut out at the scalloped hem)
+                      {"from": [0, 9, -0.05], "to": [16, 13, -0.05], "faces": {"north": DRAPE, "south": DRAPE}},
+                      {"from": [0, 9, 16.05], "to": [16, 13, 16.05], "faces": {"south": DRAPE, "north": DRAPE}},
+                      {"from": [-0.05, 9, 0], "to": [-0.05, 13, 16], "faces": {"west": DRAPE, "east": DRAPE}},
+                      {"from": [16.05, 9, 0], "to": [16.05, 13, 16], "faces": {"east": DRAPE, "west": DRAPE}}]}
 w(os.path.join(A, "models", "block", "penguin_cafe_table.json"), table)
 
 
@@ -146,7 +160,8 @@ for name in ("moka_pot", "cezve"):
     for face in ROT:
         for brewing in ("false", "true"):
             for cups in range(4):
-                bs["variants"][f"brewing={brewing},cups={cups},facing={face}"] = var(f"{NS}:block/{name}", face)
+                model = f"{NS}:block/cezve_full" if name == "cezve" and cups > 0 else f"{NS}:block/{name}"
+                bs["variants"][f"brewing={brewing},cups={cups},facing={face}"] = var(model, face)
     w(os.path.join(A, "blockstates", name + ".json"), bs)
 w(os.path.join(A, "blockstates", "penguin_cafe_table.json"), {"variants": {"": {"model": f"{NS}:block/penguin_cafe_table"}}})
 bs = {"variants": {}}

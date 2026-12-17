@@ -145,12 +145,23 @@ public final class Brewer extends BaseEntityBlock {
 
     static void give(Player p, ItemStack s) { if (!p.getInventory().add(s)) p.drop(s, false); }
 
+    /** brew.3: brewing, steam from the moka's spout (or the cezve's foam) and a gurgle; ready, a lazy wisp says "pour me". */
     @Override public void animateTick(BlockState s, Level w, BlockPos pos, RandomSource r) {
-        if (!s.getValue(BREWING)) return;
-        double x = pos.getX() + 0.5, z = pos.getZ() + 0.5, y = pos.getY() + (kind == Kind.MOKA ? 0.7 : 0.4);
-        w.addParticle(ParticleTypes.WHITE_SMOKE, x + (r.nextDouble() - 0.5) * 0.2, y, z + (r.nextDouble() - 0.5) * 0.2, 0, 0.03, 0);
-        if (r.nextInt(6) == 0) w.addParticle(ParticleTypes.BUBBLE_POP, x, y - 0.1, z, 0, 0.02, 0);
-        if (r.nextInt(10) == 0) w.playLocalSound(x, y, z, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.5F, 1.4F + r.nextFloat() * 0.3F, false);
+        boolean brewing = s.getValue(BREWING);
+        if (!brewing && s.getValue(CUPS) == 0) return;
+        double x = pos.getX() + 0.5, z = pos.getZ() + 0.5, y = pos.getY() + (kind == Kind.MOKA ? 0.6 : 0.38);
+        if (kind == Kind.MOKA) {   // the spout points to the block's front
+            var f = s.getValue(HorizontalDirectionalBlock.FACING);
+            x += f.getStepX() * 0.22; z += f.getStepZ() * 0.22;
+        }
+        if (!brewing) {
+            if (r.nextInt(4) == 0) w.addParticle(ParticleTypes.WHITE_SMOKE, x, y + 0.05, z, 0, 0.012, 0);
+            return;
+        }
+        w.addParticle(ParticleTypes.WHITE_SMOKE, x + (r.nextDouble() - 0.5) * 0.1, y, z + (r.nextDouble() - 0.5) * 0.1, 0, 0.035, 0);
+        if (kind == Kind.CEZVE && r.nextInt(3) == 0)
+            w.addParticle(ParticleTypes.BUBBLE_POP, pos.getX() + 0.35 + r.nextDouble() * 0.3, y - 0.02, pos.getZ() + 0.35 + r.nextDouble() * 0.3, 0, 0.01, 0);
+        if (r.nextInt(10) == 0) w.playLocalSound(x, y, z, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.BLOCKS, 0.4F, 1.4F + r.nextFloat() * 0.3F, false);
     }
 
     @Override protected void onRemove(BlockState s, Level w, BlockPos pos, BlockState n, boolean moved) {

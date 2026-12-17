@@ -44,15 +44,17 @@ public final class CafeClient {
     public static final class Game {
         private Game() { }
 
-        /** CD7 Jitters: the view trembles a little. Own tick counter (the client's game clock jumps). */
-        private static int t;
+        /** CD7 Jitters: the view trembles a little. Own tick counter (the client's game clock jumps); brew.3: timed by ticks
+         *  plus the frame's partial tick, so the tremble is the same speed at 60 or 140 FPS (it was counted per frame). */
+        private static int ticks;
+        @SubscribeEvent static void clientTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) { ticks++; }
         @SubscribeEvent static void shake(ViewportEvent.ComputeCameraAngles e) {
             var p = Minecraft.getInstance().player;
             if (p == null || !p.hasEffect(CafeEffects.JITTERS)) return;
-            t++;
+            double t = (ticks + e.getPartialTick()) * 0.9;
             float a = 0.35F;
-            e.setYaw(e.getYaw() + (float) Math.sin(t * 1.7) * a);
-            e.setPitch(e.getPitch() + (float) Math.cos(t * 2.3) * a);
+            e.setYaw(e.getYaw() + (float) (Math.sin(t * 1.7) + 0.4 * Math.sin(t * 4.1)) * a);
+            e.setPitch(e.getPitch() + (float) (Math.cos(t * 2.3) + 0.4 * Math.cos(t * 3.7)) * a);
         }
 
         @SubscribeEvent static void tooltip(ItemTooltipEvent e) {
@@ -62,26 +64,36 @@ public final class CafeClient {
         }
     }
 
-    /** Up to four of the table's cups, standing on its top. */
+    /** All eight of the table's cups standing on its top, each always in its own place (brew.3: a cup no longer jumps
+     *  to another spot when one is taken), facing out from the middle. Light is read from the block above the table,
+     *  where the cups stand (the table's own block is dark inside). */
     static final class TableCups implements BlockEntityRenderer<CafeTable.Tile> {
         TableCups(BlockEntityRendererProvider.Context c) { }
 
-        private static final float[][] SPOTS = {{0.3F, 0.3F}, {0.7F, 0.3F}, {0.3F, 0.7F}, {0.7F, 0.7F}};
+        private static final float[][] SPOTS = {{0.25F, 0.25F}, {0.75F, 0.25F}, {0.25F, 0.75F}, {0.75F, 0.75F},
+                {0.5F, 0.18F}, {0.82F, 0.5F}, {0.5F, 0.82F}, {0.18F, 0.5F}};
 
         @Override public void render(CafeTable.Tile be, float pt, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
+            var lv = be.getLevel();
+            if (lv == null) return;
             var ir = Minecraft.getInstance().getItemRenderer();
-            int shown = 0;
-            for (int i = 0; i < be.cups.getSlots() && shown < 4; i++) {
+            int above = net.minecraft.client.renderer.LevelRenderer.getLightColor(lv, be.getBlockPos().above());
+            for (int i = 0; i < be.cups.getSlots() && i < SPOTS.length; i++) {
                 ItemStack s = be.cups.getStackInSlot(i);
                 if (s.isEmpty()) continue;
-                float[] at = SPOTS[shown++];
+                float[] at = SPOTS[i];
                 ps.pushPose();
-                ps.translate(at[0], 1.0 + 0.12, at[1]);
-                ps.mulPose(Axis.YP.rotationDegrees(45 + 90 * shown));
-                ps.scale(0.38F, 0.38F, 0.38F);
-                ir.renderStatic(s, ItemDisplayContext.FIXED, light, overlay, ps, buf, be.getLevel(), (int) be.getBlockPos().asLong() + i);
+                ps.translate(at[0], 1.0 + 0.1, at[1]);
+                ps.mulPose(Axis.YP.rotationDegrees((float) Math.toDegrees(Math.atan2(at[0] - 0.5F, at[1] - 0.5F)) + 180F));
+                ps.scale(0.32F, 0.32F, 0.32F);
+                ir.renderStatic(s, ItemDisplayContext.FIXED, above, overlay, ps, buf, lv, (int) be.getBlockPos().asLong() + i);
                 ps.popPose();
             }
+        }
+
+        /** The cups stand above the block: keep drawing them while only the top of the table is on screen. */
+        @Override public net.minecraft.world.phys.AABB getRenderBoundingBox(CafeTable.Tile be) {
+            return new net.minecraft.world.phys.AABB(be.getBlockPos()).expandTowards(0, 0.5, 0);
         }
     }
 }

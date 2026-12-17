@@ -92,6 +92,15 @@ public final class CafeTable extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
+    /** brew.3: a thin wisp of steam now and then over a table with coffee on it (client only, nothing sent). */
+    @Override public void animateTick(BlockState s, Level w, BlockPos pos, net.minecraft.util.RandomSource r) {
+        if (r.nextInt(3) != 0 || !(w.getBlockEntity(pos) instanceof Tile t)) return;
+        int i = r.nextInt(CUPS);
+        if (t.stacks.get(i).isEmpty()) return;
+        double[][] at = {{0.25, 0.25}, {0.75, 0.25}, {0.25, 0.75}, {0.75, 0.75}, {0.5, 0.18}, {0.82, 0.5}, {0.5, 0.82}, {0.18, 0.5}};
+        w.addParticle(ParticleTypes.WHITE_SMOKE, pos.getX() + at[i][0], pos.getY() + 1.32, pos.getZ() + at[i][1], 0, 0.015, 0);
+    }
+
     @Override protected void onRemove(BlockState s, Level w, BlockPos pos, BlockState n, boolean moved) {
         if (!s.is(n.getBlock()) && w.getBlockEntity(pos) instanceof Tile t) {
             for (ItemStack c : t.stacks) if (!c.isEmpty()) Block.popResource(w, pos, c);
@@ -139,8 +148,9 @@ public final class CafeTable extends BaseEntityBlock {
 
         void tick(ServerLevel w, BlockPos pos) {
             long t = w.getGameTime() + pos.asLong();
-            if (t % 40 == 0) for (Player p : w.getEntitiesOfClass(Player.class, new AABB(pos).inflate(8)))
-                p.addEffect(new MobEffectInstance(CafeEffects.COFFEE_HOUR, 100, 0, true, false, true));
+            if (t % 40 == 0) for (Player p : w.players())   // brew.3: the level's few players, not an entity search
+                if (p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 81 && !p.isSpectator())
+                    p.addEffect(new MobEffectInstance(CafeEffects.COFFEE_HOUR, 100, 0, true, false, true));
             if (t % 20 != 0) return;
             if (customer != null) {
                 customerFor += 20;

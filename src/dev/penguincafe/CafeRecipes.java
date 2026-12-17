@@ -77,8 +77,8 @@ public final class CafeRecipes {
     static final ResourceLocation SCROLL = ResourceLocation.parse("irons_spellbooks:scroll");
 
     static boolean inked(ItemStack s) {
-        CustomData d = s.get(DataComponents.CUSTOM_DATA);
-        return d != null && d.copyTag().getBoolean(INK);
+        var t = Treat.data(s);   // brew.3: no copy (checked for both hands every few ticks)
+        return t != null && t.getBoolean(INK);
     }
 
     /** CM3: an Iron's scroll and Espresso Ink in the crafting grid: the same scroll, which now casts faster. */

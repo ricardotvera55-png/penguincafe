@@ -63,13 +63,23 @@ public class Treat extends Item {
     static final String[] QUALITY = {"", "Good", "Fine", "Masterwork"};
     /** 0 = made by hand; 1-3 = a penguin Barista's brew (Penguin Pals writes penguincafe_quality and penguincafe_brewer). */
     static int quality(ItemStack s) {
-        var d = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        return d == null ? 0 : Math.max(0, Math.min(3, d.copyTag().getInt("penguincafe_quality")));
+        CompoundTag t = data(s);
+        return t == null ? 0 : Math.max(0, Math.min(3, t.getInt("penguincafe_quality")));
     }
     static String brewer(ItemStack s) {
-        var d = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-        return d == null ? "" : d.copyTag().getString("penguincafe_brewer");
+        CompoundTag t = data(s);
+        return t == null ? "" : t.getString("penguincafe_brewer");
     }
+
+    /** brew.3: read the stack's custom data without copying it (tooltips and item frames ask every frame). */
+    @SuppressWarnings("deprecation")
+    static CompoundTag data(ItemStack s) {
+        var d = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return d == null ? null : d.getUnsafe();
+    }
+
+    /** brew.3: a penguin's Masterwork cup shimmers like an enchanted item. */
+    @Override public boolean isFoil(ItemStack s) { return quality(s) >= 3 || super.isFoil(s); }
 
     private static MobEffectInstance make(Fx x, double longer, int stronger) {
         boolean cafe = x.effect().value() instanceof CafeEffects.Fx && x.effect().value().isBeneficial();
@@ -100,8 +110,29 @@ public class Treat extends Item {
             }
             if (mana > 0) Mana.add(p, (float) (mana * (1 + 0.25 * q) * POTENCY));
             after.accept(p);
+            burst(p, q);
         }
         return super.finishUsingItem(s, w, e);
+    }
+
+    /** brew.3: a small ring of the drink's colour at the drinker's waist (below the camera in first person), gold sparks
+     *  for a Masterwork cup. Plain kitchen drinks stay quiet. */
+    private void burst(ServerPlayer p, int q) {
+        var w = p.serverLevel();
+        Fx main = extra.isEmpty() ? null : extra.get(0);
+        if (main != null && main.effect().value() instanceof CafeEffects.Fx) {
+            int col = main.effect().value().getColor();
+            var dust = new net.minecraft.core.particles.DustParticleOptions(
+                    new org.joml.Vector3f((col >> 16 & 255) / 255F, (col >> 8 & 255) / 255F, (col & 255) / 255F), 0.8F);
+            for (int i = 0; i < 10; i++) {
+                double a = i * Math.PI / 5;
+                w.sendParticles(dust, p.getX() + Math.cos(a) * 0.55, p.getY() + 0.75, p.getZ() + Math.sin(a) * 0.55, 1, 0, 0.05, 0, 0.01);
+            }
+        }
+        if (q >= 3) {
+            w.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_ON, p.getX(), p.getY() + 0.9, p.getZ(), 8, 0.35, 0.25, 0.35, 0.02);
+            w.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.6F);
+        }
     }
 
     /** CD7: the Jitters after a fourth coffee inside five minutes. */

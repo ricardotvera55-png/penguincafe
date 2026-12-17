@@ -23,14 +23,22 @@ public final class CafeEvents {
     static final ResourceLocation RICH_SOIL = ResourceLocation.parse("farmersdelight:rich_soil");
     static final ResourceLocation INK_BONUS = PenguinCafe.id("espresso_ink");
 
+    /** brew.3: the blocks are looked up once (this event fires for every crop's growth tick in the world). */
+    private static Block coffeeCrop, richFarmland, richSoil;
+    private static Block block(ResourceLocation id) {
+        return BuiltInRegistries.BLOCK.containsKey(id) ? BuiltInRegistries.BLOCK.get(id) : net.minecraft.world.level.block.Blocks.BEDROCK;
+    }
+
     /** CD1: Pam's coffee grows faster on Farmer's Delight's Rich Soil (a third of the slow ticks grow it anyway). */
     @SubscribeEvent static void grow(CropGrowEvent.Pre e) {
-        if (e.getResult() != CropGrowEvent.Pre.Result.DEFAULT) return;
-        if (!BuiltInRegistries.BLOCK.getKey(e.getState().getBlock()).equals(COFFEE_CROP)) return;
+        if (coffeeCrop == null) { coffeeCrop = block(COFFEE_CROP); richFarmland = block(RICH_FARMLAND); richSoil = block(RICH_SOIL); }
+        if (e.getState().getBlock() != coffeeCrop || e.getResult() != CropGrowEvent.Pre.Result.DEFAULT) return;
         Block below = e.getLevel().getBlockState(e.getPos().below()).getBlock();
-        ResourceLocation b = BuiltInRegistries.BLOCK.getKey(below);
-        if ((b.equals(RICH_FARMLAND) || b.equals(RICH_SOIL)) && e.getLevel().getRandom().nextInt(3) == 0) e.setResult(CropGrowEvent.Pre.Result.GROW);
+        if ((below == richFarmland || below == richSoil) && e.getLevel().getRandom().nextInt(3) == 0) e.setResult(CropGrowEvent.Pre.Result.GROW);
     }
+
+    private static final net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> CAST_TIME =
+            CafeEffects.attr("irons_spellbooks:cast_time_reduction");
 
     /** CM4: when the Ristretto wears off, the crash. */
     @SubscribeEvent static void expired(MobEffectEvent.Expired e) {
@@ -44,9 +52,8 @@ public final class CafeEvents {
     /** CM3: a scroll written over in Espresso Ink, held in either hand, casts faster (Iron's Cast Time Reduction). */
     @SubscribeEvent static void tick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || p.tickCount % 5 != 0) return;
-        var holder = CafeEffects.attr("irons_spellbooks:cast_time_reduction");
-        if (!p.getAttributes().hasAttribute(holder)) return;
-        AttributeInstance a = p.getAttribute(holder);
+        if (!p.getAttributes().hasAttribute(CAST_TIME)) return;
+        AttributeInstance a = p.getAttribute(CAST_TIME);
         if (a == null) return;
         boolean inked = CafeRecipes.inked(p.getMainHandItem()) || CafeRecipes.inked(p.getOffhandItem());
         boolean has = a.hasModifier(INK_BONUS);

@@ -1,10 +1,12 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "penguincafe:block/cafe_table_wood",
     "top": "penguincafe:block/cafe_table_top",
     "wood": "penguincafe:block/cafe_table_wood",
-    "metal": "penguincafe:block/cafe_table_metal"
+    "metal": "penguincafe:block/cafe_table_metal",
+    "drape": "penguincafe:block/cafe_table_drape"
   },
   "elements": [
     {
@@ -100,6 +102,134 @@
         },
         "down": {
           "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        9,
+        -0.05
+      ],
+      "to": [
+        16,
+        13,
+        -0.05
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#drape"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#drape"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        9,
+        16.05
+      ],
+      "to": [
+        16,
+        13,
+        16.05
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#drape"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#drape"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.05,
+        9,
+        0
+      ],
+      "to": [
+        -0.05,
+        13,
+        16
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#drape"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#drape"
+        }
+      }
+    },
+    {
+      "from": [
+        16.05,
+        9,
+        0
+      ],
+      "to": [
+        16.05,
+        13,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#drape"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ],
+          "texture": "#drape"
         }
       }
     }
