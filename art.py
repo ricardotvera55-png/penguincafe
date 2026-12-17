@@ -783,8 +783,8 @@ def grounds():
             if dx * dx + dy * dy > 1 or dy < 0:
                 continue
             f = 1.0 + 0.55 * dy - 0.35 * dx - (0.22 if y >= 13 else 0)
-            f *= 1.12 if (x + y) % 2 else 0.9                  # coarse grain
-            f *= 1 + (r.random() - 0.5) * 0.2
+            g = r.random()                                     # brew.11: loose random grain (the checker read as knitting)
+            f *= 1.28 if g < 0.3 else (0.74 if g > 0.7 else 1.0)
             c.p(x, y, shade(hexc("5a3a26"), f))   # brew.9: a shade lighter for the dark hotbar
     for (x, y) in ((7, 7), (8, 7), (9, 8)):
         c.p(x, y, hexc("2a1a10"))                     # pressed dent
