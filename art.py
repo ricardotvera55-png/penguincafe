@@ -1,6 +1,9 @@
 """Penguin Café textures (pixel art drawn in code; the feast, pie and ham reuse Farmer's Delight's own art, recoloured).
 python -I art.py  ->  resources/assets/penguincafe/textures/...
 
+brew.10 (rounds 24-26, on brew.5): café Cubano under a golden espumita crown, espresso Romano with a lemon twist and wedge,
+yuanyang as milk tea over coffee, a taller tiramisu slice with its rim showing, an oily shine on the dark roast beans.
+
 brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round flasks, proper beans, new effect icons,
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
 they border (darker), not one flat brown.
