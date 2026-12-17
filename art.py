@@ -353,13 +353,14 @@ def brownie_deco(c):
 
 
 def cake_deco(c):
+    # brew.9: crumbs kept inside the top (heaped on the edge they outlined into spikes), two strokes of icing
     r = random.Random(4)
     for y in range(5, 8):
         for x in range(16):
-            if SLAB[y][x] == "T" and r.random() < 0.4:
-                c.p(x, y, hexc("8a5230") if r.random() < 0.5 else hexc("f0dcb0"))   # streusel crumbs
-    for x in (6, 9, 12):
-        c.p(x, 4, hexc("b07a48"))                               # crumbs heaped on the top edge
+            if SLAB[y][x] == "T" and r.random() < 0.45:
+                c.p(x, y, hexc("e0b070") if r.random() < 0.6 else hexc("6e4020"))   # streusel crumbs
+    for (x, y) in ((5, 7), (6, 6), (7, 5), (9, 7), (10, 6), (11, 5)):
+        c.p(x, y, hexc("fbf3e4"))                               # icing
     for x in range(2, 15):
         if SLAB[10][x] in "LR":
             c.p(x, 10, hexc("8a4e2a") if SLAB[10][x] == "L" else hexc("6a3a20"))   # the cinnamon layer
@@ -416,7 +417,7 @@ def cascara():
 
 steak().save("item/coffee_rubbed_steak")
 slab(hexc("62391f"), hexc("3a2012"), hexc("26140a"), brownie_deco).save("item/espresso_brownie")
-slab(hexc("c08a56"), hexc("e0b47c"), hexc("b88a58"), cake_deco).save("item/coffee_cake")
+slab(hexc("a06c3a"), hexc("e8bc84"), hexc("b88a58"), cake_deco).save("item/coffee_cake")
 pancakes().save("item/mocha_pancakes")
 cascara().save("item/cascara")
 
@@ -1239,15 +1240,6 @@ def ham_rule(h, s_, v):
     return None
 
 
-def pie_rule(h, s_, v):
-    """The apple filling (red) turns to coffee and cinnamon; the golden crust becomes a browner cake crumb."""
-    if (h < 0.035 or h > 0.9) and s_ > 0.35:
-        return COFFEE_HUE, 0.62, v * 0.55
-    if 0.035 <= h < 0.2:
-        return 0.075, s_ * 0.8, v * 0.88
-    return None
-
-
 save_img(recolor_by(fd("block/honey_glazed_ham"), ham_rule), "block/coffee_glazed_ham")
 save_img(recolor_by(fd("block/honey_glazed_ham_details"), ham_rule), "block/coffee_glazed_ham_details")
 save_img(recolor_by(fd("item/honey_glazed_ham_block"), ham_rule), "item/coffee_glazed_ham_block")
@@ -1266,7 +1258,18 @@ for i in range(3, 13):
     if 3 < i < 12:
         t.p(i, 16 - i, hexc("e4d6c0"))
 t.save("block/coffee_cake_top")
-save_img(recolor_by(fd("block/apple_pie_inner"), pie_rule), "block/coffee_cake_inner")
+# brew.9: the cut face matches the slice: streusel, sponge, the cinnamon ribbon, sponge
+t = C()
+r = random.Random(12)
+for x in range(2, 14):
+    for y, col in ((12, "b07c4a"), (13, "f0cc8a"), (14, "9a5a30"), (15, "e2b878")):
+        c0 = hexc(col)
+        if y == 12 and r.random() < 0.5:
+            c0 = hexc("e0b070")
+        if y == 14 and x % 3 == 0:
+            c0 = hexc("7a4424")
+        t.p(x, y, shade(c0, 1 + (r.random() - 0.5) * 0.08))
+t.save("block/coffee_cake_inner")
 # brew.9: the recoloured pie slice was a blob; a wedge cut from the coffee cake, streusel on top, a cinnamon ribbon inside
 hand("coffee_cake_slice", [
     "................",
