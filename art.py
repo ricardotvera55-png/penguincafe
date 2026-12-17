@@ -16,6 +16,8 @@ twinkle on them, the cold brew, the cup of grounds, the Starlit Chai and the Aur
 flicker; the burnt beans' embers breathe; the cezve's Turkish coffee foams (an animated block texture); the Coffee Hour,
 Cosmic Focus and Ristretto Rush icons move; a feather quill in the espresso ink, a tooled bevel on the grimoire, a piped
 peak on the dalgona; a cast ring on the café table's pole.
+brew.13 (rounds 44-46): the Penguin Affogato's penguin blinks (twice, now and then); the Greek Frappé's ice catches the
+light and a fleck of foam drifts; save_strip takes per-frame times. (The barista penguin's café life is in src/.)
 
 teas for her (on brew.10): Starlit Chai in a clay kulhad, Aurora Matcha Latte in a cream cup with a milk leaf, Nebula Rose
 Tea in a glass teacup (pink to violet, a petal afloat), Twilight Butterfly Pea Tea iced, blue turning violet, with a
@@ -128,8 +130,9 @@ def sparkle(c, x, y, col, big=False):
 
 
 # ---------------------------------------------------------------- brew.8: animation
-def save_strip(rel, frames, frametime):
-    """An animated texture: the frames stacked top to bottom, with its .png.mcmeta beside it."""
+def save_strip(rel, frames, frametime, times=None):
+    """An animated texture: the frames stacked top to bottom, with its .png.mcmeta beside it. brew.13: times gives each
+    frame its own length in ticks (a blink is short, the open eyes long)."""
     w, h = frames[0].size
     strip = Image.new("RGBA", (w, h * len(frames)), (0, 0, 0, 0))
     for i, f in enumerate(frames):
@@ -137,7 +140,11 @@ def save_strip(rel, frames, frametime):
     path = os.path.join(TEX, rel + ".png")
     strip.save(path)
     with open(path + ".mcmeta", "w", encoding="utf-8", newline="\n") as f:
-        f.write('{\n  "animation": {\n    "frametime": %d,\n    "interpolate": false\n  }\n}\n' % frametime)
+        if times:
+            fr = ",\n".join('      {"index": %d, "time": %d}' % (i, t) for i, t in enumerate(times))
+            f.write('{\n  "animation": {\n    "interpolate": false,\n    "frames": [\n%s\n    ]\n  }\n}\n' % fr)
+        else:
+            f.write('{\n  "animation": {\n    "frametime": %d,\n    "interpolate": false\n  }\n}\n' % frametime)
 
 
 SWAY = [0, 0, 1, 1, 0, 0, -1, -1]
@@ -643,7 +650,7 @@ twinkle("cosmic_latte", _c, [(13, 5, hexc("ffe9a8"), True), (2, 10, hexc("b9a6ff
         flicker([(x, y) for y, r in enumerate(COSMIC) for x, ch in enumerate(r) if ch in "sb"], COSMIC))   # brew.11: her stars twinkle
 
 # Penguin Affogato: a penguin of ice cream in a glass coupe, espresso poured round it
-hand("penguin_affogato", [   # brew.11: white eye patches, little flippers dipped in the espresso, crema flecks
+_aff = hand("penguin_affogato", [   # brew.11: white eye patches, little flippers dipped in the espresso, crema flecks
     "................",
     "................",
     "......kKKk......",
@@ -662,7 +669,20 @@ hand("penguin_affogato", [   # brew.11: white eye patches, little flippers dippe
     "................"],
     {"K": hexc("2a2a36"), "k": hexc("1a1a24"), "W": hexc("fbf8f2"), "e": hexc("101018"), "o": hexc("f0a030"),
      "C": hexc("c8925a"), "E": hexc("3b2314")},
-    left_lit(3, 12), post=lambda c: c.p(6, 3, (74, 74, 92, 255)))
+    left_lit(3, 12), post=lambda c: c.p(6, 3, (74, 74, 92, 255)), save=False)
+
+
+def _blink(closed):
+    """brew.13: the little penguin blinks (twice, now and then): its eyes close to a soft line on the white patch."""
+    fc = C(_aff.w, _aff.h)
+    fc.im = _aff.im.copy()
+    if closed:
+        for x in (6, 9):
+            fc.p(x, 5, hexc("8a8a98"))
+    return fc.im
+
+
+save_strip("item/penguin_affogato", [_blink(False), _blink(True), _blink(False), _blink(True)], 0, times=(110, 3, 5, 3))
 
 
 # ---------------------------------------------------------------- brew.6 cups and beans, hand-placed
@@ -1068,7 +1088,7 @@ hand("pumpkin_spice_latte", [
     left_lit(2, 12), post=wisps(((13, 2, 110), (12, 3, 160), (13, 4, 190))))   # brew.9: pumpkin ribs down the mug instead of a band that read as a moustache
 
 # Greek Frappé: a tall glass, a thick cold foam over the coffee, ice, a striped straw
-hand("greek_frappe", [
+_frappe_c = hand("greek_frappe", [
     "...........zz...",
     "..........zw....",
     ".........zw.....",
@@ -1086,7 +1106,22 @@ hand("greek_frappe", [
     "....ffffffff....",
     "................"],
     {"F": hexc("e8cfa0"), "a": hexc("b8885a"), "C": hexc("4a2e1c"), "I": (232, 248, 255, 240), "i": (176, 214, 232, 240),
-     "w": hexc("fbf7ef"), "z": hexc("d8403a")}, left_lit(5, 10), shine=(8, 12))
+     "w": hexc("fbf7ef"), "z": hexc("d8403a")}, left_lit(5, 10), shine=(8, 12), save=False)
+
+
+def _frappe(f):
+    """brew.13: the ice cubes catch the light in turn and a fleck of foam drifts across the top."""
+    fc = C(_frappe_c.w, _frappe_c.h)
+    fc.im = _frappe_c.im.copy()
+    if f == 0:
+        fc.p(6, 9, (255, 255, 255, 255))
+    if f == 2:
+        fc.p(9, 11, (255, 255, 255, 255))
+    fc.p((5, 6, 9, 10)[f], 5, hexc("fbf0d8"))
+    return fc.im
+
+
+save_strip("item/greek_frappe", [_frappe(f) for f in range(4)], 8)
 
 # Café Cubano: a demitasse brimming over with golden espumita (espresso whipped with sugar)
 # brew.10: the espumita heaped above the rim as a tan dome with a dark crema ring (the flat pale top read as milk)

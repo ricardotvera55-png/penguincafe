@@ -19,6 +19,9 @@ on the owner's PC; do not change them here.
   bottom); `pictures/art-sheet-brew11.png` is the item and effect icon contact sheet after them.
 - `pictures/before-after-brew12.png` shows rounds 37-43: the redrawn items before and after, then every frame of the
   new animations (items, the cezve's coffee and three effect icons).
+- `pictures/before-after-brew13.png` shows round 46: the Penguin Affogato's blink and the Greek Frappé's ice glints, every
+  frame. Rounds 44-45 are the barista penguin's café life, in `src/dev/penguincafe/PenguinBarista.java` and
+  `client/CarryClient.java` (Ricardo allowed src/ changes for the barista only).
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
