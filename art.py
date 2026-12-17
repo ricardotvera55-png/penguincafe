@@ -6,7 +6,7 @@ faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table'
 they border (darker), not one flat brown.
 
 brew.7: hand-drawn flasks (liquid to the shoulder, glowing bubbles), a damp mound of spent grounds, the grimoire with gold
-corners, a mug on the cover and a ribbon.
+corners, a mug on the cover and a ribbon; the bowl servings in a bowl with a lit rim (bowl()).
 
 brew.6: demitasse and fincan with their coffee showing, a mocha mug under cream, plumper beans with a clear crease;
 icons for Jitters (after-image), Coffee Hour, the horseshoe and crown; lit edges on the moka pot.
@@ -324,41 +324,6 @@ def cup_of_grounds():
 
 
 cup_of_grounds()
-
-
-# ---------------------------------------------------------------- food
-def bowl_food(name, mound):
-    c = C()
-    wood = hexc("8a5a32")
-    for y in range(9, 14):
-        inset = (y - 9) // 2
-        for x in range(2 + inset, 14 - inset):
-            c.p(x, y, shade(wood, 1.12 - 0.035 * (x - 2) - (0.1 if y == 13 else 0)))
-    c.rect(2, 9, 13, 9, shade(wood, 0.78))
-    mound(c)
-    c.outline()
-    c.save("item/" + name)
-
-
-def tiramisu_mound(c):
-    for y, col in ((5, hexc("6b4a2e")), (6, hexc("f4ead6")), (7, hexc("8a5a32")), (8, hexc("f4ead6"))):
-        for x in range(4, 12):
-            c.p(x, y, shade(col, 1.06 - 0.02 * (x - 4)))
-    for x in (5, 7, 10):
-        c.p(x, 5, hexc("4a2a16"))
-    c.p(6, 4, hexc("6b4a2e")); c.p(8, 4, hexc("6b4a2e"))
-
-
-def ham_mound(c):
-    c.rect(4, 5, 11, 8, hexc("6a3a22"))
-    c.rect(5, 4, 10, 4, hexc("8a4e2c"))
-    c.p(5, 5, hexc("a8643c")); c.p(6, 4, hexc("b07048"))
-    c.p(6, 6, hexc("c08060")); c.p(9, 7, hexc("c08060"))
-    c.rect(11, 3, 12, 4, hexc("efe8dc"))
-
-
-bowl_food("tiramisu_slice", tiramisu_mound)
-bowl_food("coffee_glazed_ham", ham_mound)
 
 
 # ---------------------------------------------------------------- brew.4 food, hand-placed
@@ -892,6 +857,57 @@ def grimoire():
 
 
 grimoire()
+
+
+# ---------------------------------------------------------------- brew.7 bowls, hand-placed
+BOWL = [
+    ".OOOOOOOOOOOOOO.",
+    ".WWWWWWWWWWWWWW.",
+    "..WWWWWWWWWWWW..",
+    "...WWWWWWWWWW...",
+    "....WWWWWWWW....",
+    ".....ffffff....."]
+BOWL_PAL = {"O": hexc("b88a5a"), "W": hexc("8a5a32"), "f": hexc("5e3a1e")}
+
+
+def bowl(name, food, pal, light=None, post=None):
+    rows = food[:8] + BOWL + ["." * 16, "." * 16]
+    # food may spill over the rim: where the food row 8 has a letter, keep it
+    rim = list(BOWL[0])
+    for x, ch in enumerate(food[8]):
+        if ch != ".":
+            rim[x] = ch
+    rows[8] = "".join(rim)
+    hand(name, rows, dict(BOWL_PAL, **pal), light or (lambda x, y: 1.15 - 0.03 * x if y >= 9 else 1.08 - 0.02 * x), post=post)
+
+
+bowl("tiramisu_slice", [
+    "................",
+    "................",
+    "................",
+    "......TTTTTTT...",
+    ".....TTTTTTTTR..",
+    "....TTTTTTTTRR..",
+    "....MMMMMMMMRR..",
+    "....LLLLLLLLRR..",
+    "....MMMMMMMMR..."],
+    {"T": hexc("6b4a2e"), "M": hexc("f4ead6"), "L": hexc("9a6a3c"), "R": hexc("cfc2a8")},
+    post=lambda c: [c.p(x, y, hexc("4a2a16")) for (x, y) in ((7, 3), (10, 4), (6, 5), (9, 5), (12, 3))]
+    + [c.p(x, 7, hexc("7a5030")) for x in (6, 9)])
+
+bowl("coffee_glazed_ham", [
+    "................",
+    "................",
+    "...........BB...",
+    "..........Bbb...",
+    "....GGGGGGb.....",
+    "...GgGGGGGGG....",
+    "..GGGGGgGGGGG...",
+    "..PPPPPPPPPPP...",
+    "..rRrPPPPPPrRrR."],
+    {"G": hexc("5a2e18"), "g": hexc("a8643c"), "P": hexc("c87a64"), "B": hexc("f2ece0"), "b": hexc("cfc6b4"),
+     "R": hexc("f4f0e4"), "r": hexc("d8d2c2")},
+    post=lambda c: [c.p(x, y, hexc("e8a888")) for (x, y) in ((4, 7), (8, 7))])
 
 
 # ---------------------------------------------------------------- block textures
