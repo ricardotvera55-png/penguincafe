@@ -341,7 +341,7 @@ def slab(top, left, right, deco):
     return c
 
 def brownie_deco(c):
-    hi, crack = hexc("7a4a2c"), hexc("2a1408")
+    hi, crack = hexc("9a6440"), hexc("2a1408")
     for (x, y) in ((6, 5), (11, 5), (4, 7), (9, 6), (12, 7), (7, 7)):
         c.p(x, y, hi)                                           # the shiny crackled crust
     for (x, y) in ((8, 5), (5, 6), (10, 7), (13, 5)):
@@ -416,7 +416,7 @@ def cascara():
 
 
 steak().save("item/coffee_rubbed_steak")
-slab(hexc("62391f"), hexc("3a2012"), hexc("26140a"), brownie_deco).save("item/espresso_brownie")
+slab(hexc("74452a"), hexc("4a2a18"), hexc("341c0e"), brownie_deco).save("item/espresso_brownie")   # brew.9: lifted for the dark hotbar
 slab(hexc("a06c3a"), hexc("e8bc84"), hexc("b88a58"), cake_deco).save("item/coffee_cake")
 pancakes().save("item/mocha_pancakes")
 cascara().save("item/cascara")
@@ -769,7 +769,7 @@ def grounds():
             f = 1.0 + 0.55 * dy - 0.35 * dx - (0.22 if y >= 13 else 0)
             f *= 1.12 if (x + y) % 2 else 0.9                  # coarse grain
             f *= 1 + (r.random() - 0.5) * 0.2
-            c.p(x, y, shade(hexc("4a3020"), f))
+            c.p(x, y, shade(hexc("5a3a26"), f))   # brew.9: a shade lighter for the dark hotbar
     for (x, y) in ((7, 7), (8, 7), (9, 8)):
         c.p(x, y, hexc("2a1a10"))                     # pressed dent
     for (x, y) in ((7, 8), (8, 8)):
