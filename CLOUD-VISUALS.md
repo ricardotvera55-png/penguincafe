@@ -8,6 +8,7 @@ on the owner's PC; do not change them here.
   textures kept in `refs/fd/`.
 - `res.py` writes block/item models, blockstates and lang (`python res.py`). Block models are Minecraft JSON models.
 - `preview.py` draws block models in a 3/4 view: `python preview.py out.png moka_pot cezve cezve_full penguin_cafe_table`.
+- `sheet.py` draws a contact sheet (each texture big, then at 1x and 2x in a slot): `python sheet.py out.png 8 'item/*' mob_effect/jitters`.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what

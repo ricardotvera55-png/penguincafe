@@ -3,7 +3,10 @@ python -I art.py  ->  resources/assets/penguincafe/textures/...
 
 brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round flasks, proper beans, new effect icons,
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
-they border (darker), not one flat brown."""
+they border (darker), not one flat brown.
+
+brew.4 (polish): his Caramel Magic Latte and her Cosmic London Fog drawn pixel by pixel (draw_map), the steak, brownie,
+coffee cake, pancakes and cascara redrawn (paint)."""
 import colorsys, io, math, os, random, zipfile
 from PIL import Image
 
@@ -149,21 +152,6 @@ def grounds():
 
 
 grounds()
-
-
-def cascara():
-    c = C()
-    for (x, y, a) in ((3, 4, 0), (9, 3, 1), (6, 9, 0), (10, 10, 1), (2, 11, 1)):
-        red, dark, lit = hexc("9a3322"), hexc("6a2316"), hexc("c9654a")
-        c.rect(x, y, x + 2, y + 1, red)
-        c.p(x + (0 if a else 2), y, lit)
-        c.p(x + 1, y + 1, dark)
-        c.p(x + 3, y + 1, dark)
-    c.outline()
-    c.save("item/cascara")
-
-
-cascara()
 
 
 # ---------------------------------------------------------------- cups
@@ -340,40 +328,80 @@ glass("cosmic_latte", COSMIC, top=hexc("fff4dc"),
       sparkles=[(13, 4, hexc("ffe9a8"), True), (2, 9, hexc("b9a6ff"), False)])
 
 
-def fog_top(c, surface):
-    """Her Cosmic London Fog: a cloud of vanilla foam, stardust on it, a crescent moon in the foam."""
-    for (x, y) in ((6, surface - 2), (9, surface - 2), (7, surface - 3)):
-        c.p(x, y, hexc("fff3b8"))
-    c.p(8, surface - 1, hexc("b9a6ff")); c.p(9, surface - 1, hexc("b9a6ff")); c.p(9, surface, hexc("b9a6ff"))   # the moon
+def draw_map(c, rows, pal, ramp=""):
+    """Hand-placed pixels: one string per row, '.' is empty; letters in ramp get the light-from-the-left ramp."""
+    shades = {5: 1.12, 6: 1.04, 7: 1.0, 8: 0.95, 9: 0.88, 10: 0.78}
+    for y, row in enumerate(rows):
+        assert len(row) == c.w, (y, row)
+        for x, ch in enumerate(row):
+            if ch != ".":
+                c.p(x, y, shade(pal[ch], shades.get(x, 1.0)) if ch in ramp else pal[ch])
 
 
-def caramel_drizzle(c, surface):
-    """His Caramel Magic Latte: caramel zig-zagged over the cream and running down inside the glass."""
-    car = hexc("c27a2c")
-    for (x, y) in ((5, surface - 1), (6, surface - 2), (7, surface - 1), (8, surface - 3), (9, surface - 2), (10, surface - 1)):
-        c.p(x, y, car)
-    for y in range(surface + 1, surface + 4):
-        c.p(5, y, shade(car, 0.95))
-    for y in range(surface + 1, surface + 3):
-        c.p(10, y, shade(car, 0.85))
-    c.p(8, surface - 4, hexc("e0a050"))   # a bead of caramel on the very top
+# brew.4: his Caramel Magic Latte, drawn by hand: a swirl of cream over the rim with a caramel lattice and a caramel bead,
+# caramel running down the inside of the glass into the caramel layer, espresso at the bottom, violet sparks
+CARAMEL_LATTE = [
+    "................",
+    ".......KC.......",
+    "......WWWv......",
+    ".....WCCWCv.....",
+    "....WWWWCWvv....",
+    "...WCWWWWWCvv...",
+    "....GvCvvvvg....",
+    "....GMCMMCMg....",
+    "....GLCLLCLg....",
+    "....GLLLLLLg....",
+    "....GAAAAAAg....",
+    "....GKAAAAAg....",
+    "....GEEEEEEg....",
+    "....GEEEEEEg....",
+    "....FFFFFFFF....",
+    "................"]
+# brew.4: her Cosmic London Fog: a cloud of vanilla foam with stardust, a gold crescent moon rising beside it,
+# Earl Grey turning from lilac to deep space (with stars) down the glass, lilac fog curling off it
+LONDON_FOG = [
+    "..yY............",
+    ".Y..............",
+    ".Y....OOo.......",
+    "..yY.OOOOoOo....",
+    "....OO*OOOOOo...",
+    "...OOOOOOO*Ooq..",
+    "....qqqqqqqq....",
+    "....GTTTTTTg....",
+    "....GTTTTTTg....",
+    "....GUUUUUUg....",
+    "....GUUUUUUg....",
+    "....GVVsVVVg....",
+    "....GNNNNbNg....",
+    "....GNsNNNNg....",
+    "....FFFFFFFF....",
+    "................"]
 
 
-glass("caramel_magic_latte", [(3, hexc("3b2314")), (3, hexc("b07a48")), (3, hexc("e0c49c"))],
-      cream=(hexc("fbf6ec"), hexc("e3d6c1")), drizzle=caramel_drizzle, rise=1,
-      sparkles=[(13, 6, hexc("c9a0ff"), True), (2, 10, hexc("f0b860"), False), (13, 12, hexc("c9a0ff"), False)])
+def hand_glass(name, rows, pal, ramp, shine, sparkles, wisps=()):
+    c = C()
+    draw_map(c, rows, dict(pal, G=GLASS, g=GLASS_DK, F=GLASS_DK), ramp)
+    for y in shine:
+        c.blend(5, y, (255, 255, 255, 85))
+    c.outline(minalpha=120)
+    for (x, y, col, big) in sparkles:
+        sparkle(c, x, y, col, big)
+    for (x, y, a) in wisps:                 # see-through, never outlined
+        if c.get(x, y)[3] == 0:
+            c.p(x, y, (228, 220, 250, a))
+    c.save("item/" + name)
 
 
-glass("cosmic_london_fog", [(3, hexc("6a4a3a")), (3, hexc("9a8aa8")), (3, hexc("cfc4dc"))],
-      cream=(hexc("f6f2fb"), hexc("d8cfe6")), drizzle=fog_top, rise=1,
-      stars=[(6, 12, hexc("fff6b0")), (9, 10, hexc("cfe0ff"))],
-      sparkles=[(13, 5, hexc("ffe9a8"), True), (2, 11, hexc("b9a6ff"), False)])
-# a few lilac wisps of fog round the glass (drawn after the outline, see-through)
-_fog = Image.open(os.path.join(TEX, "item", "cosmic_london_fog.png"))
-for (x, y, a) in ((1, 3, 110), (2, 2, 80), (14, 9, 100), (15, 8, 70), (1, 14, 90)):
-    if _fog.getpixel((x, y))[3] == 0:
-        _fog.putpixel((x, y), (214, 204, 240, a))
-_fog.save(os.path.join(TEX, "item", "cosmic_london_fog.png"))
+hand_glass("caramel_magic_latte", CARAMEL_LATTE,
+           {"W": hexc("fdf8ee"), "v": hexc("e2d3bc"), "C": hexc("c97a26"), "K": hexc("f0b050"), "M": hexc("ead6b4"),
+            "L": hexc("c8955f"), "A": hexc("d98b2e"), "E": hexc("3b2314")}, "MLAE", (7, 8, 10, 11),
+           [(14, 2, hexc("c9a0ff"), True), (2, 9, hexc("c9a0ff"), False), (13, 11, hexc("f0b860"), False)])
+hand_glass("cosmic_london_fog", LONDON_FOG,
+           {"O": hexc("f7f2ff"), "o": hexc("ddd2f0"), "q": hexc("b9abd9"), "*": hexc("ffe9a0"), "Y": hexc("ffe08a"),
+            "y": hexc("d8a84a"), "T": hexc("cdbde8"), "U": hexc("a48fd0"), "V": hexc("6e56b0"), "N": hexc("3a2a78"),
+            "s": hexc("fff6b0"), "b": hexc("cfe0ff")}, "TUVN", (8, 9, 11),
+           [(14, 9, hexc("ffe9a8"), True), (2, 11, hexc("b9a6ff"), False)],
+           wisps=((13, 2, 150), (14, 1, 130), (14, 0, 90), (12, 1, 80), (2, 7, 140), (1, 6, 110), (2, 5, 70)))
 
 
 # ---------------------------------------------------------------- flasks (the Alchemist Cauldron's coffees)
@@ -536,58 +564,156 @@ bowl_food("coffee_glazed_ham", ham_mound)
 bowl_food("penguin_affogato", affogato_mound)
 
 
+# ---------------------------------------------------------------- brew.4 food, hand-placed
+def paint(c, rows, pal, light=None):
+    """One string per row, '.' empty; upper-case letters get light(x, y) as a shade factor."""
+    for y, row in enumerate(rows):
+        assert len(row) == c.w, (y, row)
+        for x, ch in enumerate(row):
+            if ch != ".":
+                c.p(x, y, shade(pal[ch], light(x, y)) if light and ch.isupper() else pal[ch])
+
+
+DIAG = lambda x, y: 1.16 - 0.022 * (x + y)
+
+
+# ---- steak: a seared steak with a fat rim and a bone, rubbed with ground coffee, grill marks across it
+STEAK = [
+"................",
+"................",
+"......fffff.....",
+"....mmMMMMMff...",
+"...mMMMMMMMMMf..",
+"..mMMMMMMMMMMMf.",
+"..mMMMMMMMMMMMf.",
+".mMMMMMMMMMMMMf.",
+".mMMMMMMMMMMMMf.",
+".mMMMMMMMMMMMf..",
+"..mMMMMMMMMMf...",
+"..bBMMMMMMMm....",
+".bBBbmMMMmm.....",
+".bBb..mmm.......",
+"................",
+"................"]
 def steak():
     c = C()
-    meat = hexc("7a3a22")
-    for y in range(4, 13):
-        for x in range(3, 13):
-            if y in (4, 12) and x in (3, 12):
-                continue
-            c.p(x, y, shade(meat, 1.12 - 0.03 * (x - 3) - 0.02 * (y - 4)))
+    paint(c, STEAK, {"M": hexc("8a4026"), "f": hexc("ead7bd"), "m": hexc("5e2a18"), "B": hexc("f2e8d6"), "b": hexc("cdbfa6")}, DIAG)
+    for y in range(16):
+        for x in range(16):
+            if STEAK[y][x] == "M" and (x - y) % 4 == 0 and 3 < x + y < 22:
+                c.p(x, y, hexc("3a1a0e"))                       # grill marks
     r = random.Random(3)
-    for _ in range(16):
-        c.p(r.randint(4, 11), r.randint(5, 11), hexc("2a170c"))
-    c.rect(11, 6, 12, 9, hexc("efe3c8"))
-    c.p(5, 5, hexc("a8583a"))
+    for _ in range(14):
+        x, y = r.randint(2, 13), r.randint(3, 11)
+        if STEAK[y][x] == "M" and (x - y) % 4 != 0:
+            c.p(x, y, hexc("2a170c") if r.random() < 0.6 else hexc("b0683e"))
     c.outline()
-    c.save("item/coffee_rubbed_steak")
+    return c
+
+# ---- brownie / coffee cake: an iso slab (top face lit, left side mid, right side dark)
+SLAB = [
+"................",
+"................",
+"................",
+"................",
+"................",
+".....TTTTTTTTTT.",
+"....TTTTTTTTTTR.",
+"...TTTTTTTTTTRR.",
+"..EEEEEEEEEERRR.",
+"..LLLLLLLLLLRRR.",
+"..LLLLLLLLLLRRR.",
+"..LLLLLLLLLLRRR.",
+"..LLLLLLLLLLRR..",
+"..LLLLLLLLLLR...",
+"................",
+"................"]
+def slab(top, left, right, deco):
+    c = C()
+    paint(c, SLAB, {"T": top, "L": left, "R": right, "E": shade(left, 1.18)}, lambda x, y: 1.1 - 0.02 * x)
+    deco(c)
+    c.outline()
+    return c
+
+def brownie_deco(c):
+    hi, crack = hexc("7a4a2c"), hexc("2a1408")
+    for (x, y) in ((6, 5), (11, 5), (4, 7), (9, 6), (12, 7), (7, 7)):
+        c.p(x, y, hi)                                           # the shiny crackled crust
+    for (x, y) in ((8, 5), (5, 6), (10, 7), (13, 5)):
+        c.p(x, y, crack)
+    for (x, y) in ((4, 10), (7, 12), (9, 10), (3, 12), (11, 11), (6, 9), (13, 10)):
+        c.p(x, y, hexc("1a0c04"))                               # chocolate chunks in the side
+    c.p(8, 6, hexc("8a5a34")); c.p(9, 5, hexc("5a3420")); c.p(8, 7, hexc("4f2d17"))   # a coffee bean on top
+    c.p(9, 4, hexc("2a170c")); c.p(8, 4, hexc("6b4128"))
 
 
-steak()
+def cake_deco(c):
+    r = random.Random(4)
+    for y in range(5, 8):
+        for x in range(16):
+            if SLAB[y][x] == "T" and r.random() < 0.4:
+                c.p(x, y, hexc("8a5230") if r.random() < 0.5 else hexc("f0dcb0"))   # streusel crumbs
+    for x in (6, 9, 12):
+        c.p(x, 4, hexc("b07a48"))                               # crumbs heaped on the top edge
+    for x in range(2, 15):
+        if SLAB[10][x] in "LR":
+            c.p(x, 10, hexc("8a4e2a") if SLAB[10][x] == "L" else hexc("6a3a20"))   # the cinnamon layer
+    for x in (3, 6, 9):
+        c.p(x, 11, hexc("9a5a32"))
 
-
+# ---- pancakes: a stack of three, chocolate-coffee syrup running down, a dollop of cream, a plate
+CAKES = [
+"................",
+"................",
+"................",
+"................",
+".......wW.......",
+"......WWWw......",
+"....sTTsssTTs...",
+"..TTssSSSSsTTT..",
+".PPPsPPPPPPsPPP.",
+".pppspppppppspp.",
+".QQQQQQQQQQQsQQ.",
+".qqqqqqqqqqqqsq.",
+".PPPPPPPPPPPPPP.",
+".pppppppppppppp.",
+"DDDDDDDDDDDDDDDD",
+".dddddddddddddd."]
 def pancakes():
     c = C()
-    for i, y in enumerate((12, 10, 8)):
-        col = hexc("6b4128") if i % 2 == 0 else hexc("8a5634")
-        for x in range(3, 13):
-            c.p(x, y, shade(col, 1.1 - 0.025 * (x - 3)))
-            c.p(x, y + 1, shade(col, 0.85))
-    c.rect(5, 7, 10, 7, hexc("3b2314"))
-    c.p(4, 8, hexc("3b2314")); c.p(11, 9, hexc("3b2314"))
-    c.p(7, 6, hexc("f4efe6")); c.p(8, 6, hexc("f4efe6")); c.p(8, 5, hexc("ffffff"))
-    c.rect(2, 14, 13, 14, hexc("e9e6e0"))
+    paint(c, CAKES, {"P": hexc("8a5634"), "p": hexc("5e3a22"), "Q": hexc("9c6640"), "q": hexc("6a4228"), "T": hexc("b07a4a"),
+                     "S": hexc("3b2314"), "s": hexc("4a2a16"), "W": hexc("fbf7ef"), "w": hexc("e2d6c2"),
+                     "D": hexc("eceae4"), "d": hexc("b8b4ac")}, lambda x, y: 1.1 - 0.018 * x)
+    c.p(7, 7, hexc("6b4128"))      # shine on the syrup
     c.outline()
-    c.save("item/mocha_pancakes")
+    return c
+
+# ---- cascara: dried coffee-cherry husks, curled and wrinkled, red-brown with a paler, ochre inside
+HUSKS = [[".oo...", "ohIio.", "oiIido", ".oddo."],
+         ["..ooo.", ".oIhio", "odiIio", "..odo."],
+         [".ooo..", "oIhiio", ".odIdo", "..oo.."],
+         ["..oo..", ".oihIo", "oiIido", ".ood.."]]
 
 
-pancakes()
-
-
-def brownie():
+def cascara():
     c = C()
-    for y in range(6, 12):
-        for x in range(4, 12):
-            c.p(x, y, shade(hexc("3a2012"), 1.12 - 0.03 * (x - 4)))
-    c.rect(4, 6, 11, 6, hexc("5a3520"))
-    c.p(4, 6, hexc("6b4a2e"))
-    c.p(6, 8, hexc("6b4a2e")); c.p(9, 9, hexc("6b4a2e")); c.p(7, 10, hexc("6b4a2e"))
-    c.p(9, 5, hexc("4f2d17")); c.p(10, 5, hexc("3b2314"))   # a coffee bean on top
-    c.outline()
-    c.save("item/espresso_brownie")
+    for (x, y), shape in zip(((1, 2), (8, 3), (2, 9), (9, 10)), HUSKS):
+        one = C()
+        pal = {"o": hexc("862818"), "d": hexc("5a1a10"), "I": hexc("b0582c"), "i": hexc("8c3c20"), "h": hexc("d88a50")}
+        for dy, row in enumerate(shape):
+            for dx, ch in enumerate(row):
+                if ch != ".":
+                    one.p(x + dx, y + dy, pal[ch])
+        one.outline()
+        c.im.alpha_composite(one.im)
+    return c
 
 
-brownie()
+steak().save("item/coffee_rubbed_steak")
+slab(hexc("62391f"), hexc("3a2012"), hexc("26140a"), brownie_deco).save("item/espresso_brownie")
+slab(hexc("c08a56"), hexc("e0b47c"), hexc("b88a58"), cake_deco).save("item/coffee_cake")
+pancakes().save("item/mocha_pancakes")
+cascara().save("item/cascara")
 
 
 # ---------------------------------------------------------------- block textures
@@ -753,23 +879,6 @@ def item_from_feast():
 
 
 item_from_feast()
-
-
-def coffee_cake_item():
-    c = C()
-    for y in range(8, 14):
-        for x in range(2, 14):
-            c.p(x, y, shade(hexc("c89462"), 1.08 - 0.02 * (x - 2)))
-    c.rect(2, 10, 13, 10, hexc("6b4a2e"))
-    c.rect(2, 7, 13, 7, hexc("e8d7b0"))
-    for x in range(3, 13, 2):
-        c.p(x, 6, hexc("8a5a32"))
-    c.rect(1, 14, 14, 14, hexc("d9d4c8"))
-    c.outline()
-    c.save("item/coffee_cake")
-
-
-coffee_cake_item()
 
 
 # ---------------------------------------------------------------- effect icons (18x18)
