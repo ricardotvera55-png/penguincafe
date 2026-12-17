@@ -1439,32 +1439,32 @@ def icon_bean(c, base):
 
 
 def i_perked(c):
-    """A mug with two curls of steam and a green arrow going up."""
+    """A mug with two curls of steam and a green arrow going up.  brew.11: a smaller arrow so the mug leads, a wider mug."""
     paint(c, [
+        "..................",
         "..............A...",
         ".............AAa..",
         "............AAAAa.",
-        "...........AAAAAAa",
-        ".............AAa..",
         ".............AAa..",
         ".............AAa..",
         "..................",
-        "...WWWWWWWW.......",
-        "...WccccccW.......",
-        "...WWWWWWWWhh.....",
-        "...WWWWWWWW..h....",
-        "...WWWWWWWW..h....",
-        "...WWWWWWWWhh.....",
-        "....WWWWWW........",
+        "..................",
+        "..WWWWWWWWW.......",
+        "..WcccccccW.......",
+        "..WWWWWWWWWhhh....",
+        "..WWWWWWWWW...h...",
+        "..WWWWWWWWW...h...",
+        "..WWWWWWWWWhhh....",
+        "...WWWWWWW........",
         "..................",
         "..................",
         ".................."],
         {"W": hexc("f4f0e8"), "c": hexc("6b4128"), "h": hexc("d8d2c6"), "A": hexc("5ccf5c"), "a": hexc("3f9f3f")},
-        lambda x, y: 1.12 - 0.04 * max(0, x - 3) if x <= 10 else 0.85)
-    c.p(4, 9, hexc("8a5a34"))
+        lambda x, y: 1.12 - 0.035 * max(0, x - 2) if x <= 10 else 0.85)
+    c.p(3, 9, hexc("8a5a34")); c.p(4, 9, hexc("8a5a34"))
 
     def steam_curls(c):
-        for (x, y, a) in ((5, 7, 230), (5, 6, 210), (4, 5, 190), (4, 4, 160), (5, 3, 120),
+        for (x, y, a) in ((4, 7, 230), (4, 6, 210), (3, 5, 190), (3, 4, 160), (4, 3, 120),
                           (8, 7, 230), (8, 6, 210), (9, 5, 190), (9, 4, 160), (8, 3, 120)):
             c.p(x, y, (255, 255, 255, a))
     return steam_curls
@@ -1688,8 +1688,11 @@ def i_horseshoe(c):
             d = math.hypot(dx, dy) if dy >= 0 else abs(dx)
             if 3.2 <= d <= 6.3 and dy > -7:
                 c.p(x, y, hi if d < 4.1 else (g if d < 5.4 else dk))
+    # brew.11: a groove round the middle of the shoe with bright nail heads in it, so it reads as a horseshoe, not a U
+    for (x, y) in ((4, 4), (4, 6), (4, 8), (4, 10), (13, 4), (13, 6), (13, 8), (13, 10), (5, 12), (12, 12), (7, 14), (10, 14), (8, 14), (9, 14), (6, 13), (11, 13)):
+        c.p(x, y, hexc("3f7a38"))                  # the groove
     for (x, y) in ((4, 5), (4, 9), (13, 5), (13, 9), (6, 13), (11, 13)):
-        c.p(x, y, hexc("2a4a24"))
+        c.p(x, y, hexc("f0ffe8"))                  # nail heads
     for (x, y) in ((3, 3), (14, 3)):
         c.p(x, y, hexc("6ab85e"))                  # the heels
     return lambda c: sparkle(c, 15, 15, hexc("e8ffd8"), False)
