@@ -1388,8 +1388,12 @@ def i_ristretto(c):
 
 def i_cold(c):
     """brew.7: an icy bean with frost on it and a six-armed snowflake."""
-    icon_bean(c, hexc("8fcfec"))
-    for (x, y) in ((7, 6), (10, 8), (8, 11), (6, 9)):
+    icon_bean(c, hexc("4e98cc"))                     # brew.9: deeper ice so the bean reads
+    for y in range(18):                               # frost along its top-left edge
+        for x in range(18):
+            if c.get(x, y)[3] and (not c.get(x - 1, y)[3] or not c.get(x, y - 1)[3]) and x + y < 19:
+                c.p(x, y, hexc("e8f8ff"))
+    for (x, y) in ((10, 8), (8, 11)):
         c.p(x, y, (255, 255, 255, 255))
 
     def flake(c):
@@ -1475,28 +1479,30 @@ def i_crown(c):
 
 
 def i_bird(c):
-    """A swallow in flight, seen from below: swept-back wings, a red throat, a white belly, a forked tail."""
+    """brew.9: a swallow in profile, flying right: a swept wing raised, a forked tail, a red throat, a white belly
+    (the head-on one read as a bat)."""
     paint(c, [
         "..................",
         "..................",
         "..................",
-        ".ww............ww.",
-        "..wWW........WWw..",
-        "...WWWW....WWWW...",
-        "....WWWWBBWWWW....",
-        ".....WWBrrBWW.....",
-        ".......BbbB.......",
-        ".......BbbB.......",
-        ".......BbbB.......",
-        "........BB........",
-        ".......B..B.......",
-        "......B....B......",
-        "......B....B......",
+        "..................",
+        ".....w............",
+        ".....Ww...........",
+        "......WWw.........",
+        "......WWWw........",
+        ".......WWWWw......",
+        "........WWWWW.BBB.",
+        "..T.....BBBBBBBBBk",
+        "...TTBBBBBBBBBrr..",
+        "...TT..bbbbbbbbr..",
+        "..T.....bbbbbb....",
+        "..................",
         "..................",
         "..................",
         ".................."],
-        {"W": hexc("3f7cc0"), "w": hexc("7ab4e6"), "B": hexc("24467a"), "b": hexc("f0f6ff"), "r": hexc("d0502c")},
-        lambda x, y: 1.15 - 0.03 * abs(x - 8.5))
+        {"W": hexc("3f7cc0"), "w": hexc("7ab4e6"), "B": hexc("2a5290"), "T": hexc("24467a"), "b": hexc("f0f6ff"),
+         "r": hexc("d0502c"), "k": hexc("3a3a3a")},
+        lambda x, y: 1.2 - 0.03 * y)
 
 
 def i_fish(c):
