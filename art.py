@@ -1140,8 +1140,18 @@ def i_jitters(c):
 
 
 def i_arcane(c):
+    """brew.7: a violet bean in a glow of mana, a spark over it."""
     icon_bean(c, hexc("7a52d0"))
-    sparkle(c, 14, 4, hexc("e0c8ff"), True)
+
+    def aura(c):
+        for y in range(18):
+            for x in range(18):
+                if c.get(x, y)[3] == 0:
+                    d = math.hypot(x + 0.5 - 8.5, (y + 0.5 - 9.5) * 0.75)
+                    if 4.6 < d < 6.2 and (x + y) % 2 == 0:
+                        c.p(x, y, (200, 170, 255, 110))
+        sparkle(c, 14, 4, hexc("e0c8ff"), True)
+    return aura
 
 
 def i_ristretto(c):
@@ -1179,12 +1189,20 @@ def i_ristretto(c):
 
 
 def i_cold(c):
+    """brew.7: an icy bean with frost on it and a six-armed snowflake."""
     icon_bean(c, hexc("8fcfec"))
+    for (x, y) in ((7, 6), (10, 8), (8, 11), (6, 9)):
+        c.p(x, y, (255, 255, 255, 255))
 
     def flake(c):
-        for (x, y) in ((14, 1), (14, 2), (14, 4), (14, 5), (12, 3), (13, 3), (15, 3), (16, 3), (12, 1), (16, 1), (12, 5), (16, 5)):
-            c.p(x, y, hexc("dff6ff"))
-        c.p(14, 3, (255, 255, 255, 255))
+        w, b = hexc("ffffff"), hexc("bfeaff")
+        for i in (-2, -1, 1, 2):
+            c.p(14 + i, 3, b); c.p(14, 3 + i, b)
+        for i in (-1, 1):
+            c.p(14 + i, 3 + i, b); c.p(14 + i, 3 - i, b)
+        c.p(14, 3, w)
+        for (x, y) in ((12, 1), (16, 1), (12, 5), (16, 5)):
+            c.p(x, y, (220, 246, 255, 170))
     return flake
 
 
@@ -1203,8 +1221,11 @@ def i_cosmic(c):
         for j in (-1, 0, 1):
             c.p(9 + i, 9 + j, star)
     c.p(9, 9, (255, 255, 255, 255))
-    for (x, y) in ((4, 5), (13, 13), (12, 4), (5, 13)):
+    for (x, y) in ((13, 13), (12, 4), (5, 13)):
         c.p(x, y, hexc("cfe0ff"))
+    for (x, y) in ((4, 4), (3, 5), (3, 6), (4, 7)):             # brew.7: her crescent moon
+        c.p(x, y, hexc("ffe08a"))
+    c.p(5, 4, hexc("d8a84a")); c.p(5, 7, hexc("d8a84a"))
 
 
 def i_caramel(c):
