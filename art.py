@@ -1155,9 +1155,10 @@ t = C()
 r = random.Random(7)
 for y in range(16):
     for x in range(16):
+        # brew.9: an even, fine dust (single-pixel flecks, low contrast); the blotches and cream specks read as dirt
         v = r.random()
-        col = hexc("7a5234") if v < 0.55 else (hexc("5e3c24") if v < 0.85 else (hexc("94683e") if v < 0.985 else hexc("e8d8bc")))
-        t.p(x, y, col)
+        col = hexc("7a5234") if v < 0.6 else (hexc("8a6040") if v < 0.88 else hexc("684428"))
+        t.p(x, y, shade(col, 1.04 if (x + y) % 2 else 0.98))
 t.save("block/tiramisu_top")
 side = C()
 r = random.Random(9)
