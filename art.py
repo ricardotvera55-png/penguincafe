@@ -671,7 +671,7 @@ BEAN = [".LLB.",
         ".BDD."]
 
 
-def beans(name, base):
+def beans(name, base, edge=0.42, oil=None):
     c = C()
     for (x0, y0) in ((2, 1), (9, 2), (5, 8)):
         one = C()
@@ -680,7 +680,10 @@ def beans(name, base):
             for dx, ch in enumerate(row):
                 if ch != ".":
                     one.p(x0 + dx, y0 + dy, pal[ch])
-        one.outline()
+        one.outline(f=edge)
+        if oil:   # brew.10: an oily shine where the light catches a dark roast
+            one.p(x0 + 1, y0 + 1, oil)
+            one.p(x0 + 1, y0 + 2, oil[:3] + (150,))
         c.im.alpha_composite(one.im)
     c.save("item/" + name)
 
@@ -688,7 +691,7 @@ def beans(name, base):
 beans("green_coffee_beans", hexc("8fae6b"))
 beans("light_roast_beans", hexc("b5814c"))
 beans("medium_roast_beans", hexc("7c4a26"))
-beans("dark_roast_beans", hexc("4f2d17"))
+beans("dark_roast_beans", hexc("4f2d17"), edge=0.55, oil=hexc("c89a72"))   # brew.10: oily shine, softer edge for the hotbar
 beans("burnt_coffee_beans", hexc("3e2e26"))   # brew.8: a shade lighter, so it still reads on the dark hotbar
 _burnt = Image.open(os.path.join(TEX, "item", "burnt_coffee_beans.png"))
 for (x, y) in ((4, 3), (11, 4), (7, 11)):
