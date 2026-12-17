@@ -1,0 +1,16 @@
+# Penguin Café: visuals work (cloud)
+
+Only the look of the mod is worked on here. The Java code (`src/`), recipes and data are built, tested and installed
+on the owner's PC; do not change them here.
+
+- `art.py` draws every texture in code with Pillow (`pip install pillow`): `python art.py` writes
+  `resources/assets/penguincafe/textures/...`. The coffee cake and glazed ham are recolours of Farmer's Delight
+  textures kept in `refs/fd/`.
+- `res.py` writes block/item models, blockstates and lang (`python res.py`). Block models are Minecraft JSON models.
+- `preview.py` draws block models in a 3/4 view: `python preview.py out.png moka_pot cezve cezve_full penguin_cafe_table`.
+- `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
+
+Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
+they border; her drink (Cosmic London Fog) is cosmic/astral (lilac, starry), his (Caramel Magic Latte) is caramel and
+violet sparks. Check every change on a contact sheet and with preview.py before committing. Keep item/texture names
+the same (the code refers to them). Commit art.py/res.py/preview.py together with the textures/models they produce.

@@ -9,7 +9,8 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(HERE, "resources", "assets", "penguincafe", "textures")
-FD = r"C:\Users\ricar\curseforge\minecraft\Instances\EmiCardo 1.21.1\mods\FarmersDelight-1.21.1-1.3.4.jar"
+# Farmer's Delight 1.21.1-1.3.4 textures that the coffee cake / glazed ham are recoloured from, copied into refs/fd/
+FD_REFS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "refs", "fd")
 
 
 def hexc(h, a=255):
@@ -700,8 +701,7 @@ side.save("block/tiramisu_side")
 
 # ---------------------------------------------------------------- recolours of Farmer's Delight art
 def fd(rel):
-    with zipfile.ZipFile(FD) as z:
-        return Image.open(io.BytesIO(z.read("assets/farmersdelight/textures/" + rel + ".png"))).convert("RGBA")
+    return Image.open(os.path.join(FD_REFS, rel + ".png")).convert("RGBA")
 
 
 def recolor(img, hue, sat_mul, val_mul):
