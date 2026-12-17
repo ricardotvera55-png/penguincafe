@@ -17,7 +17,8 @@ flicker; the burnt beans' embers breathe; the cezve's Turkish coffee foams (an a
 Cosmic Focus and Ristretto Rush icons move; a feather quill in the espresso ink, a tooled bevel on the grimoire, a piped
 peak on the dalgona; a cast ring on the café table's pole.
 brew.13 (rounds 44-46): the Penguin Affogato's penguin blinks (twice, now and then); the Greek Frappé's ice catches the
-light and a fleck of foam drifts; save_strip takes per-frame times. (The barista penguin's café life is in src/.)
+light and a fleck of foam drifts; save_strip takes per-frame times. Rounds 47-48: the Café Bombón's swirl turns with a
+glint up its spoon; the Dalgona's ice glints and its peak glows. (The barista penguin's café life is in src/.)
 
 teas for her (on brew.10): Starlit Chai in a clay kulhad, Aurora Matcha Latte in a cream cup with a milk leaf, Nebula Rose
 Tea in a glass teacup (pink to violet, a petal afloat), Twilight Butterfly Pea Tea iced, blue turning violet, with a
@@ -513,7 +514,7 @@ def wisps(pts, col=(255, 255, 255)):
 
 
 # Café Bombón: a short glass, condensed milk under espresso, a long spoon to stir them
-hand("cafe_bombon", [   # brew.11: a thicker crema, a soft swirl where the espresso meets the golden condensed milk
+_bombon = hand("cafe_bombon", [   # brew.11: a thicker crema, a soft swirl where the espresso meets the golden condensed milk
     "................",
     "................",
     "............s...",
@@ -532,7 +533,32 @@ hand("cafe_bombon", [   # brew.11: a thicker crema, a soft swirl where the espre
     "................"],
     {"C": hexc("d09a5e"), "c": hexc("a8703c"), "E": hexc("3b2314"), "e": hexc("8a6a4a"), "M": hexc("f0d898"),
      "m": hexc("fff4d0"), "s": hexc("cfd4da")},
-    left_lit(5, 10), shine=(8, 9, 12))
+    left_lit(5, 10), shine=(8, 9, 12), save=False)
+
+
+def frames_of(name, base, n, frametime, edit):
+    """brew.13: n frames of an item drawn once: edit(c, f) changes a copy for each frame."""
+    out = []
+    for f in range(n):
+        fc = C(base.w, base.h)
+        fc.im = base.im.copy()
+        edit(fc, f)
+        out.append(fc.im)
+    save_strip("item/" + name, out, frametime)
+
+
+def _stir(c, f):
+    """brew.13: the spoon turns: where the espresso meets the condensed milk the swirl goes round, and a glint runs up
+    the spoon's handle."""
+    for y in (9, 10):
+        row = [_bombon.get(x, y) for x in range(5, 11)]
+        for i in range(6):
+            c.p(5 + i, y, row[(i + f) % 6])
+    gx, gy = ((8, 6), (9, 5), (10, 4), (11, 3))[f]
+    c.p(gx, gy, (255, 255, 255, 255))
+
+
+frames_of("cafe_bombon", _bombon, 4, 6, _stir)
 
 # Vietnamese egg coffee: a cup of coffee under golden whipped egg, standing in a bowl of hot water to keep it warm
 hand("egg_coffee", [
@@ -581,7 +607,7 @@ hand("cascara_tea", [
     post=wisps(((5, 1, 120), (6, 2, 160), (5, 3, 190), (8, 0, 100), (9, 1, 140), (8, 2, 170))))
 
 # Dalgona: a cloud of whipped coffee heaped on iced milk, coffee bleeding down into the milk
-hand("dalgona_coffee", [   # brew.11: the whip piped up into a curled peak, each ripple lit on top, shadowed under
+_dalgona = hand("dalgona_coffee", [   # brew.11: the whip piped up into a curled peak, each ripple lit on top, shadowed under
     "................",
     ".......LD.......",
     ".....LDdLD......",
@@ -600,7 +626,21 @@ hand("dalgona_coffee", [   # brew.11: the whip piped up into a curled peak, each
     "................"],
     {"D": hexc("d39a5e"), "d": hexc("a8703c"), "L": hexc("f0c890"), "M": hexc("f4f0e8"), "I": hexc("ffffff"),
      "i": hexc("d6eaf2")},
-    left_lit(5, 10), shine=(10, 13))
+    left_lit(5, 10), shine=(10, 13), save=False)
+
+
+def _dalgona_glint(c, f):
+    """brew.13: the ice in the milk catches the light, one cube then the other, and the whip's tip glows a moment."""
+    if f == 0:
+        c.p(9, 9, (255, 255, 255, 255))
+        c.p(10, 9, mix(c.get(10, 9), (255, 255, 255, 255), 0.6))
+    if f == 2:
+        c.p(6, 12, (255, 255, 255, 255))
+    if f == 1:
+        c.p(7, 1, mix(c.get(7, 1), (255, 246, 220, 255), 0.6))
+
+
+frames_of("dalgona_coffee", _dalgona, 4, 9, _dalgona_glint)
 
 # Cold Brew of Focus: a tall tumbler, big ice, beads of cold on the glass, a frosty spark
 _c = hand("cold_brew_of_focus", [
