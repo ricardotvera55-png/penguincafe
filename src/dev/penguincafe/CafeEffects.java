@@ -75,7 +75,8 @@ public final class CafeEffects {
         return e;
     });
 
-    /** CM6 Cosmic Latte (hers): Ender spell power; her Astral Expansion reads this effect for her staff spells (+30%). */
+    /** CM6 Cosmic Latte and (brew.3) her Cosmic London Fog: Ender spell power; her Astral Expansion reads this effect for
+     *  her staff spells (+30%). */
     public static final DeferredHolder<MobEffect, MobEffect> COSMIC_FOCUS = EFFECTS.register("cosmic_focus", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xF2E3C6)
             .addAttributeModifier(attr("irons_spellbooks:ender_spell_power"), rl("cosmic_focus_ender"), 0.3, Operation.ADD_MULTIPLIED_BASE));
 

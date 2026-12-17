@@ -91,6 +91,17 @@ public final class PenguinCafe {
     public static final DeferredItem<Item> CARAMEL_MAGIC_LATTE = ITEMS.register("caramel_magic_latte", () -> magic(4800, 60,
             "Arcane Espresso, steamed milk and dark caramel: all your spells a little stronger, mana back faster, casting a little quicker.")
             .with(CafeEffects.CARAMEL_FOCUS, 6000, 0).fine(MobEffects.ABSORPTION, 1200, 0).master(CafeEffects.OMEN_BIRD, 3600, 0));
+    /** brew.3: her cup (his "make my wife's drink a cosmic London fog, the tea"). Earl Grey, steamed milk and vanilla with
+     *  a pinch of stardust: her Astral spells +30% (Cosmic Focus, as the Cosmic Latte), mana back faster, and being tea it
+     *  never brings the Jitters. */
+    public static final DeferredItem<Item> COSMIC_LONDON_FOG = ITEMS.register("cosmic_london_fog", () -> new Treat(
+            new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).craftRemainder(Items.GLASS_BOTTLE)
+                    .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build()),
+            true, false, 0, 60,
+            "Earl Grey, steamed vanilla milk and a pinch of stardust, under a cloud of foam: her Astral (and Ender) spells grow stronger, mana comes back faster.",
+            "A tea: it never brings the Jitters.")
+            .with(CafeEffects.COSMIC_FOCUS, 6000, 0).with(CafeEffects.ARCANE_FOCUS, 4800, 0)
+            .fine(MobEffects.SLOW_FALLING, 1200, 0).fine(MobEffects.NIGHT_VISION, 3600, 0).master(CafeEffects.OMEN_CROWN, 3600, 0));
     public static final DeferredItem<Item> ESPRESSO_INK = ITEMS.register("espresso_ink", () -> new Item(new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)) {
         @Override public void appendHoverText(ItemStack s, Item.TooltipContext c, List<Component> t, net.minecraft.world.item.TooltipFlag f) {
             t.add(Component.literal("Craft it with a spell scroll: the scroll casts faster.").withStyle(net.minecraft.ChatFormatting.GRAY));

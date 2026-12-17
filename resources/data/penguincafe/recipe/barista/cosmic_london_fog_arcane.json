@@ -1,0 +1,34 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cauldron",
+  "ingredients": [
+    {
+      "item": "pamhc2crops:tealeafitem"
+    },
+    {
+      "tag": "c:drinks/milk"
+    },
+    {
+      "item": "pamhc2trees:vanillabeanitem"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "irons_spellbooks:arcane_essence"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:cosmic_london_fog"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "astralsorcery"
+      }
+    }
+  ]
+}

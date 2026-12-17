@@ -178,6 +178,8 @@ public final class Brewer extends BaseEntityBlock {
         Brewer block() { return (Brewer) getBlockState().getBlock(); }
 
         void tick(ServerLevel w, BlockPos pos, BlockState st) {
+            // brew.3: an idle pot (not filled, or waiting to be poured) with its state already right does nothing
+            if (!(water && loaded && cups == 0) && progress == 0 && !st.getValue(BREWING) && st.getValue(CUPS) == Math.min(3, cups)) return;
             boolean brewing = cups == 0 && water && loaded && heated(w, pos);
             if (brewing) {
                 if (++progress >= BREW_TICKS) {

@@ -29,7 +29,7 @@ NAMES = {
     "cascara": "Cascara", "moka_espresso": "Moka Espresso", "turkish_coffee": "Turkish Coffee", "cascara_tea": "Cascara Tea",
     "cafe_de_olla": "Café de Olla", "egg_coffee": "Vietnamese Egg Coffee", "cafe_bombon": "Café Bombón", "dalgona_coffee": "Dalgona Coffee",
     "mocha": "Mocha", "arcane_espresso": "Arcane Espresso", "mana_mocha": "Mana Mocha", "ristretto_elixir": "Ristretto Elixir",
-    "cold_brew_of_focus": "Cold Brew of Focus", "cosmic_latte": "Cosmic Latte", "caramel_magic_latte": "Caramel Magic Latte", "espresso_ink": "Espresso Ink",
+    "cold_brew_of_focus": "Cold Brew of Focus", "cosmic_latte": "Cosmic Latte", "caramel_magic_latte": "Caramel Magic Latte", "cosmic_london_fog": "Cosmic London Fog", "espresso_ink": "Espresso Ink",
     "cup_of_grounds": "Cup of Grounds", "baristas_grimoire": "Barista's Grimoire", "tiramisu_slice": "Tiramisu",
     "coffee_glazed_ham": "Coffee-Glazed Ham", "coffee_rubbed_steak": "Coffee-Rubbed Steak", "mocha_pancakes": "Mocha Pancakes",
     "espresso_brownie": "Espresso Brownie", "coffee_cake_slice": "Slice of Coffee Cake", "penguin_affogato": "Penguin Affogato",
@@ -195,7 +195,8 @@ T = os.path.join(D, NS, "tags")
 ROASTED = [f"{NS}:light_roast_beans", f"{NS}:medium_roast_beans", f"{NS}:dark_roast_beans"]
 w(os.path.join(T, "item", "roasted_coffee.json"), {"values": ROASTED})
 COFFEES = ["moka_espresso", "turkish_coffee", "cafe_de_olla", "egg_coffee", "cafe_bombon", "dalgona_coffee", "mocha",
-           "arcane_espresso", "mana_mocha", "ristretto_elixir", "cold_brew_of_focus", "cosmic_latte", "caramel_magic_latte"]
+           "arcane_espresso", "mana_mocha", "ristretto_elixir", "cold_brew_of_focus", "cosmic_latte", "caramel_magic_latte",
+           "cosmic_london_fog"]   # her tea: in the tag so a Courier's Coffee Run finds it (the café table still takes coffee only)
 w(os.path.join(T, "item", "coffee_drinks.json"), {"values": [f"{NS}:{c}" for c in COFFEES]})
 w(os.path.join(T, "item", "ice_cream.json"), {"values": [{"id": i, "required": False} for i in (
     "frostworks:glacier_ice_cream", "farmers_spell:frosted_ice_cream_bucket", "farmers_spell:frosted_shaved_ice",
@@ -255,6 +256,14 @@ def pot(name, ins, out, tab="drinks", n=1, time=200):
 
 
 pot("cascara_tea", [P + "cascara", P + "cascara"], P + "cascara_tea")
+# brew.3: her Cosmic London Fog (Pam's tea leaves and vanilla, milk, sugar, Astral Sorcery's stardust; Arcane Essence without it)
+FOG = ["pamhc2crops:tealeafitem", MILK, "pamhc2trees:vanillabeanitem", "minecraft:sugar"]
+NO_ASTRAL = [{"type": "neoforge:not", "value": {"type": "neoforge:mod_loaded", "modid": "astralsorcery"}}]
+for nm, extra, cond in (("cosmic_london_fog", "astralsorcery:stardust", [{"type": "neoforge:mod_loaded", "modid": "astralsorcery"}]),
+                        ("cosmic_london_fog_arcane", "irons_spellbooks:arcane_essence", NO_ASTRAL)):
+    w(os.path.join(RC, "cooking", nm + ".json"), {"type": "farmersdelight:cooking", "cookingtime": 200, "experience": 0.5,
+        "ingredients": [it(i) for i in FOG + [extra]], "recipe_book_tab": "drinks",
+        "result": res(P + "cosmic_london_fog"), "neoforge:conditions": cond})
 pot("cafe_de_olla", [ROAST, "pamhc2trees:cinnamonitem", "minecraft:sugar"], P + "cafe_de_olla")
 pot("egg_coffee", [ROAST, EGG, "minecraft:sugar", MILK], P + "egg_coffee")
 pot("cafe_bombon", [P + "moka_espresso", MILK, "minecraft:sugar"], P + "cafe_bombon")
@@ -328,5 +337,7 @@ barista("ristretto_elixir", "cauldron", [P + "moka_espresso", "minecraft:blaze_p
 barista("cold_brew_of_focus", "cauldron", [P + "arcane_espresso", "irons_spellbooks:permafrost_shard"], P + "cold_brew_of_focus")
 barista("cosmic_latte", "cauldron", [P + "arcane_espresso", "astralsorcery:stardust"], P + "cosmic_latte", cond=ASTRAL)
 barista("caramel_magic_latte", "cauldron", [P + "arcane_espresso", "minecraft:sugar"], P + "caramel_magic_latte")
+barista("cosmic_london_fog", "cauldron", FOG + ["astralsorcery:stardust"], P + "cosmic_london_fog", cond=ASTRAL)
+barista("cosmic_london_fog_arcane", "cauldron", FOG + ["irons_spellbooks:arcane_essence"], P + "cosmic_london_fog", cond=NO_ASTRAL)
 barista("penguin_affogato", "counter", [P + "moka_espresso", "#penguincafe:ice_cream", "minecraft:bowl"], P + "penguin_affogato")
 print("resources written")

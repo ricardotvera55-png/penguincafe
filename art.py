@@ -339,6 +339,13 @@ glass("cosmic_latte", COSMIC, top=hexc("fff4dc"),
       sparkles=[(13, 4, hexc("ffe9a8"), True), (2, 9, hexc("b9a6ff"), False)])
 
 
+def fog_top(c, surface):
+    """Her Cosmic London Fog: a cloud of vanilla foam, stardust on it, a crescent moon in the foam."""
+    for (x, y) in ((6, surface - 2), (9, surface - 2), (7, surface - 3)):
+        c.p(x, y, hexc("fff3b8"))
+    c.p(8, surface - 1, hexc("b9a6ff")); c.p(9, surface - 1, hexc("b9a6ff")); c.p(9, surface, hexc("b9a6ff"))   # the moon
+
+
 def caramel_drizzle(c, surface):
     """His Caramel Magic Latte: caramel zig-zagged over the cream and running down inside the glass."""
     car = hexc("c27a2c")
@@ -354,6 +361,18 @@ def caramel_drizzle(c, surface):
 glass("caramel_magic_latte", [(3, hexc("3b2314")), (3, hexc("b07a48")), (3, hexc("e0c49c"))],
       cream=(hexc("fbf6ec"), hexc("e3d6c1")), drizzle=caramel_drizzle, rise=1,
       sparkles=[(13, 6, hexc("c9a0ff"), True), (2, 10, hexc("f0b860"), False), (13, 12, hexc("c9a0ff"), False)])
+
+
+glass("cosmic_london_fog", [(3, hexc("6a4a3a")), (3, hexc("9a8aa8")), (3, hexc("cfc4dc"))],
+      cream=(hexc("f6f2fb"), hexc("d8cfe6")), drizzle=fog_top, rise=1,
+      stars=[(6, 12, hexc("fff6b0")), (9, 10, hexc("cfe0ff"))],
+      sparkles=[(13, 5, hexc("ffe9a8"), True), (2, 11, hexc("b9a6ff"), False)])
+# a few lilac wisps of fog round the glass (drawn after the outline, see-through)
+_fog = Image.open(os.path.join(TEX, "item", "cosmic_london_fog.png"))
+for (x, y, a) in ((1, 3, 110), (2, 2, 80), (14, 9, 100), (15, 8, 70), (1, 14, 90)):
+    if _fog.getpixel((x, y))[3] == 0:
+        _fog.putpixel((x, y), (214, 204, 240, a))
+_fog.save(os.path.join(TEX, "item", "cosmic_london_fog.png"))
 
 
 # ---------------------------------------------------------------- flasks (the Alchemist Cauldron's coffees)
