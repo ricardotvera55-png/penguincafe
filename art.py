@@ -5,6 +5,8 @@ brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
 they border (darker), not one flat brown.
 
+brew.6: demitasse and fincan with their coffee showing, a mocha mug under cream, plumper beans with a clear crease.
+
 brew.5: every other drink in its own vessel (hand(): a bombón glass with a spoon, egg coffee in its hot-water bowl,
 a cascara tea mug, a dalgona cloud, cold brew on the rocks, her Cosmic Latte, a penguin affogato in a coupe).
 
@@ -121,24 +123,6 @@ def bean(c, cx, cy, base, ang, rx=2.3, ry=3.1):
             c.p(x, y, col)
 
 
-def beans(name, base):
-    c = C()
-    for (cx, cy, ang) in ((4.6, 4.8, 0.5), (11.2, 5.6, -0.4), (7.4, 11.4, 1.2)):
-        one = C()
-        bean(one, cx, cy, base, ang, rx=2.1, ry=2.9)
-        one.outline()
-        c.im.alpha_composite(one.im)
-    c.p(4, 3, shade(base, 1.5)); c.p(10, 4, shade(base, 1.5)); c.p(6, 10, shade(base, 1.5))
-    c.save("item/" + name)
-
-
-beans("green_coffee_beans", hexc("8fae6b"))
-beans("light_roast_beans", hexc("b5814c"))
-beans("medium_roast_beans", hexc("7c4a26"))
-beans("dark_roast_beans", hexc("4f2d17"))
-beans("burnt_coffee_beans", hexc("2a1f1a"))
-
-
 def grounds():
     c = C()
     r = random.Random(7)
@@ -217,10 +201,6 @@ def cup(name, liquid, body=hexc("f4f0e8"), saucer=True, crema=None, deco=None, s
     c.save("item/" + name)
 
 
-ESP = hexc("3b2314")
-CREMA = hexc("c8925a")
-cup("moka_espresso", ESP, crema=CREMA, small=True)
-cup("turkish_coffee", hexc("2a170c"), body=hexc("efe6d6"), deco=hexc("b23a2e"), crema=hexc("7a5434"), small=True)
 
 
 def cinnamon(c):
@@ -229,21 +209,6 @@ def cinnamon(c):
 
 
 cup("cafe_de_olla", hexc("4a2a16"), body=hexc("b8683a"), saucer=False, extra=cinnamon, deco=hexc("e8c58a"))
-
-
-def mocha_top(c):
-    """Whipped cream piled over the rim, chocolate drizzled on it."""
-    cream = hexc("fbf7ef")
-    c.rect(4, 4, 10, 5, cream)
-    c.rect(5, 3, 9, 3, cream)
-    c.rect(6, 2, 8, 2, cream)
-    for (x, y) in ((4, 5), (10, 5), (9, 4)):
-        c.p(x, y, hexc("e6dccb"))
-    for (x, y) in ((5, 4), (6, 3), (7, 4), (8, 3), (9, 5)):
-        c.p(x, y, hexc("5a3520"))
-
-
-cup("mocha", hexc("5a3520"), crema=hexc("f4efe6"), extra=mocha_top, hot=False)
 
 
 # ---------------------------------------------------------------- glasses
@@ -817,6 +782,93 @@ hand("penguin_affogato", [
     {"K": hexc("2a2a36"), "k": hexc("1a1a24"), "W": hexc("fbf8f2"), "e": hexc("101018"), "o": hexc("f0a030"),
      "C": hexc("c8925a"), "E": hexc("3b2314")},
     left_lit(3, 12), post=lambda c: c.p(6, 4, (255, 255, 255, 255)))
+
+
+# ---------------------------------------------------------------- brew.6 cups and beans, hand-placed
+SAUCER = {"S": hexc("efece6"), "s": hexc("b8b4ac")}
+
+
+def demitasse(name, pal, extra_rows=None, post=None):
+    rows = [
+        "................",
+        "................",
+        "................",
+        "................",
+        "....wwwwwww.....",
+        "...wCCCCCCCw....",
+        "...WcEEEEEcWhh..",
+        "...WWWWWWWWW..h.",
+        "...WWWWWWWWW..h.",
+        "...WWWWWWWWWhh..",
+        "....WWWWWWW.....",
+        ".....WWWWW......",
+        ".SSSSSSSSSSSSSS.",
+        "..ssssssssssss..",
+        "................",
+        "................"]
+    if extra_rows:
+        rows = [extra_rows.get(i, r) for i, r in enumerate(rows)]
+    return hand(name, rows, dict(SAUCER, **pal), left_lit(3, 11), post=post)
+
+
+CUP = {"W": hexc("f6f2ea"), "w": hexc("dcd6ca"), "h": hexc("d8d2c6")}
+demitasse("moka_espresso", dict(CUP, C=hexc("c8925a"), c=hexc("a8703c"), E=hexc("3b2314")),
+          post=wisps(((6, 1, 120), (7, 2, 170), (6, 3, 200), (9, 0, 100), (10, 1, 150), (9, 2, 190))))
+# Turkish coffee: a fincan with a red band and gold rim, thick dark foam on top
+demitasse("turkish_coffee", dict(CUP, C=hexc("7a5434"), c=hexc("5a3a22"), E=hexc("2a170c"), w=hexc("e0b84a"), R=hexc("b23a2e"), r=hexc("e0b84a")),
+          extra_rows={8: "...RRRRRRRRR..h.", 9: "...WrWrWrWrWhh.."},
+          post=wisps(((6, 1, 120), (7, 2, 170), (6, 3, 200))))
+
+# Mocha: a tall mug under a swirl of whipped cream with chocolate drizzled over it
+hand("mocha", [
+    "................",
+    ".......Ww.......",
+    "......WWWw......",
+    ".....WcWWcw.....",
+    "....WWWWcWWw....",
+    "...WcWWWWWcWw...",
+    "..MMMMMMMMMMM...",
+    "..MBBBBBBBBBMhh.",
+    "..MMMMMMMMMMM..h",
+    "..MMMMMMMMMMM..h",
+    "..MMMMMMMMMMMhh.",
+    "...MMMMMMMMM....",
+    ".SSSSSSSSSSSSSS.",
+    "..ssssssssssss..",
+    "................",
+    "................"],
+    dict(SAUCER, W=hexc("fdf8ee"), w=hexc("e2d6c2"), c=hexc("5a3520"), M=hexc("f4f0e8"), B=hexc("8a5a34"), h=hexc("d8d2c6")),
+    left_lit(2, 12))
+
+# beans: plump, lit from the top left, the crease running down the middle
+BEAN = [".LLB.",
+        "LHBBD",
+        "LBcBD",
+        "LBcBD",
+        "LcBBD",
+        "BcBDD",
+        ".BDD."]
+
+
+def beans(name, base):
+    c = C()
+    for (x0, y0) in ((2, 1), (9, 2), (5, 8)):
+        one = C()
+        pal = {"L": shade(base, 1.2), "H": shade(base, 1.55), "B": base, "D": shade(base, 0.78), "c": shade(base, 0.45)}
+        for dy, row in enumerate(BEAN):
+            for dx, ch in enumerate(row):
+                if ch != ".":
+                    one.p(x0 + dx, y0 + dy, pal[ch])
+        one.outline()
+        c.im.alpha_composite(one.im)
+    c.save("item/" + name)
+
+
+beans("green_coffee_beans", hexc("8fae6b"))
+beans("light_roast_beans", hexc("b5814c"))
+beans("medium_roast_beans", hexc("7c4a26"))
+beans("dark_roast_beans", hexc("4f2d17"))
+beans("burnt_coffee_beans", hexc("2a1f1a"))
 
 
 # ---------------------------------------------------------------- block textures
