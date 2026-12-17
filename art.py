@@ -836,20 +836,23 @@ def bowl(name, food, pal, light=None, post=None):
 
 
 # brew.9: the slice sits up out of the bowl so its layers read (cocoa, mascarpone, soaked ladyfingers), a bean on top
+# brew.10: a narrower, taller slice with a lit cocoa top, white mascarpone and warm sponge, its right side in shade,
+# the bowl's rim showing either side (the old slice filled the bowl and read as a striped bowl)
 bowl("tiramisu_slice", [
     "................",
-    "................",
-    "....TTTTTTTTTT..",
-    "...TTTTTTTTTTR..",
-    "...MMMMMMMMMMR..",
-    "...LlLLlLLlLLQ..",
-    "...MMMMMMMMMMR..",
-    "...LLlLLLlLLLQ..",
-    "...MMMMMMMMMMR.."],
-    {"T": hexc("6b4a2e"), "M": hexc("f4ead6"), "L": hexc("86562e"), "l": hexc("6a4022"), "R": hexc("cfc2a8"),
-     "Q": hexc("6e4628")},
-    post=lambda c: [c.p(x, y, hexc("4a2a16")) for (x, y) in ((6, 2), (11, 2), (5, 3), (9, 3))]
-    + [c.p(8, 1, hexc("3a2010")), c.p(9, 1, hexc("5a3420"))])
+    "....tttttttT....",
+    "....TTTTTTTT....",
+    "....MMMMMMMQ....",
+    "....LlLLlLLq....",
+    "....LLLlLLLq....",
+    "....MMMMMMMQ....",
+    "....LLlLLLlq....",
+    ".OOOMMMMMMMQOOO."],
+    {"t": hexc("8e6444"), "T": hexc("5a3a22"), "M": hexc("fbf4e4"), "Q": hexc("d6c8ae"), "L": hexc("b47c44"),
+     "l": hexc("8a5428"), "q": hexc("7a4a26")},
+    light=lambda x, y: 1.0 if y < 9 else 1.15 - 0.03 * x,
+    post=lambda c: [c.p(x, y, hexc("4a2a16")) for (x, y) in ((5, 1), (8, 1), (10, 1), (7, 2))]
+    + [c.p(7, 0, hexc("3a2010")), c.p(8, 0, hexc("5a3420"))])
 
 bowl("coffee_glazed_ham", [
     "................",
