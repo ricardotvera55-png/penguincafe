@@ -1463,25 +1463,16 @@ def i_perked(c):
 
 
 def i_jitters(c):
-    """brew.6: a bean shaking: a faint after-image beside it, shake marks either side, a drop of sweat."""
-    ghost = C(18, 18)
-    bean(ghost, 7.0, 9.5, hexc("8b5a2b"), 0.45, rx=3.4, ry=4.9)
-    for y in range(18):
-        for x in range(18):
-            p = ghost.get(x, y)
-            if p[3]:
-                c.p(x, y, p[:3] + (75,))   # under the outline threshold: no outline
+    """brew.6: a bean shaking, shake marks either side, a drop of sweat.
+    brew.10: amber zigzag shake marks (the white marks and the faint after-image were lost on the light
+    inventory grey)."""
     icon_bean(c, hexc("8b5a2b"))
 
-    def shake(c):
-        for (x, y0) in ((1, 6), (16, 7)):
-            for y in range(y0, y0 + 5):
-                c.p(x, y, (255, 255, 255, 200 if y in (y0 + 1, y0 + 2, y0 + 3) else 110))
-        for (x, y0) in ((2, 8), (15, 9)):
-            for y in range(y0, y0 + 2):
-                c.p(x, y, (255, 255, 255, 150))
+    def sweat(c):
+        for (x, y) in ((2, 5), (1, 6), (2, 7), (1, 8), (2, 9), (15, 8), (16, 9), (15, 10), (16, 11), (15, 12)):
+            c.p(x, y, hexc("e08a1c"))   # one-pixel zigzags, drawn after the outline so they stay thin
         c.p(13, 2, hexc("cfefff")); c.p(13, 3, hexc("9fd8ff")); c.p(12, 3, hexc("cfefff")); c.p(13, 4, hexc("6ab0e0"))
-    return shake
+    return sweat
 
 
 def i_arcane(c):
