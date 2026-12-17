@@ -66,6 +66,7 @@ public final class CafeTable extends BaseEntityBlock {
         ItemStack rest = t.cups.insertItem(0, held.copyWithCount(1), false);
         if (!rest.isEmpty()) { p.displayClientMessage(Component.literal("The café table is full (8 cups).").withStyle(ChatFormatting.YELLOW), true); return ItemInteractionResult.CONSUME; }
         held.consume(1, p);
+        t.touched = w.getGameTime();
         w.playSound(null, pos, SoundEvents.DECORATED_POT_INSERT, SoundSource.BLOCKS, 0.6F, 1.4F);
         return ItemInteractionResult.CONSUME;
     }
@@ -84,7 +85,7 @@ public final class CafeTable extends BaseEntityBlock {
         if (p.isShiftKeyDown()) {
             for (int i = CUPS - 1; i >= 0; i--) {
                 ItemStack s = t.cups.extractItem(i, 1, false);
-                if (!s.isEmpty()) { Brewer.give(p, s); return InteractionResult.CONSUME; }
+                if (!s.isEmpty()) { t.touched = w.getGameTime(); Brewer.give(p, s); return InteractionResult.CONSUME; }
             }
         }
         p.displayClientMessage(Component.literal("Penguin Café: " + t.count() + "/8 cups. Coffee on it, sneak + empty hand to take one back. Villagers buy cups; the till: " + t.till + ".")
@@ -99,6 +100,9 @@ public final class CafeTable extends BaseEntityBlock {
         if (t.stacks.get(i).isEmpty()) return;
         double[][] at = {{0.25, 0.25}, {0.75, 0.25}, {0.25, 0.75}, {0.75, 0.75}, {0.5, 0.18}, {0.82, 0.5}, {0.5, 0.82}, {0.18, 0.5}};
         w.addParticle(ParticleTypes.WHITE_SMOKE, pos.getX() + at[i][0], pos.getY() + 1.32, pos.getZ() + at[i][1], 0, 0.015, 0);
+        // brew.6: a barista's Masterwork cup glints now and then
+        if (Treat.quality(t.stacks.get(i)) >= 3 && r.nextInt(2) == 0)
+            w.addParticle(ParticleTypes.END_ROD, pos.getX() + at[i][0] + (r.nextDouble() - 0.5) * 0.12, pos.getY() + 1.2, pos.getZ() + at[i][1] + (r.nextDouble() - 0.5) * 0.12, 0, 0.006, 0);
     }
 
     @Override protected void onRemove(BlockState s, Level w, BlockPos pos, BlockState n, boolean moved) {
@@ -114,6 +118,12 @@ public final class CafeTable extends BaseEntityBlock {
         int till;
         UUID customer;
         int customerFor;
+        /** brew.6, for the penguins' show (PenguinBarista): the cups last seen, and when a player or villager last
+         *  touched them (their own sounds play then). Not saved. */
+        int seen = -1;
+        long touched;
+        final ItemStack[] last = new ItemStack[CUPS];
+        void snap() { for (int i = 0; i < CUPS; i++) last[i] = stacks.get(i).copy(); }
 
         /** The cups, for the barista and the penguins on break (coffee only in, one cup at a time). */
         public final IItemHandler cups = new IItemHandler() {
@@ -150,6 +160,7 @@ public final class CafeTable extends BaseEntityBlock {
 
         void tick(ServerLevel w, BlockPos pos) {
             long t = w.getGameTime() + pos.asLong();
+            if (t % 10 == 0) PenguinBarista.atTable(w, pos, this);
             if (t % 40 == 0) for (Player p : w.players())   // brew.3: the level's few players, not an entity search
                 if (p.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 81 && !p.isSpectator())
                     p.addEffect(new MobEffectInstance(CafeEffects.COFFEE_HOUR, 100, 0, true, false, true));
@@ -159,6 +170,7 @@ public final class CafeTable extends BaseEntityBlock {
                 if (!(w.getEntity(customer) instanceof Villager v) || !v.isAlive() || customerFor > 600 || count() == 0) { customer = null; return; }
                 if (v.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) < 6.5) {
                     for (int i = CUPS - 1; i >= 0; i--) if (!stacks.get(i).isEmpty()) { stacks.set(i, ItemStack.EMPTY); break; }
+                    touched = w.getGameTime();
                     till = Math.min(64, till + 1);
                     sync();
                     w.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 1.9, v.getZ(), 5, 0.3, 0.2, 0.3, 0);

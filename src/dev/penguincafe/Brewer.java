@@ -178,6 +178,7 @@ public final class Brewer extends BaseEntityBlock {
         Brewer block() { return (Brewer) getBlockState().getBlock(); }
 
         void tick(ServerLevel w, BlockPos pos, BlockState st) {
+            if ((w.getGameTime() + pos.asLong()) % 10 == 0) PenguinBarista.atPot(w, pos, this);   // brew.6: the barista at work
             // brew.3: an idle pot (not filled, or waiting to be poured) with its state already right does nothing
             if (!(water && loaded && cups == 0) && progress == 0 && !st.getValue(BREWING) && st.getValue(CUPS) == Math.min(3, cups)) return;
             boolean brewing = cups == 0 && water && loaded && heated(w, pos);
@@ -190,6 +191,7 @@ public final class Brewer extends BaseEntityBlock {
                     w.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 6, 0.1, 0.1, 0.1, 0.02);
                     brewing = false;
                     setChanged();
+                    PenguinBarista.brewed(w, pos);
                 }
             } else if (progress > 0 && !(water && loaded)) progress = 0;
             BlockState want = st.setValue(BREWING, brewing).setValue(CUPS, Math.min(3, cups));
