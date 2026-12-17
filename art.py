@@ -4,7 +4,8 @@ python -I art.py  ->  resources/assets/penguincafe/textures/...
 brew.10 (rounds 24-28, on brew.5): café Cubano under a golden espumita crown, espresso Romano with a lemon twist and wedge,
 yuanyang as milk tea over coffee, a taller tiramisu slice with its rim showing, an oily shine on the dark roast beans;
 mocha pancakes as three lit pancakes under syrup and cream, a lit crust edge on the brownie, cascara as curled husks,
-cascara tea clear amber-red with husks floating.
+cascara tea clear amber-red with husks floating; (rounds 29-30, on her teas) a star anise afloat on the Starlit Chai, an
+aurora band round the matcha cup, a clear rose petal in the Nebula Rose Tea, amber zigzag shake marks on the Jitters icon.
 
 teas for her (on brew.10): Starlit Chai in a clay kulhad, Aurora Matcha Latte in a cream cup with a milk leaf, Nebula Rose
 Tea in a glass teacup (pink to violet, a petal afloat), Twilight Butterfly Pea Tea iced, blue turning violet, with a
