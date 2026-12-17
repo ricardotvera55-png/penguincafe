@@ -1,0 +1,22 @@
+{
+  "type": "penguincafe:barista",
+  "station": "counter",
+  "ingredients": [
+    {
+      "item": "penguincafe:medium_roast_beans"
+    },
+    {
+      "item": "pamhc2crops:tealeafitem"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:yuanyang"
+  }
+}

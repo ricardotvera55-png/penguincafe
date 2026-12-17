@@ -17,3 +17,8 @@ Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size;
 they border; her drink (Cosmic London Fog) is cosmic/astral (lilac, starry), his (Caramel Magic Latte) is caramel and
 violet sparks. Check every change on a contact sheet and with preview.py before committing. Keep item/texture names
 the same (the code refers to them). Commit art.py/res.py/preview.py together with the textures/models they produce.
+
+brew.4 branch, beyond the visuals (asked for in the cloud, not yet built or tried in game): five more coffees from the
+Cooking Pot (`pumpkin_spice_latte`, `greek_frappe`, `cafe_cubano`, `yuanyang`, `espresso_romano`, with Barista recipes for
+the penguins) and more for a better Barista in `Treat.levelBonus` (Good: +food, Fine: settles the Jitters, Masterwork: the
+cup's main effect shared at half length with players within 8 blocks). Build and test these on the PC before release.

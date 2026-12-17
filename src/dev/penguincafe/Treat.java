@@ -117,10 +117,31 @@ public class Treat extends Item {
                 if (q < 3) countCup(p);   // a Masterwork cup never counts towards the Jitters
             }
             if (mana > 0) Mana.add(p, (float) (mana * (1 + 0.25 * q) * POTENCY));
+            levelBonus(p, q);
             after.accept(p);
             burst(p, q);
         }
         return super.finishUsingItem(s, w, e);
+    }
+
+    /** brew.4: more for a better Barista. Good (1+): a little more food. Fine (2+): a coffee settles the Jitters instead of
+     *  feeding them. Masterwork (3): the cup's main effect is shared, at half length, with the other players at the table
+     *  (within 8 blocks). */
+    static final double SHARE_RANGE = 8;
+    private void levelBonus(ServerPlayer p, int q) {
+        if (q >= 1) p.getFoodData().eat(q, 0.1F * q);
+        if (q >= 2 && coffee && p.hasEffect(CafeEffects.JITTERS)) {
+            p.removeEffect(CafeEffects.JITTERS);
+            p.displayClientMessage(Component.literal("A well-made cup: the Jitters settle.").withStyle(ChatFormatting.AQUA), true);
+        }
+        if (q >= 3 && !extra.isEmpty()) {
+            Fx main = extra.get(0);
+            for (ServerPlayer o : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(SHARE_RANGE))) {
+                if (o == p) continue;
+                o.addEffect(make(new Fx(main.effect(), main.ticks() / 2, main.amp()), POTENCY, 0));
+                o.displayClientMessage(Component.literal(p.getName().getString() + " shares a Masterwork cup with you.").withStyle(ChatFormatting.GOLD), true);
+            }
+        }
     }
 
     /** brew.3: a small ring of the drink's colour at the drinker's waist (below the camera in first person), gold sparks
@@ -171,6 +192,10 @@ public class Treat extends Item {
         if (!fine.isEmpty() || smoothWhenFine) t.add(bonus("Fine", fine, q >= 2, smoothWhenFine ? "no Jitters after" : null));
         if (!master.isEmpty()) t.add(bonus("Masterwork", master, q >= 3, null));
         if (coffee && q >= 3) t.add(Component.literal("Masterwork: never counts towards the Jitters").withStyle(ChatFormatting.YELLOW));
+        if (q >= 1) t.add(Component.literal("Barista's bonus: +" + q + " food").withStyle(ChatFormatting.YELLOW));
+        if (coffee) t.add(Component.literal("Fine brew: settles the Jitters").withStyle(q >= 2 ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
+        if (!extra.isEmpty()) t.add(Component.literal("Masterwork: shared with players within " + (int) SHARE_RANGE + " blocks")
+                .withStyle(q >= 3 ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
         int perk = (int) Math.round(perkTicks * POTENCY);
         if (coffee && perkTicks > 0) t.add(Component.literal("Perked Up " + perk / 1200 + ":" + String.format("%02d", perk / 20 % 60)
                 + " (faster digging and swings)").withStyle(ChatFormatting.BLUE));

@@ -1,0 +1,16 @@
+{
+  "type": "penguincafe:barista",
+  "station": "counter",
+  "ingredients": [
+    {
+      "item": "penguincafe:moka_espresso"
+    },
+    {
+      "item": "pamhc2trees:lemonitem"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:espresso_romano"
+  }
+}

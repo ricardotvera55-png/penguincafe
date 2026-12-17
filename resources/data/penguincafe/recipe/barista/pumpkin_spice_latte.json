@@ -1,0 +1,22 @@
+{
+  "type": "penguincafe:barista",
+  "station": "counter",
+  "ingredients": [
+    {
+      "item": "penguincafe:medium_roast_beans"
+    },
+    {
+      "item": "minecraft:pumpkin"
+    },
+    {
+      "item": "pamhc2trees:cinnamonitem"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:pumpkin_spice_latte"
+  }
+}

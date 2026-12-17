@@ -5,7 +5,8 @@ brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
 they border (darker), not one flat brown.
 
-brew.8: the burnt beans and the ristretto elixir lifted so they still read on the dark hotbar.
+brew.8: five new coffees (pumpkin spice latte, Greek frappé, café Cubano, yuanyang, espresso Romano); the burnt
+beans and the ristretto elixir lifted so they still read on the dark hotbar.
 
 brew.7: hand-drawn flasks (liquid to the shoulder, glowing bubbles), a damp mound of spent grounds, the grimoire with gold
 corners, a mug on the cover and a ribbon; the bowl servings in a bowl with a lit rim (bowl());
@@ -895,6 +896,79 @@ hand("espresso_ink", [
     {"I": hexc("24140a"), "P": hexc("e8d7b0"), "l": hexc("6b4a2e"), "k": hexc("8a5e38"), "K": hexc("b88a5a"),
      "q": hexc("cfc6b4"), "f": hexc("e0d8c8"), "F": hexc("fbf7ef")},
     left_lit(4, 11), post=lambda c: (c.blend(5, 9, (255, 255, 255, 140)), c.blend(5, 13, (255, 255, 255, 90))))
+
+
+# ---------------------------------------------------------------- brew.8: the five new coffees
+# Pumpkin Spice Latte: an orange mug under whipped cream dusted with cinnamon
+hand("pumpkin_spice_latte", [
+    "................",
+    ".......Ww.......",
+    "......WcWw......",
+    ".....WWWWcw.....",
+    "....WcWWWWWw....",
+    "...WWWWcWWcWw...",
+    "..MMMMMMMMMMM...",
+    "..MBBBBBBBBBMhh.",
+    "..MMMMMMMMMMM..h",
+    "..MMMMMMMMMMM..h",
+    "..MMMMMMMMMMMhh.",
+    "...MMMMMMMMM....",
+    ".SSSSSSSSSSSSSS.",
+    "..ssssssssssss..",
+    "................",
+    "................"],
+    dict(SAUCER, W=hexc("fdf8ee"), w=hexc("e2d6c2"), c=hexc("b0602a"), M=hexc("e88a3c"), B=hexc("8a4a24"), h=hexc("c06a2a")),
+    left_lit(2, 12))
+
+# Greek Frappé: a tall glass, a thick cold foam over the coffee, ice, a striped straw
+hand("greek_frappe", [
+    "...........zz...",
+    "..........zw....",
+    ".........zw.....",
+    "....rrrrrwrr....",
+    "....GFFFwFFg....",
+    "....GFFFFFFg....",
+    "....GaFFFaFg....",
+    "....GaaaaaaG....",
+    "....GCCCCCCg....",
+    "....GCIICCCg....",
+    "....GCIiCCCg....",
+    "....GCCCCIIg....",
+    "....GCCCCIig....",
+    "....GCCCCCCg....",
+    "....ffffffff....",
+    "................"],
+    {"F": hexc("e8cfa0"), "a": hexc("b8885a"), "C": hexc("4a2e1c"), "I": (232, 248, 255, 240), "i": (176, 214, 232, 240),
+     "w": hexc("fbf7ef"), "z": hexc("d8403a")}, left_lit(5, 10), shine=(8, 12))
+
+# Café Cubano: a demitasse brimming over with golden espumita (espresso whipped with sugar)
+demitasse("cafe_cubano", dict(CUP, C=hexc("f0c060"), c=hexc("c8903c"), E=hexc("e0a850")),
+          extra_rows={4: "....wwCwwww.....", 6: "...WcEEEEEcWhh.."},
+          post=wisps(((6, 1, 120), (7, 2, 170), (6, 3, 200))))
+# Espresso Romano: an espresso with a curl of lemon peel on the rim
+demitasse("espresso_romano", dict(CUP, C=hexc("c8925a"), c=hexc("a8703c"), E=hexc("3b2314"), L=hexc("f4d63a"), l=hexc("c8a820")),
+          extra_rows={2: "..........L.....", 3: "...........L....", 4: "....wwwwwww.L...", 5: "...wCCCCCCCwl..."})
+
+# Yuanyang: a glass mug of coffee and milk tea swirled together
+hand("yuanyang", [
+    "................",
+    "................",
+    "................",
+    "................",
+    "...rrrrrrrr.....",
+    "...GTTTTTTg.....",
+    "...GTTKTTTgHH...",
+    "...GTKKTTTg..H..",
+    "...GTTKKTTg..H..",
+    "...GTTTKKTgHH...",
+    "...GTTTTKKg.....",
+    "...GKKTTTKg.....",
+    "...GKKKKKKg.....",
+    "...ffffffff.....",
+    "................",
+    "................"],
+    {"T": hexc("c89a6a"), "K": hexc("6a4428"), "H": (196, 226, 234, 220)}, left_lit(4, 9), shine=(6, 7, 9), shine_x=4,
+    post=wisps(((5, 1, 120), (6, 2, 160), (5, 3, 190), (8, 1, 120), (9, 2, 160), (8, 3, 190))))
 
 
 # ---------------------------------------------------------------- block textures
