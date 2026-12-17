@@ -1280,16 +1280,28 @@ for y in range(16):
         s.p(x, y, shade(hexc("6a4024"), 1 + (r.random() - 0.5) * 0.1))
 FOAM = ["aaaaaa",
         "aLlCCa",
-        "alChCa",
+        "alCCCa",
         "aCCCca",
         "aCcccb",
         "abaabb"]
 fp = {"a": hexc("a8743e"), "b": hexc("8e5e30"), "L": hexc("f0d4a4"), "l": hexc("e0b47c"), "C": hexc("c89660"),
-      "c": hexc("b0804a"), "h": hexc("f6e2bc")}
-for dy, row in enumerate(FOAM):
-    for dx, ch in enumerate(row):
-        s.p(5 + dx, 5 + dy, fp[ch])
-s.save("block/coffee_inside")
+      "c": hexc("b0804a"), "h": hexc("f6e2bc"), "o": hexc("8a5a2c")}
+base = s.im.copy()
+# brew.11: animated: the foam rises and settles; one fat bubble swells, a small one beside it, then they pop
+BUBBLES = [((3, 2, "h"),), ((3, 2, "h"), (2, 3, "h")), ((3, 2, "o"), (2, 3, "h")), ((4, 3, "h"),)]
+frames = []
+for f, bub in enumerate(BUBBLES):
+    s = C(); s.im = base.copy()
+    for dy, row in enumerate(FOAM):
+        for dx, ch in enumerate(row):
+            col = fp[ch]
+            if f in (1, 2) and ch in "Cc":
+                col = shade(col, 1.06)          # the foam lifts and catches more light
+            s.p(5 + dx, 5 + dy, col)
+    for (bx, by, ch) in bub:
+        s.p(5 + bx, 5 + by, fp[ch])
+    frames.append(s.im)
+save_strip("block/coffee_inside", frames, 8)
 
 # the tablecloth: red and cream gingham; the drape's hem is scalloped (cut out)
 cloth = C()

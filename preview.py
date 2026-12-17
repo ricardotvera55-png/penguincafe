@@ -14,7 +14,8 @@ def tex(ref, textures):
     ns, path = ref.split(":")
     if ns != "penguincafe":
         return None
-    return Image.open(os.path.join(A, "textures", path + ".png")).convert("RGBA")
+    im = Image.open(os.path.join(A, "textures", path + ".png")).convert("RGBA")
+    return im.crop((0, 0, im.width, im.width)) if im.height > im.width else im   # an animated strip: its first frame
 
 
 def auto_uv(face, f, t):
