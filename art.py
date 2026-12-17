@@ -5,6 +5,9 @@ brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
 they border (darker), not one flat brown.
 
+brew.7: hand-drawn flasks (liquid to the shoulder, glowing bubbles), a damp mound of spent grounds, the grimoire with gold
+corners, a mug on the cover and a ribbon.
+
 brew.6: demitasse and fincan with their coffee showing, a mocha mug under cream, plumper beans with a clear crease;
 icons for Jitters (after-image), Coffee Hour, the horseshoe and crown; lit edges on the moka pot.
 
@@ -124,25 +127,6 @@ def bean(c, cx, cy, base, ang, rx=2.3, ry=3.1):
             c.p(x, y, col)
 
 
-def grounds():
-    c = C()
-    r = random.Random(7)
-    for y in range(7, 15):
-        half = int((y - 6) * 0.95) + 1
-        for x in range(8 - half, 8 + half):
-            if 1 <= x <= 14:
-                top = y - 7
-                f = 0.65 + 0.5 * r.random() + (0.25 if top < 2 else 0) - 0.03 * (x - 8)
-                c.p(x, y, shade(hexc("4a3020"), f))
-    for _ in range(5):
-        c.p(r.randint(5, 10), r.randint(10, 13), hexc("2a1a10"))
-    c.outline()
-    c.save("item/spent_coffee_grounds")
-
-
-grounds()
-
-
 # ---------------------------------------------------------------- cups
 def body_ramp(base, n):
     """Light from the left: highlight, base..., core shadow, a little darker at the far edge."""
@@ -200,8 +184,6 @@ def cup(name, liquid, body=hexc("f4f0e8"), saucer=True, crema=None, deco=None, s
     if hot:
         steam(c, [x0 + 2, x1 - 2] if not small else [x0 + 2], top=max(0, ytop - 5), length=3)
     c.save("item/" + name)
-
-
 
 
 def cinnamon(c):
@@ -300,53 +282,6 @@ hand_glass("cosmic_london_fog", LONDON_FOG,
 
 
 # ---------------------------------------------------------------- flasks (the Alchemist Cauldron's coffees)
-def flask(name, liquid, glow, small=False, sparkles=None):
-    c = C()
-    cx, cy, r = (8.0, 10.5, 4.3) if not small else (8.0, 11.0, 3.2)
-    neck_top = 3 if not small else 5
-    cork = hexc("a8794e")
-    c.rect(7, neck_top - 2, 8, neck_top - 1, cork)
-    c.p(6, neck_top - 1, shade(cork, 0.8)); c.p(9, neck_top - 1, shade(cork, 0.8))
-    c.p(7, neck_top - 2, shade(cork, 1.2))
-    for y in range(neck_top, int(cy - r) + 1):
-        c.p(7, y, GLASS); c.p(8, y, GLASS_DK)
-    level = cy - r * 0.35
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x + 0.5 - cx, y + 0.5 - cy
-            d = math.hypot(dx, dy)
-            if d > r:
-                continue
-            if y + 0.5 < level:
-                col = (220, 238, 244, 120)
-            else:
-                f = 1.0 + 0.32 * (-(dx * 0.8 + dy * 0.6) / r)
-                col = shade(liquid, f)
-                if d > r - 1.0:
-                    col = shade(col, 0.85)
-            c.p(x, y, col)
-    ly = int(level)
-    for x in range(16):
-        if c.filled(x, ly) and c.get(x, ly)[3] == 255:
-            c.p(x, ly, shade(liquid, 1.35))                 # the surface
-    c.blend(int(cx - r * 0.5), int(cy - r * 0.45), (255, 255, 255, 200))
-    c.blend(int(cx - r * 0.5), int(cy - r * 0.45) + 1, (255, 255, 255, 110))
-    rr = random.Random(len(name))
-    for _ in range(3 if not small else 2):
-        x = int(cx + rr.uniform(-r * 0.5, r * 0.5)); y = int(cy + rr.uniform(-r * 0.1, r * 0.6))
-        c.p(x, y, glow)
-    c.outline(minalpha=110)
-    if sparkles:
-        for (x, y, col, big) in sparkles:
-            sparkle(c, x, y, col, big)
-    c.save("item/" + name)
-
-
-flask("arcane_espresso", hexc("5b3a8c"), hexc("d4b8ff"), sparkles=[(13, 4, hexc("c9a8ff"), False)])
-flask("mana_mocha", hexc("3f55b8"), hexc("b9d4ff"), sparkles=[(2, 5, hexc("9fc0ff"), False)])
-flask("ristretto_elixir", hexc("241208"), hexc("f0a040"), small=True, sparkles=[(12, 6, hexc("ffb850"), False)])
-
-
 def ink():
     c = C()
     c.rect(4, 9, 11, 14, hexc("24140a"))
@@ -389,30 +324,6 @@ def cup_of_grounds():
 
 
 cup_of_grounds()
-
-
-def grimoire():
-    c = C()
-    leather = hexc("5a3520")
-    for y in range(2, 14):
-        for x in range(3, 13):
-            c.p(x, y, shade(leather, 1.1 - 0.04 * (x - 3)))
-    c.rect(3, 2, 4, 13, shade(leather, 0.7))
-    c.rect(12, 3, 13, 13, hexc("efe3c8"))
-    for y in range(4, 13, 2):
-        c.p(13, y, hexc("d8c8a8"))
-    gold = hexc("e8c547")
-    c.rect(5, 3, 11, 3, gold); c.rect(5, 12, 11, 12, gold)
-    c.rect(6, 6, 9, 9, gold)                     # a gold coffee cup on the cover
-    c.p(10, 7, gold); c.p(10, 8, gold)
-    c.rect(6, 6, 9, 6, hexc("fff0a0"))
-    c.p(7, 5, (255, 255, 255, 140)); c.p(8, 4, (255, 255, 255, 110))
-    c.rect(5, 10, 10, 10, shade(gold, 0.8))
-    c.outline()
-    c.save("item/baristas_grimoire")
-
-
-grimoire()
 
 
 # ---------------------------------------------------------------- food
@@ -870,6 +781,117 @@ beans("light_roast_beans", hexc("b5814c"))
 beans("medium_roast_beans", hexc("7c4a26"))
 beans("dark_roast_beans", hexc("4f2d17"))
 beans("burnt_coffee_beans", hexc("2a1f1a"))
+
+
+# ---------------------------------------------------------------- brew.7 flasks, grounds, grimoire
+FLASK = [
+    "................",
+    "......kKKk......",
+    "......kKKk......",
+    ".......Gg.......",
+    ".......Gg.......",
+    "......rGgr......",
+    ".....GeeeEg.....",
+    "....GSSSSSSg....",
+    "...GLLLLLLLLg...",
+    "...GLLLLLLLLg...",
+    "...GLLLLLLLLg...",
+    "...GLLLLLLLLg...",
+    "....GLLLLLLg....",
+    ".....gLLLLg.....",
+    "......gggg......",
+    "................"]
+VIAL = [
+    "................",
+    "................",
+    "................",
+    ".......kK.......",
+    ".......kK.......",
+    ".......Gg.......",
+    "......rGgr......",
+    "......GeEg......",
+    ".....GSSSSg.....",
+    "....GLLLLLLg....",
+    "....GLLLLLLg....",
+    "....GLLLLLLg....",
+    ".....GLLLLg.....",
+    "......gggg......",
+    "................",
+    "................"]
+
+
+def potion(name, rows, liquid, glow, bubbles, sparkles):
+    def post(c):
+        for (x, y) in bubbles:
+            c.p(x, y, glow)
+        hy = next(y for y, r in enumerate(rows) if "L" in r)
+        c.blend(5, hy, (255, 255, 255, 200)); c.blend(5, hy + 1, (255, 255, 255, 120))   # the shine on the glass
+        for (x, y, col, big) in sparkles:
+            sparkle(c, x, y, col, big)
+    hand(name, rows, {"k": hexc("8a5e38"), "K": hexc("b88a5a"), "e": (222, 240, 246, 120), "E": (255, 255, 255, 170),
+                      "S": shade(liquid, 1.45), "L": liquid}, lambda x, y: 1.25 - 0.045 * (x + 0.6 * y - 6), post=post, minalpha=110)
+
+
+potion("arcane_espresso", FLASK, hexc("4a2a6e"), hexc("d4b8ff"), ((6, 10), (9, 9), (8, 12), (10, 11)),
+       [(13, 3, hexc("c9a8ff"), True)])
+potion("mana_mocha", FLASK, hexc("3448a8"), hexc("b9d4ff"), ((7, 11), (9, 9), (10, 12)),
+       [(2, 4, hexc("9fc0ff"), True)])
+potion("ristretto_elixir", VIAL, hexc("2a1408"), hexc("f0a040"), ((6, 10), (8, 11)),
+       [(12, 5, hexc("ffb850"), False)])
+
+
+def grounds():
+    """Spent grounds: a damp, crumbly mound (lit from the top left, darker and wetter at the foot), crumbs round it."""
+    c = C()
+    r = random.Random(7)
+    for y in range(4, 15):
+        for x in range(16):
+            dx, dy = (x + 0.5 - 8) / 7.0, (14.5 - y) / 9.5
+            if dx * dx + dy * dy > 1 or dy < 0:
+                continue
+            f = 1.05 + 0.35 * dy - 0.25 * dx - (0.18 if y >= 13 else 0) + (r.random() - 0.5) * 0.35
+            c.p(x, y, shade(hexc("4a3020"), f))
+    for _ in range(6):
+        x, y = r.randint(5, 10), r.randint(6, 11)
+        c.p(x, y, hexc("7a5638"))                     # dry crumbs on top
+    for _ in range(5):
+        x, y = r.randint(4, 12), r.randint(9, 13)
+        c.p(x, y, hexc("24160c"))                     # wet clumps
+    c.outline()
+    for (x, y) in ((1, 14), (14, 13), (15, 14)):
+        c.p(x, y, hexc("3a2416"))                     # crumbs that rolled away
+    c.save("item/spent_coffee_grounds")
+
+
+grounds()
+
+
+def grimoire():
+    """The Barista's Grimoire: leather with a darker spine, gold corners and a gold cup with steam on the cover,
+    the page edges showing, a red ribbon to keep the place."""
+    hand("baristas_grimoire", [
+        "................",
+        "..YDDDDDDDDDY...",
+        "..DBBBBBBBBBDPp.",
+        "..DBBBBBBBBBDPp.",
+        "..DBBBsBsBBBDPp.",
+        "..DBBBBsBsBBDPp.",
+        "..DBGGGGGBBBDPp.",
+        "..DBGHHHGggBDPp.",
+        "..DBGGGGGBgBDPp.",
+        "..DBGGGGGggBDPp.",
+        "..DBBGGGBBBBDPp.",
+        "..DBYYYYYYYBDPp.",
+        "..DBBBBBBBBBDPp.",
+        "..YDDDDDDDDDYpp.",
+        "......RR........",
+        "......Rr........"],
+        {"B": hexc("6a3c22"), "D": hexc("3e2214"), "Y": hexc("e8c547"), "G": hexc("e8c547"), "g": hexc("b08a20"),
+         "H": hexc("fff0a0"), "s": (255, 255, 255, 170), "P": hexc("f0e4c8"), "p": hexc("cdbd9a"),
+         "R": hexc("c0392b"), "r": hexc("8a2418")}, lambda x, y: 1.1 - 0.025 * x)
+
+
+grimoire()
 
 
 # ---------------------------------------------------------------- block textures
