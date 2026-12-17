@@ -1,0 +1,25 @@
+{
+  "type": "penguincafe:barista",
+  "station": "counter",
+  "ingredients": [
+    {
+      "item": "pamhc2crops:tealeafitem"
+    },
+    {
+      "item": "pamhc2crops:gingeritem"
+    },
+    {
+      "item": "pamhc2trees:cinnamonitem"
+    },
+    {
+      "tag": "c:drinks/milk"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:starlit_chai"
+  }
+}

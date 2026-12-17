@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 0.5,
+  "ingredients": [
+    {
+      "item": "pamhc2crops:tealeafitem"
+    },
+    {
+      "item": "minecraft:rose_bush"
+    },
+    {
+      "item": "pamhc2trees:lycheeitem"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "recipe_book_tab": "drinks",
+  "result": {
+    "count": 1,
+    "id": "penguincafe:nebula_rose_tea"
+  }
+}

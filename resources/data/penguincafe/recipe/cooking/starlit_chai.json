@@ -1,0 +1,30 @@
+{
+  "type": "farmersdelight:cooking",
+  "cookingtime": 200,
+  "experience": 0.5,
+  "ingredients": [
+    {
+      "item": "pamhc2crops:tealeafitem"
+    },
+    {
+      "item": "pamhc2crops:gingeritem"
+    },
+    {
+      "item": "pamhc2trees:cinnamonitem"
+    },
+    {
+      "item": "pamhc2trees:peppercornitem"
+    },
+    {
+      "tag": "c:drinks/milk"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "recipe_book_tab": "drinks",
+  "result": {
+    "count": 1,
+    "id": "penguincafe:starlit_chai"
+  }
+}

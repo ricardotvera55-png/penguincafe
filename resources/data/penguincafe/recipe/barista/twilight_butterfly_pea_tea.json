@@ -1,0 +1,25 @@
+{
+  "type": "penguincafe:barista",
+  "station": "counter",
+  "ingredients": [
+    {
+      "item": "minecraft:cornflower"
+    },
+    {
+      "item": "pamhc2trees:lemonitem"
+    },
+    {
+      "item": "pamhc2trees:starfruititem"
+    },
+    {
+      "item": "minecraft:ice"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:twilight_butterfly_pea_tea"
+  }
+}

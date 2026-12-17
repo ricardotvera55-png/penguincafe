@@ -121,6 +121,34 @@ public final class PenguinCafe {
             "A tea: it never brings the Jitters.")
             .with(CafeEffects.COSMIC_FOCUS, 6000, 0).with(CafeEffects.ARCANE_FOCUS, 4800, 0)
             .fine(MobEffects.SLOW_FALLING, 1200, 0).fine(MobEffects.NIGHT_VISION, 3600, 0).master(CafeEffects.OMEN_CROWN, 3600, 0));
+    // ------------------------------------------------------------------ teas for her (his "more tea recipes for my wife")
+    // Like her London Fog: teas, so never the Jitters and no Perked Up; each a little less than her Fog, so it stays her best.
+    /** Masala chai in a clay kulhad: warms her through (Comfort), mana back faster. */
+    public static final DeferredItem<Item> STARLIT_CHAI = ITEMS.register("starlit_chai", () -> tea(3, 40,
+            "Masala chai for cold nights: tea simmered with ginger, cinnamon and black pepper in sweet milk. It warms you through, and your mana comes back faster.",
+            "A tea: it never brings the Jitters.")
+            .with(ModEffects.COMFORT, 3600, 0).with(CafeEffects.ARCANE_FOCUS, 2400, 0)
+            .fine(MobEffects.REGENERATION, 200, 0).master(MobEffects.ABSORPTION, 2400, 0));
+    /** Matcha latte, green as the northern lights: a calm, clear head (mana back faster, quicker digging). */
+    public static final DeferredItem<Item> AURORA_MATCHA_LATTE = ITEMS.register("aurora_matcha_latte", () -> tea(2, 40,
+            "Green tea whisked to a froth over steamed milk, green as the northern lights: a calm, clear head for you, quicker digging, mana back faster.",
+            "A tea: it never brings the Jitters.")
+            .with(CafeEffects.ARCANE_FOCUS, 3600, 0).with(MobEffects.DIG_SPEED, 2400, 0)
+            .fine(MobEffects.MOVEMENT_SPEED, 1200, 0).master(CafeEffects.OMEN_BIRD, 2400, 0));
+    /** Rose and lychee tea, pink as a nebula: a soft shield (Absorption) and a gentle mend. */
+    public static final DeferredItem<Item> NEBULA_ROSE_TEA = ITEMS.register("nebula_rose_tea", () -> tea(2, 30,
+            "A rose for you, mi reina",
+            "Rose petals and lychee steeped with tea, pink as a nebula: a soft shield around you and a gentle mend.",
+            "A tea: it never brings the Jitters.")
+            .with(MobEffects.ABSORPTION, 2400, 0).with(MobEffects.REGENERATION, 120, 0)
+            .fine(MobEffects.LUCK, 6000, 0).master(MobEffects.HEALTH_BOOST, 2400, 0));
+    /** Iced butterfly pea tea (the blue flower: a cornflower here) that lemon turns violet: Cosmic Focus for a shorter
+     *  while than her Fog, and night vision. */
+    public static final DeferredItem<Item> TWILIGHT_BUTTERFLY_PEA_TEA = ITEMS.register("twilight_butterfly_pea_tea", () -> tea(1, 40,
+            "Blue as the evening sky until the lemon turns it violet, like the stars coming out: your Astral (and Ender) spells grow stronger, and you see in the dark.",
+            "A tea: it never brings the Jitters.")
+            .with(CafeEffects.COSMIC_FOCUS, 3600, 0).with(MobEffects.NIGHT_VISION, 3600, 0)
+            .fine(MobEffects.SLOW_FALLING, 1200, 0).master(CafeEffects.OMEN_CROWN, 2400, 0));
     public static final DeferredItem<Item> ESPRESSO_INK = ITEMS.register("espresso_ink", () -> new Item(new Item.Properties().stacksTo(16).craftRemainder(Items.GLASS_BOTTLE)) {
         @Override public void appendHoverText(ItemStack s, Item.TooltipContext c, List<Component> t, net.minecraft.world.item.TooltipFlag f) {
             t.add(Component.literal("Craft it with a spell scroll: the scroll casts faster.").withStyle(net.minecraft.ChatFormatting.GRAY));
@@ -220,6 +248,13 @@ public final class PenguinCafe {
                 .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.2F).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build());
         Treat t = new Treat(p, true, true, perk, mana, line);
         return t;
+    }
+
+    /** Her teas: a glass back, uncommon like her London Fog, never a coffee (no Perked Up, no Jitters). */
+    private static Treat tea(int nutrition, float mana, String... lines) {
+        Item.Properties p = new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON).craftRemainder(Items.GLASS_BOTTLE)
+                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.3F).alwaysEdible().usingConvertsTo(Items.GLASS_BOTTLE).build());
+        return new Treat(p, true, false, 0, mana, lines);
     }
 
     private static Item.Properties food(int n, float sat) {

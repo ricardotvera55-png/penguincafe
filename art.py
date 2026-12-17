@@ -6,6 +6,10 @@ yuanyang as milk tea over coffee, a taller tiramisu slice with its rim showing, 
 mocha pancakes as three lit pancakes under syrup and cream, a lit crust edge on the brownie, cascara as curled husks,
 cascara tea clear amber-red with husks floating.
 
+teas for her (on brew.10): Starlit Chai in a clay kulhad, Aurora Matcha Latte in a cream cup with a milk leaf, Nebula Rose
+Tea in a glass teacup (pink to violet, a petal afloat), Twilight Butterfly Pea Tea iced, blue turning violet, with a
+starfruit star on the rim; the chai and matcha steam, the two glasses twinkle like her London Fog.
+
 brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round flasks, proper beans, new effect icons,
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
 they border (darker), not one flat brown.
@@ -1054,6 +1058,101 @@ hand("yuanyang", [
     left_lit(4, 9), shine=(5, 6, 10), shine_x=4,
     post=wisps(((5, 0, 120), (6, 1, 160), (5, 2, 190), (8, 0, 120), (9, 1, 160), (8, 2, 190))))
 
+
+# ---------------------------------------------------------------- teas for her (his "more tea recipes for my wife")
+# Starlit Chai: masala chai in a ribbed cutting-chai glass, cinnamon dusted on the foam, a gold star beside it, steam
+# (a clay kulhad read as a flower pot)
+hand("starlit_chai", [
+    "................",
+    "................",
+    "................",
+    "................",
+    "...rrrrrrrrrr...",
+    "...GOOOcOOOOg...",
+    "...GOcOOOOcOg...",
+    "....GCDCCDCg....",
+    "....GCDCCDCg....",
+    "....GCDCCDCg....",
+    "....GCDCCDCg....",
+    ".....GDCCDg.....",
+    ".....ffffff.....",
+    "................",
+    "................",
+    "................"],
+    {"O": hexc("f0d8b0"), "c": hexc("9a5a34"), "C": hexc("c4864a"), "D": hexc("dca870")},
+    left_lit(4, 11), shine=(7, 8, 9), shine_x=5,
+    post=lambda c: (wisps(((6, 1, 120), (7, 2, 170), (6, 3, 200), (9, 0, 100), (10, 1, 150), (9, 2, 190)))(c),
+                    sparkle(c, 13, 2, hexc("ffd870"), False)))
+# Aurora Matcha Latte: a cream cup of whisked matcha with a white leaf of milk on top, a green-teal glint, steam
+hand("aurora_matcha_latte", [
+    "................",
+    "................",
+    "................",
+    "................",
+    "...wwwwwwwwww...",
+    "..wmMMLMLMMMmw..",
+    "..wMMMLLLMMMMwhh",
+    "..WwmMMLMMMmwW.h",
+    "..WWwwwwwwwwWWhh",
+    "..WWWWWWWWWWWW..",
+    "...WWWWWWWWWW...",
+    "....WWWWWWWW....",
+    ".SSSSSSSSSSSSSS.",
+    "..ssssssssssss..",
+    "................",
+    "................"],
+    dict(SAUCER, W=hexc("f4efe2"), w=hexc("d8cfbc"), h=hexc("d2c8b4"), M=hexc("7cc24a"), m=hexc("5e9a36"), L=hexc("f4f6e4")),
+    left_lit(2, 13, 1.16, 0.8),
+    post=lambda c: (wisps(((6, 1, 120), (7, 2, 170), (6, 3, 200), (10, 0, 100), (11, 1, 150), (10, 2, 190)))(c),
+                    sparkle(c, 14, 3, hexc("7ff0c8"), False)))
+# Nebula Rose Tea: a glass teacup of pink tea deepening to violet like a nebula, a rose petal and a star afloat, on a saucer
+NEBULA_ROSE = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "...rrrrrrrrrr...",
+    "...GPPPPPPPPg...",
+    "...GPpppPPxPgHH.",
+    "...GQQQQQQQQg..H",
+    "...GQQQxQQQQg..H",
+    "....GVVVVVVg.HH.",
+    ".....gVVVVg.....",
+    ".SSSSSSSSSSSSSS.",
+    "..ssssssssssss..",
+    "................",
+    "................"]
+hand_glass("nebula_rose_tea", NEBULA_ROSE,
+           dict(SAUCER, r=(240, 250, 252, 190), H=(196, 226, 234, 220), P=hexc("f6bcd6"), p=hexc("c8304a"),
+                Q=hexc("d47ab4"), V=hexc("8a4a9e"), x=hexc("fff6b0")), "PQV", (7, 9),
+           [(13, 3, hexc("ffb8dc"), True), (1, 8, hexc("b9a6ff"), False)],
+           wisps=((6, 3, 140), (7, 2, 110), (6, 1, 80), (10, 3, 130), (11, 2, 100)))
+# Twilight Butterfly Pea Tea: iced, deep blue at the bottom turning violet where the lemon went in, ice, a starfruit slice
+TWILIGHT = [
+    "................",
+    "...........Y....",
+    "..........yYy...",
+    "....rrrrrryry...",
+    "....GVVIVVVg....",
+    "....GVIiVVVg....",
+    "....GUUUUUUg....",
+    "....GUUUUIIg....",
+    "....GBBBBIig....",
+    "....GBBBBBBg....",
+    "....GBsBBBBg....",
+    "....GNNNNNNg....",
+    "....GNNNNsNg....",
+    "....GNNNNNNg....",
+    "....FFFFFFFF....",
+    "................"]
+hand_glass("twilight_butterfly_pea_tea", TWILIGHT,
+           {"r": (240, 250, 252, 190), "V": hexc("a070dc"), "U": hexc("6e64d4"), "B": hexc("3a6ed0"), "N": hexc("1f3a94"),
+            "I": (232, 248, 255, 240), "i": (176, 214, 232, 240), "s": hexc("fff6b0"), "Y": hexc("ffe060"), "y": hexc("d8a830")},
+           "VUBN", (5, 6, 9, 10),
+           [(2, 4, hexc("c9a0ff"), True), (13, 11, hexc("9fd0ff"), False)])
+animate_steam("starlit_chai")
+animate_steam("aurora_matcha_latte")
 
 # brew.8: the hot drinks steam
 for _n in ("moka_espresso", "turkish_coffee", "egg_coffee", "cascara_tea", "cafe_de_olla", "cafe_cubano", "yuanyang"):

@@ -36,6 +36,9 @@ NAMES = {
     # brew.4: five more coffees
     "pumpkin_spice_latte": "Pumpkin Spice Latte", "greek_frappe": "Greek Frappé", "cafe_cubano": "Café Cubano",
     "yuanyang": "Yuanyang", "espresso_romano": "Espresso Romano",
+    # teas for her
+    "starlit_chai": "Starlit Chai", "aurora_matcha_latte": "Aurora Matcha Latte", "nebula_rose_tea": "Nebula Rose Tea",
+    "twilight_butterfly_pea_tea": "Twilight Butterfly Pea Tea",
 }
 BLOCKS = {"moka_pot": "Moka Pot", "cezve": "Cezve", "penguin_cafe_table": "Penguin Café Table", "tiramisu": "Tiramisu Feast",
           "coffee_glazed_ham_block": "Coffee-Glazed Ham Feast", "coffee_cake": "Coffee Cake"}
@@ -216,7 +219,8 @@ ROASTED = [f"{NS}:light_roast_beans", f"{NS}:medium_roast_beans", f"{NS}:dark_ro
 w(os.path.join(T, "item", "roasted_coffee.json"), {"values": ROASTED})
 COFFEES = ["moka_espresso", "turkish_coffee", "cafe_de_olla", "egg_coffee", "cafe_bombon", "dalgona_coffee", "mocha",
            "arcane_espresso", "mana_mocha", "ristretto_elixir", "cold_brew_of_focus", "cosmic_latte", "caramel_magic_latte",
-           "cosmic_london_fog", "pumpkin_spice_latte", "greek_frappe", "cafe_cubano", "yuanyang", "espresso_romano"]   # her tea: in the tag so a Courier's Coffee Run finds it (the café table still takes coffee only)
+           "cosmic_london_fog", "pumpkin_spice_latte", "greek_frappe", "cafe_cubano", "yuanyang", "espresso_romano",
+           "starlit_chai", "aurora_matcha_latte", "nebula_rose_tea", "twilight_butterfly_pea_tea"]   # her tea: in the tag so a Courier's Coffee Run finds it (the café table still takes coffee only)
 w(os.path.join(T, "item", "coffee_drinks.json"), {"values": [f"{NS}:{c}" for c in COFFEES]})
 w(os.path.join(T, "item", "ice_cream.json"), {"values": [{"id": i, "required": False} for i in (
     "frostworks:glacier_ice_cream", "farmers_spell:frosted_ice_cream_bucket", "farmers_spell:frosted_shaved_ice",
@@ -295,6 +299,13 @@ pot("greek_frappe", [P + "moka_espresso", "minecraft:sugar", "minecraft:ice"], P
 pot("cafe_cubano", [P + "moka_espresso", "minecraft:sugar", "minecraft:sugar"], P + "cafe_cubano")
 pot("yuanyang", [ROAST, "pamhc2crops:tealeafitem", MILK, "minecraft:sugar"], P + "yuanyang")
 pot("espresso_romano", [P + "moka_espresso", "pamhc2trees:lemonitem"], P + "espresso_romano")
+# teas for her: chai, matcha latte, rose and lychee, butterfly pea (a cornflower) with lemon and a star of starfruit
+TEA = "pamhc2crops:tealeafitem"
+pot("starlit_chai", [TEA, "pamhc2crops:gingeritem", "pamhc2trees:cinnamonitem", "pamhc2trees:peppercornitem", MILK, "minecraft:sugar"], P + "starlit_chai")
+pot("aurora_matcha_latte", [TEA, TEA, MILK, "minecraft:sugar"], P + "aurora_matcha_latte")
+pot("nebula_rose_tea", [TEA, "minecraft:rose_bush", "pamhc2trees:lycheeitem", "minecraft:sugar"], P + "nebula_rose_tea")
+pot("twilight_butterfly_pea_tea", ["minecraft:cornflower", "pamhc2trees:lemonitem", "pamhc2trees:starfruititem", "minecraft:sugar", "minecraft:ice"],
+    P + "twilight_butterfly_pea_tea")
 pot("mocha_pancakes", [EGG, "minecraft:wheat", MILK, "minecraft:cocoa_beans", ROAST], P + "mocha_pancakes", tab="meals", n=2)
 
 # CD5, CD6: crafting
@@ -371,5 +382,11 @@ barista("pumpkin_spice_latte", "counter", [P + "medium_roast_beans", "minecraft:
 barista("greek_frappe", "counter", [P + "moka_espresso", "minecraft:sugar", "minecraft:ice"], P + "greek_frappe")
 barista("yuanyang", "counter", [P + "medium_roast_beans", "pamhc2crops:tealeafitem", "minecraft:sugar", BOTTLE], P + "yuanyang")
 barista("espresso_romano", "counter", [P + "moka_espresso", "pamhc2trees:lemonitem"], P + "espresso_romano")
+# teas for her, from the café table's counter
+barista("starlit_chai", "counter", [TEA, "pamhc2crops:gingeritem", "pamhc2trees:cinnamonitem", MILK, BOTTLE], P + "starlit_chai")
+barista("aurora_matcha_latte", "counter", [TEA, TEA, MILK, BOTTLE], P + "aurora_matcha_latte")
+barista("nebula_rose_tea", "counter", [TEA, "minecraft:rose_bush", "pamhc2trees:lycheeitem", BOTTLE], P + "nebula_rose_tea")
+barista("twilight_butterfly_pea_tea", "counter", ["minecraft:cornflower", "pamhc2trees:lemonitem", "pamhc2trees:starfruititem", "minecraft:ice", BOTTLE],
+        P + "twilight_butterfly_pea_tea")
 barista("penguin_affogato", "counter", [P + "moka_espresso", "#penguincafe:ice_cream", "minecraft:bowl"], P + "penguin_affogato")
 print("resources written")

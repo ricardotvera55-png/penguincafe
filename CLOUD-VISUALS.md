@@ -26,3 +26,8 @@ brew.4 branch, beyond the visuals (asked for in the cloud, not yet built or trie
 Cooking Pot (`pumpkin_spice_latte`, `greek_frappe`, `cafe_cubano`, `yuanyang`, `espresso_romano`, with Barista recipes for
 the penguins) and more for a better Barista in `Treat.levelBonus` (Good: +food, Fine: settles the Jitters, Masterwork: the
 cup's main effect shared at half length with players within 8 blocks). Build and test these on the PC before release.
+
+Teas for her (branch claude/teas-for-her, on claude/visuals-brew6; asked for in the cloud, built and loaded on a test
+server with Pam's HarvestCraft 2, not yet tried in game): `starlit_chai`, `aurora_matcha_latte`, `nebula_rose_tea`,
+`twilight_butterfly_pea_tea`. Teas like her London Fog (no Perked Up, never the Jitters), each a Cooking Pot recipe and a
+Barista recipe at the counter; `pictures/teas-for-her.png` is their contact sheet.
