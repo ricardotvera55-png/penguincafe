@@ -5,7 +5,8 @@ brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
 they border (darker), not one flat brown.
 
-brew.6: demitasse and fincan with their coffee showing, a mocha mug under cream, plumper beans with a clear crease.
+brew.6: demitasse and fincan with their coffee showing, a mocha mug under cream, plumper beans with a clear crease;
+icons for Jitters (after-image), Coffee Hour, the horseshoe and crown; lit edges on the moka pot.
 
 brew.5: every other drink in its own vessel (hand(): a bombón glass with a spoon, egg coffee in its hot-water bowl,
 a cascara tea mug, a dalgona cloud, cold brew on the rocks, her Cosmic Latte, a penguin affogato in a coupe).
@@ -890,6 +891,9 @@ for y in range(16):
         s.p(x, y, shade(hexc("a9aeb4"), FACET[(x + 1) % 6] * (1 + (r.random() - 0.5) * 0.05)))
 for x in range(16):
     s.p(x, 10, shade(hexc("a9aeb4"), 0.7))      # where the two halves screw together (y 6 in the model)
+    s.p(x, 7, shade(s.get(x, 7), 1.12))          # brew.6: the lit top edge of the upper chamber (y 9)
+    s.p(x, 12, shade(s.get(x, 12), 1.12))        # ... and of the boiler (y 4)
+    s.p(x, 15, shade(s.get(x, 15), 0.72))        # the base, darkened by the flame
 s.save("block/moka_pot")
 s = C()
 for y in range(16):
@@ -1107,11 +1111,25 @@ def i_perked(c):
 
 
 def i_jitters(c):
+    """brew.6: a bean shaking: a faint after-image beside it, shake marks either side, a drop of sweat."""
+    ghost = C(18, 18)
+    bean(ghost, 7.0, 9.5, hexc("8b5a2b"), 0.45, rx=3.4, ry=4.9)
+    for y in range(18):
+        for x in range(18):
+            p = ghost.get(x, y)
+            if p[3]:
+                c.p(x, y, p[:3] + (75,))   # under the outline threshold: no outline
     icon_bean(c, hexc("8b5a2b"))
-    zz = hexc("f0b040")
-    for (x, y) in ((1, 6), (2, 7), (1, 8), (2, 9), (1, 10), (15, 7), (16, 8), (15, 9), (16, 10), (15, 11)):
-        c.p(x, y, zz)
-    c.p(13, 3, hexc("9fd8ff")); c.p(13, 4, hexc("9fd8ff")); c.p(12, 4, hexc("cfefff"))   # a drop of sweat
+
+    def shake(c):
+        for (x, y0) in ((1, 6), (16, 7)):
+            for y in range(y0, y0 + 5):
+                c.p(x, y, (255, 255, 255, 200 if y in (y0 + 1, y0 + 2, y0 + 3) else 110))
+        for (x, y0) in ((2, 8), (15, 9)):
+            for y in range(y0, y0 + 2):
+                c.p(x, y, (255, 255, 255, 150))
+        c.p(13, 2, hexc("cfefff")); c.p(13, 3, hexc("9fd8ff")); c.p(12, 3, hexc("cfefff")); c.p(13, 4, hexc("6ab0e0"))
+    return shake
 
 
 def i_arcane(c):
@@ -1189,19 +1207,25 @@ def i_caramel(c):
 
 
 def i_hour(c):
-    """A clock face with a coffee bean at its heart."""
+    """brew.6: a clock lit from the top left, twelve ticks, the hands at coffee o'clock, a bean at the pin."""
     for y in range(18):
         for x in range(18):
-            d = math.hypot(x + 0.5 - 9, y + 0.5 - 9)
+            dx, dy = x + 0.5 - 9, y + 0.5 - 9
+            d = math.hypot(dx, dy)
             if d <= 7.6:
-                c.p(x, y, hexc("f2e8d4") if d < 6.6 else hexc("c69c6d"))
-    for (x, y) in ((9, 3), (15, 9), (9, 15), (3, 9)):
-        c.p(x, y, hexc("8b5a2b"))
-    for y in range(5, 10):
-        c.p(9, y, hexc("3b2314"))
-    for x in range(9, 13):
+                if d < 6.4:
+                    c.p(x, y, shade(hexc("f4ecda"), 1.03 - 0.012 * (dx + dy)))
+                else:
+                    c.p(x, y, shade(hexc("c69c6d"), 1.06 - 0.025 * (dx + dy)))
+    for k in range(12):
+        a = k * math.pi / 6
+        x, y = int(round(9 + 5.4 * math.sin(a) - 0.5)), int(round(9 - 5.4 * math.cos(a) - 0.5))
+        c.p(x, y, hexc("8b5a2b") if k % 3 == 0 else hexc("cdb898"))
+    for y in range(5, 9):
+        c.p(8, y, hexc("3b2314"))
+    for x in range(9, 12):
         c.p(x, 9, hexc("3b2314"))
-    c.p(9, 9, hexc("8b5a2b"))
+    c.p(8, 9, hexc("6b4128")); c.p(9, 8, hexc("6b4128")); c.p(8, 8, hexc("a8703c"))
 
 
 def i_crown(c):
@@ -1217,6 +1241,11 @@ def i_crown(c):
     c.p(3, 4, hexc("ff6060")); c.p(9, 3, hexc("60c0ff")); c.p(14, 4, hexc("ff6060"))
     c.p(6, 11, hexc("c0392b")); c.p(9, 11, hexc("3a7ad0")); c.p(12, 11, hexc("c0392b"))
     c.rect(3, 9, 14, 9, hexc("fff0a0"))
+    for x in range(3, 15):
+        c.p(x, 12, shade(gold, 0.88))                       # brew.6: the band curves away below
+    for (x, y) in ((6, 11), (9, 11), (12, 11), (3, 4), (9, 3), (14, 4)):
+        c.blend(x, y, (255, 255, 255, 70))
+    return lambda c: sparkle(c, 15, 2, hexc("fff0a0"), False)
 
 
 def i_bird(c):
@@ -1273,18 +1302,19 @@ def i_fish(c):
 
 
 def i_horseshoe(c):
-    """An upturned horseshoe (luck stays in), nail holes along it."""
-    g, dk = hexc("8fd87f"), hexc("4f9a45")
+    """An upturned horseshoe (luck stays in): lit on its inner edge, shaded outside, bright nail holes, a glint of luck."""
+    g, dk, hi = hexc("8fd87f"), hexc("4f9a45"), hexc("c8f4b8")
     for y in range(18):
         for x in range(18):
             dx, dy = x + 0.5 - 9, y + 0.5 - 10
-            d = math.hypot(dx, dy)
-            if dy >= 0 and 3.2 <= d <= 6.3:
-                c.p(x, y, g if d < 5.3 else dk)
-            elif dy < 0 and (3.2 <= abs(dx) <= 6.3) and dy > -7:
-                c.p(x, y, g if abs(dx) < 5.3 else dk)
-    for (x, y) in ((4, 6), (4, 10), (13, 6), (13, 10), (7, 14), (10, 14)):
+            d = math.hypot(dx, dy) if dy >= 0 else abs(dx)
+            if 3.2 <= d <= 6.3 and dy > -7:
+                c.p(x, y, hi if d < 4.1 else (g if d < 5.4 else dk))
+    for (x, y) in ((4, 5), (4, 9), (13, 5), (13, 9), (6, 13), (11, 13)):
         c.p(x, y, hexc("2a4a24"))
+    for (x, y) in ((3, 3), (14, 3)):
+        c.p(x, y, hexc("6ab85e"))                  # the heels
+    return lambda c: sparkle(c, 15, 15, hexc("e8ffd8"), False)
 
 
 icon("perked_up", i_perked)
