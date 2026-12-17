@@ -1097,18 +1097,24 @@ for y in range(16):
             col = shade(col, 1.3)
         s.p(x, y, shade(col, 1 + (r.random() - 0.5) * 0.1))
 s.save("block/cezve_inside")
-# brew.4: foaming Turkish coffee (the model shows the middle 6x6): pale crema, darker coffee where it meets the copper,
-# a few bubbles lit from the top left
+# brew.9: foaming Turkish coffee, painted in the middle 6x6 the model shows: a darker ring where it meets the copper,
+# crema lit from the top left, one fat bubble (the light/dark bubble pairs read as a waffle checker)
 s = C()
 r = random.Random(5)
 for y in range(16):
     for x in range(16):
-        d = max(abs(x + 0.5 - 8), abs(y + 0.5 - 8))
-        col = hexc("c89660") if d < 2.2 else (hexc("a8743e") if d < 3 else hexc("6a4024"))
-        s.p(x, y, shade(col, 1 + (r.random() - 0.5) * 0.1))
-for (x, y) in ((6, 6), (9, 7), (7, 9)):
-    s.p(x, y, hexc("f0d4a4")); s.p(x + 1, y + 1, hexc("8a5a34"))
-s.p(8, 8, hexc("dcb07c"))
+        s.p(x, y, shade(hexc("6a4024"), 1 + (r.random() - 0.5) * 0.1))
+FOAM = ["aaaaaa",
+        "aLlCCa",
+        "alChCa",
+        "aCCCca",
+        "aCcccb",
+        "abaabb"]
+fp = {"a": hexc("a8743e"), "b": hexc("8e5e30"), "L": hexc("f0d4a4"), "l": hexc("e0b47c"), "C": hexc("c89660"),
+      "c": hexc("b0804a"), "h": hexc("f6e2bc")}
+for dy, row in enumerate(FOAM):
+    for dx, ch in enumerate(row):
+        s.p(5 + dx, 5 + dy, fp[ch])
 s.save("block/coffee_inside")
 
 # the tablecloth: red and cream gingham; the drape's hem is scalloped (cut out)
@@ -1245,7 +1251,21 @@ def pie_rule(h, s_, v):
 save_img(recolor_by(fd("block/honey_glazed_ham"), ham_rule), "block/coffee_glazed_ham")
 save_img(recolor_by(fd("block/honey_glazed_ham_details"), ham_rule), "block/coffee_glazed_ham_details")
 save_img(recolor_by(fd("item/honey_glazed_ham_block"), ham_rule), "item/coffee_glazed_ham_block")
-save_img(recolor_by(fd("block/apple_pie_top"), pie_rule), "block/coffee_cake_top")
+# brew.9: streusel, not a pie lattice: a golden crust ring, lumpy crumbs lit from the top left, one ribbon of icing
+t = C()
+r = random.Random(11)
+for y in range(2, 14):
+    for x in range(2, 14):
+        edge = x in (2, 13) or y in (2, 13)
+        t.p(x, y, shade(hexc("d0a068") if edge else hexc("94602e"), (1.06 if x + y < 15 else 0.94) * (1 + (r.random() - 0.5) * 0.12)))
+for _ in range(16):
+    x, y = r.randint(3, 11), r.randint(3, 11)
+    t.p(x, y, hexc("e0b070")); t.p(x + 1, y, hexc("c48c52")); t.p(x, y + 1, hexc("b47e48"))
+for i in range(3, 13):
+    t.p(i, 15 - i, hexc("fbf3e4"))               # a ribbon of icing across the top
+    if 3 < i < 12:
+        t.p(i, 16 - i, hexc("e4d6c0"))
+t.save("block/coffee_cake_top")
 save_img(recolor_by(fd("block/apple_pie_inner"), pie_rule), "block/coffee_cake_inner")
 # brew.9: the recoloured pie slice was a blob; a wedge cut from the coffee cake, streusel on top, a cinnamon ribbon inside
 hand("coffee_cake_slice", [
