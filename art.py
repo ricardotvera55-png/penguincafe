@@ -569,13 +569,13 @@ hand("cascara_tea", [
     post=wisps(((5, 1, 120), (6, 2, 160), (5, 3, 190), (8, 0, 100), (9, 1, 140), (8, 2, 170))))
 
 # Dalgona: a cloud of whipped coffee heaped on iced milk, coffee bleeding down into the milk
-hand("dalgona_coffee", [
+hand("dalgona_coffee", [   # brew.11: the whip piped up into a curled peak, each ripple lit on top, shadowed under
     "................",
-    "................",
-    ".....LD.LDd.....",
-    "....LDDDDDDd....",
-    "...LDDLDDDDDd...",
-    "...DDDDDDDDdd...",
+    ".......LD.......",
+    ".....LDdLD......",
+    "....LDdLDDDd....",
+    "...LDdLDDdLDd...",
+    "...DdDDdDDdDdd..",
     "....GDDdDDdg....",
     "....GMDMMDMg....",
     "....GMMMMMMg....",
