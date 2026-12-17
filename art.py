@@ -398,17 +398,17 @@ def pancakes():
     return c
 
 # ---- cascara: dried coffee-cherry husks, curled and wrinkled, red-brown with a paler, ochre inside
-HUSKS = [[".oo...", "ohIio.", "oiIido", ".oddo."],
-         ["..ooo.", ".oIhio", "odiIio", "..odo."],
-         [".ooo..", "oIhiio", ".odIdo", "..oo.."],
-         ["..oo..", ".oihIo", "oiIido", ".ood.."]]
+# brew.10: three bigger husks, each curled like a cupped shell so the ochre inside shows against the dark red skin
+HUSKS = [["..ooo..", ".oIhIo.", "oIiiIIo", "oiiiIdo", "odIIddo", ".oddoo."],
+         [".ooo...", "oIhIoo.", "oiiIIIo", "odiiIdo", ".oddddo", "..ooo.."],
+         ["...ooo.", "..oIhIo", ".oIiiIo", "oIiiido", "oddIddo", ".oooo.."]]
 
 
 def cascara():
     c = C()
-    for (x, y), shape in zip(((1, 2), (8, 3), (2, 9), (9, 10)), HUSKS):
+    for (x, y), shape in zip(((1, 1), (8, 3), (3, 9)), HUSKS):
         one = C()
-        pal = {"o": hexc("862818"), "d": hexc("5a1a10"), "I": hexc("b0582c"), "i": hexc("8c3c20"), "h": hexc("d88a50")}
+        pal = {"o": hexc("9a2e1c"), "d": hexc("641e12"), "I": hexc("c87a3c"), "i": hexc("9a5428"), "h": hexc("e8aa68")}
         for dy, row in enumerate(shape):
             for dx, ch in enumerate(row):
                 if ch != ".":
@@ -498,25 +498,27 @@ hand("egg_coffee", [
     left_lit(2, 13), post=wisps(((6, 1, 120), (7, 2, 160), (6, 3, 190), (10, 1, 120), (9, 2, 160), (10, 3, 190))))
 
 # Cascara tea: a glass mug of ruby-amber tea, husks floating in it, steam
+# brew.10: clear amber-red tea, lighter at the top and deeper below, two husks floating (the dark dots read as jam)
 hand("cascara_tea", [
     "................",
     "................",
     "................",
     "................",
-    "...rrrrrrrr.....",
-    "...GTkTTTTg.....",
-    "...GAAAAAAgHH...",
-    "...GAAAAkAg..H..",
-    "...GAAAAAAg..H..",
-    "...GAkAAAAgHH...",
-    "...GAAAAAAg.....",
-    "...GAAAAkAg.....",
-    "...GAAAAAAg.....",
-    "...ffffffff.....",
+    "...rrrrrrrrr....",
+    "...GTkITTkIg....",
+    "...GAAkAAAAgHH..",
+    "...GAAAAAAAg..H.",
+    "...GAAAAAAAg..H.",
+    "...GABAAAAAgHH..",
+    "...GBBBBABBg....",
+    "...GBBBBBBBg....",
+    "...GDDDDDDDg....",
+    "...fffffffff....",
     "................",
     "................"],
-    {"T": hexc("e8925a"), "A": hexc("b8542a", 235), "k": hexc("6a1e12"), "H": (196, 226, 234, 220)},
-    left_lit(4, 9), shine=(6, 7, 9, 10), shine_x=4,
+    {"T": hexc("f0a060"), "A": hexc("c8622c", 225), "B": hexc("a8441e", 235), "D": hexc("8a3216", 240),
+     "k": hexc("8a2a18"), "I": hexc("e0a050"), "H": (196, 226, 234, 220)},
+    left_lit(4, 10), shine=(6, 7, 9, 10), shine_x=4,
     post=wisps(((5, 1, 120), (6, 2, 160), (5, 3, 190), (8, 0, 100), (9, 1, 140), (8, 2, 170))))
 
 # Dalgona: a cloud of whipped coffee heaped on iced milk, coffee bleeding down into the milk
