@@ -111,11 +111,14 @@ def cezve_model(inside):
     return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
             "textures": {"particle": f"{NS}:block/cezve", "pot": f"{NS}:block/cezve", "handle": f"{NS}:block/cezve_handle", "inside": f"{NS}:block/{inside}"},
             # brew.4: a wide belly, a waist under the brass rim, the pouring lip, a handle that thickens into a grip
-            "elements": [el([5, 0, 5], [11, 4, 11], "#pot"), el([5.5, 4, 5.5], [10.5, 5, 10.5], "#pot", up="#inside"),
-                         el([5, 5, 5], [11, 6, 5.5], "#pot"), el([5, 5, 10.5], [11, 6, 11], "#pot"),
-                         el([5, 5, 5.5], [5.5, 6, 10.5], "#pot"), el([10.5, 5, 5.5], [11, 6, 10.5], "#pot"),
-                         el([4.5, 5, 7], [5, 6, 9], "#pot"), el([11, 3.5, 7.5], [13, 4.5, 8.5], "#handle"),
-                         el([13, 3.5, 7.25], [16, 5, 8.75], "#handle")],
+            # brew.11: shaped like a real cezve: a narrow foot, the widest belly low down, a sloped shoulder, a narrow
+            # neck (the coffee a pixel under the rim) and a flared rim around it
+            "elements": [el([5.5, 0, 5.5], [10.5, 1, 10.5], "#pot"), el([4.75, 1, 4.75], [11.25, 3, 11.25], "#pot"),
+                         el([5.25, 3, 5.25], [10.75, 4, 10.75], "#pot"), el([6, 4, 6], [10, 5, 10], "#pot", up="#inside"),
+                         el([5, 5, 5], [11, 6, 6], "#pot"), el([5, 5, 10], [11, 6, 11], "#pot"),
+                         el([5, 5, 6], [6, 6, 10], "#pot"), el([10, 5, 6], [11, 6, 10], "#pot"),
+                         el([4.5, 5, 7], [5, 6, 9], "#pot"), el([10.75, 3, 7.5], [13, 4, 8.5], "#handle"),
+                         el([13, 3, 7.25], [16, 4.5, 8.75], "#handle")],
             "display": moka["display"]}
 
 
