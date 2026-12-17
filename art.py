@@ -138,7 +138,7 @@ def save_strip(rel, frames, frametime):
 SWAY = [0, 0, 1, 1, 0, 0, -1, -1]
 
 
-def animate_steam(name, frames=4, frametime=5):
+def animate_steam(name, frames=4, frametime=5, glints=()):
     """Lift the steam (see-through white) off a hot drink and let it rise: each wisp becomes three pixels climbing from
     where it started, fading as they go; a second wisp runs two frames behind the first."""
     path = os.path.join(TEX, "item", name + ".png")
@@ -165,6 +165,11 @@ def animate_steam(name, frames=4, frametime=5):
                 x, y = x0 + SWAY[k % len(SWAY)], y0 - k + 1
                 if 0 <= y < im.height and 0 <= x < im.width and im.getpixel((x, y))[3] == 0:
                     im.putpixel((x, y), (255, 255, 255, a))
+        for i, (gx, gy) in enumerate(glints):             # brew.11: a small sparkle shrinks to a glint and back
+            if (f + i) % 4 == 3:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    im.putpixel((gx + dx, gy + dy), (0, 0, 0, 0))
+                im.putpixel((gx, gy), base.getpixel((gx + 1, gy)))
         out.append(im)
     save_strip("item/" + name, out, frametime)
 
@@ -1200,8 +1205,8 @@ hand_glass("twilight_butterfly_pea_tea", TWILIGHT,
             "I": (232, 248, 255, 240), "i": (176, 214, 232, 240), "s": hexc("fff6b0"), "Y": hexc("ffe060"), "y": hexc("d8a830")},
            "VUBN", (5, 6, 9, 10),
            [(2, 4, hexc("c9a0ff"), True), (13, 11, hexc("9fd0ff"), False)])
-animate_steam("starlit_chai")
-animate_steam("aurora_matcha_latte")
+animate_steam("starlit_chai", glints=((13, 2),))
+animate_steam("aurora_matcha_latte", glints=((14, 3),))
 
 # brew.8: the hot drinks steam
 # brew.11: and the Romano, the mocha and the pumpkin spice latte
