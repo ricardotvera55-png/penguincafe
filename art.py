@@ -6,7 +6,8 @@ faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table'
 they border (darker), not one flat brown.
 
 brew.4 (polish): his Caramel Magic Latte and her Cosmic London Fog drawn pixel by pixel (draw_map), the steak, brownie,
-coffee cake, pancakes and cascara redrawn (paint)."""
+coffee cake, pancakes and cascara redrawn (paint); new icons for Caramel Focus (his latte), Perked Up, Ristretto Rush,
+and the bird and fish omens."""
 import colorsys, io, math, os, random, zipfile
 from PIL import Image
 
@@ -378,11 +379,17 @@ LONDON_FOG = [
     "................"]
 
 
-def hand_glass(name, rows, pal, ramp, shine, sparkles, wisps=()):
+def glass_body(rows, pal, ramp, shine):
+    """The hand-drawn glass before its outline (the caramel_focus icon reuses it)."""
     c = C()
     draw_map(c, rows, dict(pal, G=GLASS, g=GLASS_DK, F=GLASS_DK), ramp)
     for y in shine:
         c.blend(5, y, (255, 255, 255, 85))
+    return c
+
+
+def hand_glass(name, rows, pal, ramp, shine, sparkles, wisps=()):
+    c = glass_body(rows, pal, ramp, shine)
     c.outline(minalpha=120)
     for (x, y, col, big) in sparkles:
         sparkle(c, x, y, col, big)
@@ -392,9 +399,9 @@ def hand_glass(name, rows, pal, ramp, shine, sparkles, wisps=()):
     c.save("item/" + name)
 
 
-hand_glass("caramel_magic_latte", CARAMEL_LATTE,
-           {"W": hexc("fdf8ee"), "v": hexc("e2d3bc"), "C": hexc("c97a26"), "K": hexc("f0b050"), "M": hexc("ead6b4"),
-            "L": hexc("c8955f"), "A": hexc("d98b2e"), "E": hexc("3b2314")}, "MLAE", (7, 8, 10, 11),
+CARAMEL_PAL = {"W": hexc("fdf8ee"), "v": hexc("e2d3bc"), "C": hexc("c97a26"), "K": hexc("f0b050"), "M": hexc("ead6b4"),
+               "L": hexc("c8955f"), "A": hexc("d98b2e"), "E": hexc("3b2314")}
+hand_glass("caramel_magic_latte", CARAMEL_LATTE, CARAMEL_PAL, "MLAE", (7, 8, 10, 11),
            [(14, 2, hexc("c9a0ff"), True), (2, 9, hexc("c9a0ff"), False), (13, 11, hexc("f0b860"), False)])
 hand_glass("cosmic_london_fog", LONDON_FOG,
            {"O": hexc("f7f2ff"), "o": hexc("ddd2f0"), "q": hexc("b9abd9"), "*": hexc("ffe9a0"), "Y": hexc("ffe08a"),
@@ -896,20 +903,35 @@ def icon_bean(c, base):
 
 
 def i_perked(c):
-    """A mug with steam and a green up arrow."""
-    body = hexc("f4f0e8")
-    ramp = body_ramp(body, 8)
-    for y in range(8, 15):
-        for x in range(3, 11):
-            c.p(x, y, ramp[x - 3])
-    c.rect(4, 8, 9, 8, hexc("8b5a2b"))
-    for (x, y) in ((11, 10), (12, 10), (12, 11), (12, 12), (11, 13)):
-        c.p(x, y, shade(body, 0.85))
-    green = hexc("6ad06a")
-    for (x, y) in ((14, 3), (13, 4), (14, 4), (15, 4), (12, 5), (14, 5), (16, 5), (14, 6), (14, 7)):
-        c.p(x, y, green)
-    for (x, y) in ((5, 6), (6, 5), (5, 4), (8, 6), (9, 5), (8, 4)):
-        c.p(x, y, (255, 255, 255, 190))
+    """A mug with two curls of steam and a green arrow going up."""
+    paint(c, [
+        "..............A...",
+        ".............AAa..",
+        "............AAAAa.",
+        "...........AAAAAAa",
+        ".............AAa..",
+        ".............AAa..",
+        ".............AAa..",
+        "..................",
+        "...WWWWWWWW.......",
+        "...WccccccW.......",
+        "...WWWWWWWWhh.....",
+        "...WWWWWWWW..h....",
+        "...WWWWWWWW..h....",
+        "...WWWWWWWWhh.....",
+        "....WWWWWW........",
+        "..................",
+        "..................",
+        ".................."],
+        {"W": hexc("f4f0e8"), "c": hexc("6b4128"), "h": hexc("d8d2c6"), "A": hexc("5ccf5c"), "a": hexc("3f9f3f")},
+        lambda x, y: 1.12 - 0.04 * max(0, x - 3) if x <= 10 else 0.85)
+    c.p(4, 9, hexc("8a5a34"))
+
+    def steam_curls(c):
+        for (x, y, a) in ((5, 7, 230), (5, 6, 210), (4, 5, 190), (4, 4, 160), (5, 3, 120),
+                          (8, 7, 230), (8, 6, 210), (9, 5, 190), (9, 4, 160), (8, 3, 120)):
+            c.p(x, y, (255, 255, 255, a))
+    return steam_curls
 
 
 def i_jitters(c):
@@ -926,19 +948,37 @@ def i_arcane(c):
 
 
 def i_ristretto(c):
-    body = hexc("f4f0e8")
-    ramp = body_ramp(body, 6)
-    for y in range(9, 15):
-        for x in range(7, 13):
-            c.p(x, y, ramp[x - 7])
-    c.rect(8, 9, 11, 9, hexc("2a1408"))
-    for (x, y) in ((13, 11), (14, 11), (14, 12), (13, 13)):
-        c.p(x, y, shade(body, 0.85))
-    c.rect(5, 15, 15, 15, shade(body, 0.85))
-    rush = hexc("f0a040")
-    for (y, x0, x1) in ((9, 2, 5), (11, 1, 5), (13, 3, 5)):
-        for x in range(x0, x1 + 1):
-            c.p(x, y, rush)
+    """A tiny espresso cup dashing to the right, orange speed lines behind it, a spark of heat over it."""
+    paint(c, [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "........WWWWWW....",
+        "........WccccWh...",
+        "........WWWWWW.h..",
+        "........WWWWWW.h..",
+        "........WWWWWWh...",
+        ".........WWWW.....",
+        ".......SSSSSSSS...",
+        "........ssssss....",
+        "..................",
+        ".................."],
+        {"W": hexc("f4f0e8"), "c": hexc("2a1408"), "h": hexc("d8d2c6"), "o": hexc("f0a040"), "S": hexc("e8e4dc"),
+         "s": hexc("b8b2a6"), "F": hexc("ffd070"), "f": hexc("f08a30")},
+        lambda x, y: 1.1 - 0.04 * max(0, x - 8))
+    c.p(9, 9, hexc("6b4128"))
+
+    def rush(c):
+        for (y, x0, x1) in ((9, 1, 6), (11, 0, 6), (13, 2, 7)):          # speed lines, fading behind the cup
+            for x in range(x0, x1 + 1):
+                c.p(x, y, hexc("f0a040", 110 + int(145 * (x - x0) / (x1 - x0))))
+        sparkle(c, 11, 5, hexc("ffb850"), False)
+    return rush
 
 
 def i_cold(c):
@@ -971,21 +1011,9 @@ def i_cosmic(c):
 
 
 def i_caramel(c):
-    """A little latte glass: cream crown, caramel drizzle, a purple spark."""
-    for y in range(6, 17):
-        c.p(4, y, GLASS); c.p(12, y, GLASS_DK)
-    c.rect(4, 16, 12, 16, GLASS_DK)
-    cols = [hexc("3b2314")] * 3 + [hexc("b07a48")] * 3 + [hexc("e0c49c")] * 3
-    for i, col in enumerate(cols):
-        ramp = body_ramp(col, 7)
-        for x in range(5, 12):
-            c.p(x, 15 - i, ramp[x - 5])
-    cream = hexc("fbf6ec")
-    c.rect(5, 6, 11, 6, cream); c.rect(5, 5, 11, 5, cream); c.rect(6, 4, 10, 4, cream); c.rect(7, 3, 9, 3, cream)
-    car = hexc("c27a2c")
-    for (x, y) in ((5, 5), (6, 4), (7, 5), (8, 3), (9, 4), (10, 5), (11, 6), (5, 7), (5, 8), (11, 7)):
-        c.p(x, y, car)
-    sparkle(c, 15, 4, hexc("c9a0ff"), True)
+    """His Caramel Magic Latte, as the item draws it, with a violet spark."""
+    c.im.alpha_composite(glass_body(CARAMEL_LATTE, CARAMEL_PAL, "MLAE", (7, 8, 10, 11)).im, (1, 2))
+    return lambda c: (sparkle(c, 15, 3, hexc("c9a0ff"), True), sparkle(c, 2, 12, hexc("f0b860"), False))
 
 
 def i_hour(c):
@@ -1020,32 +1048,56 @@ def i_crown(c):
 
 
 def i_bird(c):
-    """A swallow in flight: wings in a wide V, forked tail."""
-    blue, dk, belly = hexc("5a9fd0"), hexc("2f6a98"), hexc("f0f8ff")
-    for (x, y) in ((1, 5), (2, 5), (3, 6), (4, 6), (5, 7), (6, 7), (7, 8), (16, 5), (15, 5), (14, 6), (13, 6), (12, 7), (11, 7), (10, 8),
-                   (2, 6), (4, 7), (6, 8), (15, 6), (13, 7), (11, 8)):
-        c.p(x, y, blue)
-    for (x, y) in ((7, 9), (8, 8), (9, 8), (10, 9), (8, 9), (9, 9), (8, 10), (9, 10), (8, 11), (9, 11)):
-        c.p(x, y, dk)
-    c.p(8, 9, belly); c.p(9, 10, belly)
-    for (x, y) in ((7, 12), (6, 13), (10, 12), (11, 13)):
-        c.p(x, y, dk)
-    c.p(9, 7, hexc("f0b040"))
+    """A swallow in flight, seen from below: swept-back wings, a red throat, a white belly, a forked tail."""
+    paint(c, [
+        "..................",
+        "..................",
+        "..................",
+        ".ww............ww.",
+        "..wWW........WWw..",
+        "...WWWW....WWWW...",
+        "....WWWWBBWWWW....",
+        ".....WWBrrBWW.....",
+        ".......BbbB.......",
+        ".......BbbB.......",
+        ".......BbbB.......",
+        "........BB........",
+        ".......B..B.......",
+        "......B....B......",
+        "......B....B......",
+        "..................",
+        "..................",
+        ".................."],
+        {"W": hexc("3f7cc0"), "w": hexc("7ab4e6"), "B": hexc("24467a"), "b": hexc("f0f6ff"), "r": hexc("d0502c")},
+        lambda x, y: 1.15 - 0.03 * abs(x - 8.5))
 
 
 def i_fish(c):
-    blue = hexc("4c7fd0")
-    for y in range(18):
-        for x in range(18):
-            if ((x + 0.5 - 8) / 5.5) ** 2 + ((y + 0.5 - 9) / 3.4) ** 2 <= 1:
-                c.p(x, y, shade(blue, 1.2 - 0.06 * (y - 6)))
-    for y in range(5, 14):
-        w = abs(y - 9)
-        for x in range(13, 14 + max(0, 4 - w)):
-            c.p(x + (0 if w < 2 else 1), y, shade(blue, 0.9))
-    c.p(5, 8, (255, 255, 255, 255)); c.p(5, 9, hexc("1a1a2a"))
-    for (x, y) in ((8, 8), (10, 9), (8, 10)):
-        c.p(x, y, shade(blue, 0.8))
+    """A plump blue fish swimming left: a lit back, a pale belly, fins and a forked tail."""
+    paint(c, [
+        "..................",
+        "..................",
+        "..................",
+        "..................",
+        "......ddd.........",
+        ".....BBBBBB.....t.",
+        "...BBBBBBBBBB..tt.",
+        "..BBeBBBBBBBBBtTt.",
+        "..BBBBBBBBBBBBTT..",
+        "..LLLBBBBBBBBBTT..",
+        "..LLLLLLLLLLLLtTt.",
+        "...LLLLLLLLLL..tt.",
+        ".....LLLLLL.....t.",
+        "......dd..........",
+        "..................",
+        "..................",
+        "..................",
+        ".................."],
+        {"B": hexc("4c7fd0"), "L": hexc("b8d4f4"), "T": hexc("4c7fd0"), "t": hexc("2f5a9a"), "d": hexc("2f5a9a"), "e": hexc("12121e")},
+        lambda x, y: 1.18 - 0.05 * max(0, y - 5))
+    c.p(4, 6, (255, 255, 255, 255))
+    for (x, y) in ((7, 7), (9, 8), (11, 7), (8, 9)):
+        c.p(x, y, hexc("3a68b0"))                    # scales
 
 
 def i_horseshoe(c):
