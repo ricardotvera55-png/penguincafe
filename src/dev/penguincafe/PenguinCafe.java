@@ -125,13 +125,13 @@ public final class PenguinCafe {
     // Like her London Fog: teas, so never the Jitters and no Perked Up; each a little less than her Fog, so it stays her best.
     /** Masala chai in a clay kulhad: warms her through (Comfort), mana back faster. */
     public static final DeferredItem<Item> STARLIT_CHAI = ITEMS.register("starlit_chai", () -> tea(3, 40,
-            "Masala chai for cold nights: tea simmered with ginger, cinnamon and black pepper in sweet milk. It warms you through, and your mana comes back faster.",
+            "Masala chai for cold nights, mi amor: tea simmered with ginger, cinnamon and black pepper in sweet milk. It warms you through, and your mana comes back faster.",
             "A tea: it never brings the Jitters.")
             .with(ModEffects.COMFORT, 3600, 0).with(CafeEffects.ARCANE_FOCUS, 2400, 0)
             .fine(MobEffects.REGENERATION, 200, 0).master(MobEffects.ABSORPTION, 2400, 0));
     /** Matcha latte, green as the northern lights: a calm, clear head (mana back faster, quicker digging). */
     public static final DeferredItem<Item> AURORA_MATCHA_LATTE = ITEMS.register("aurora_matcha_latte", () -> tea(2, 40,
-            "Green tea whisked to a froth over steamed milk, green as the northern lights: a calm, clear head for you, quicker digging, mana back faster.",
+            "For you, mi diosa: green tea whisked to a froth over steamed milk, green as the northern lights. A calm, clear head for you, quicker digging, mana back faster.",
             "A tea: it never brings the Jitters.")
             .with(CafeEffects.ARCANE_FOCUS, 3600, 0).with(MobEffects.DIG_SPEED, 2400, 0)
             .fine(MobEffects.MOVEMENT_SPEED, 1200, 0).master(CafeEffects.OMEN_BIRD, 2400, 0));
@@ -145,7 +145,7 @@ public final class PenguinCafe {
     /** Iced butterfly pea tea (the blue flower: a cornflower here) that lemon turns violet: Cosmic Focus for a shorter
      *  while than her Fog, and night vision. */
     public static final DeferredItem<Item> TWILIGHT_BUTTERFLY_PEA_TEA = ITEMS.register("twilight_butterfly_pea_tea", () -> tea(1, 40,
-            "Blue as the evening sky until the lemon turns it violet, like the stars coming out: your Astral (and Ender) spells grow stronger, and you see in the dark.",
+            "Blue as the evening sky until the lemon turns it violet, like the stars coming out for you, mi esposa: your Astral (and Ender) spells grow stronger, and you see in the dark.",
             "A tea: it never brings the Jitters.")
             .with(CafeEffects.COSMIC_FOCUS, 3600, 0).with(MobEffects.NIGHT_VISION, 3600, 0)
             .fine(MobEffects.SLOW_FALLING, 1200, 0).master(CafeEffects.OMEN_CROWN, 2400, 0));
