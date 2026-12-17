@@ -462,24 +462,25 @@ def wisps(pts, col=(255, 255, 255)):
 
 
 # Café Bombón: a short glass, condensed milk under espresso, a long spoon to stir them
-hand("cafe_bombon", [
+hand("cafe_bombon", [   # brew.11: a thicker crema, a soft swirl where the espresso meets the golden condensed milk
     "................",
     "................",
     "............s...",
     "...........s....",
     "..........s.....",
     "....rrrrrsrr....",
-    "....GCCCsCCg....",
+    "....GCcCsCcg....",
     "....GEEEsEEg....",
     "....GEEEEEEg....",
-    "....GEEEEEEg....",
-    "....GeeeeeeG....",
+    "....GEEeEEeg....",
+    "....GeMeeMeG....",
     "....GMMMMMMg....",
-    "....GMMMMMMg....",
+    "....GMmMMMMg....",
     "....GMMMMMMg....",
     "....ffffffff....",
     "................"],
-    {"C": hexc("c8925a"), "E": hexc("3b2314"), "e": hexc("8a6a4a"), "M": hexc("f2e4c0"), "s": hexc("cfd4da")},
+    {"C": hexc("d09a5e"), "c": hexc("a8703c"), "E": hexc("3b2314"), "e": hexc("8a6a4a"), "M": hexc("f0d898"),
+     "m": hexc("fff4d0"), "s": hexc("cfd4da")},
     left_lit(5, 10), shine=(8, 9, 12))
 
 # Vietnamese egg coffee: a cup of coffee under golden whipped egg, standing in a bowl of hot water to keep it warm
@@ -595,18 +596,18 @@ hand("cosmic_latte", [
     post=lambda c: (sparkle(c, 13, 5, hexc("ffe9a8"), True), sparkle(c, 2, 10, hexc("b9a6ff"), False)))
 
 # Penguin Affogato: a penguin of ice cream in a glass coupe, espresso poured round it
-hand("penguin_affogato", [
+hand("penguin_affogato", [   # brew.11: white eye patches, little flippers dipped in the espresso, crema flecks
     "................",
     "................",
-    "......KKKK......",
+    "......kKKk......",
     ".....KKKKKK.....",
-    ".....KWWWWK.....",
+    ".....KWKKWK.....",
     ".....KeWWeK.....",
     ".....KWooWK.....",
     "....kKWWWWKk....",
-    "..rCEEWWWWEECr..",
+    "..rCkEWWWWEkCr..",
     "..GEEEEEEEEEEg..",
-    "...GEEEEEEEEg...",
+    "...GEECEECEEg...",
     "....GggggggG....",
     "......Gg........",
     "......Gg........",
@@ -614,7 +615,7 @@ hand("penguin_affogato", [
     "................"],
     {"K": hexc("2a2a36"), "k": hexc("1a1a24"), "W": hexc("fbf8f2"), "e": hexc("101018"), "o": hexc("f0a030"),
      "C": hexc("c8925a"), "E": hexc("3b2314")},
-    left_lit(3, 12), post=lambda c: c.p(6, 4, (255, 255, 255, 255)))
+    left_lit(3, 12), post=lambda c: c.p(6, 3, (74, 74, 92, 255)))
 
 
 # ---------------------------------------------------------------- brew.6 cups and beans, hand-placed
