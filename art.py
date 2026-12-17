@@ -5,6 +5,8 @@ brew.3 (polish): shaded cups with steam, see-through glasses with a shine, round
 faceted moka pot, hammered copper cezve, a tablecloth that hangs over the table's edge. Outlines take the colour of what
 they border (darker), not one flat brown.
 
+brew.8: the burnt beans and the ristretto elixir lifted so they still read on the dark hotbar.
+
 brew.7: hand-drawn flasks (liquid to the shoulder, glowing bubbles), a damp mound of spent grounds, the grimoire with gold
 corners, a mug on the cover and a ribbon; the bowl servings in a bowl with a lit rim (bowl());
 the tiramisu feast on its tray, café de olla in a round clay jarrito; the cup of grounds as an upturned fincan, an ink
@@ -629,7 +631,7 @@ beans("green_coffee_beans", hexc("8fae6b"))
 beans("light_roast_beans", hexc("b5814c"))
 beans("medium_roast_beans", hexc("7c4a26"))
 beans("dark_roast_beans", hexc("4f2d17"))
-beans("burnt_coffee_beans", hexc("2a1f1a"))
+beans("burnt_coffee_beans", hexc("3e2e26"))   # brew.8: a shade lighter, so it still reads on the dark hotbar
 _burnt = Image.open(os.path.join(TEX, "item", "burnt_coffee_beans.png"))
 for (x, y) in ((4, 3), (11, 4), (7, 11)):
     _burnt.putpixel((x, y), hexc("c8501e"))                  # embers still glowing in the cracks
@@ -676,7 +678,7 @@ VIAL = [
     "................"]
 
 
-def potion(name, rows, liquid, glow, bubbles, sparkles):
+def potion(name, rows, liquid, glow, bubbles, sparkles, surface=None):
     def post(c):
         for (x, y) in bubbles:
             c.p(x, y, glow)
@@ -685,15 +687,15 @@ def potion(name, rows, liquid, glow, bubbles, sparkles):
         for (x, y, col, big) in sparkles:
             sparkle(c, x, y, col, big)
     hand(name, rows, {"k": hexc("8a5e38"), "K": hexc("b88a5a"), "e": (222, 240, 246, 120), "E": (255, 255, 255, 170),
-                      "S": shade(liquid, 1.45), "L": liquid}, lambda x, y: 1.25 - 0.045 * (x + 0.6 * y - 6), post=post, minalpha=110)
+                      "S": surface or shade(liquid, 1.45), "L": liquid}, lambda x, y: 1.25 - 0.045 * (x + 0.6 * y - 6), post=post, minalpha=110)
 
 
 potion("arcane_espresso", FLASK, hexc("4a2a6e"), hexc("d4b8ff"), ((6, 10), (9, 9), (8, 12), (10, 11)),
        [(13, 3, hexc("c9a8ff"), True)])
 potion("mana_mocha", FLASK, hexc("3448a8"), hexc("b9d4ff"), ((7, 11), (9, 9), (10, 12)),
        [(2, 4, hexc("9fc0ff"), True)])
-potion("ristretto_elixir", VIAL, hexc("2a1408"), hexc("f0a040"), ((6, 10), (8, 11)),
-       [(12, 5, hexc("ffb850"), False)])
+potion("ristretto_elixir", VIAL, hexc("2e1609"), hexc("f0a040"), ((5, 10), (6, 11), (7, 11), (8, 10), (9, 9)),
+       [(12, 5, hexc("ffb850"), True)], surface=hexc("b0602a"))   # brew.8: an amber surface and a swirl of embers
 
 
 def grounds():
