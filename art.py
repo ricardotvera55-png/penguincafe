@@ -18,7 +18,7 @@ Cosmic Focus and Ristretto Rush icons move; a feather quill in the espresso ink,
 peak on the dalgona; a cast ring on the café table's pole.
 brew.13 (rounds 44-46): the Penguin Affogato's penguin blinks (twice, now and then); the Greek Frappé's ice catches the
 light and a fleck of foam drifts; save_strip takes per-frame times. Rounds 47-48: the Café Bombón's swirl turns with a
-glint up its spoon; the Dalgona's ice glints and its peak glows. (The barista penguin's café life is in src/.)
+glint up its spoon; the Dalgona's ice glints and its peak glows. Round 49: a thread of gold runs over the Espresso Ink. (The barista penguin's café life is in src/.)
 
 teas for her (on brew.10): Starlit Chai in a clay kulhad, Aurora Matcha Latte in a cream cup with a milk leaf, Nebula Rose
 Tea in a glass teacup (pink to violet, a petal afloat), Twilight Butterfly Pea Tea iced, blue turning violet, with a
@@ -1082,7 +1082,7 @@ twinkle("cup_of_grounds", _c, [(13, 3, hexc("e8c547"), True)])   # brew.11: the 
 # snowman in a scarf)
 
 # Espresso Ink: a squat glass bottle of coffee-black ink with a parchment label, a cork and a quill in it
-hand("espresso_ink", [   # brew.11: a real feather quill: a vane either side of a darker shaft, the barb tips shaded
+_ink = hand("espresso_ink", [   # brew.11: a real feather quill: a vane either side of a darker shaft, the barb tips shaded
     "............FFf.",
     "..........FFqfw.",
     ".........FFqfw..",
@@ -1101,7 +1101,19 @@ hand("espresso_ink", [   # brew.11: a real feather quill: a vane either side of 
     "................"],
     {"I": hexc("24140a"), "P": hexc("e8d7b0"), "l": hexc("6b4a2e"), "k": hexc("8a5e38"), "K": hexc("b88a5a"),
      "q": hexc("a89a80"), "f": hexc("e0d8c8"), "F": hexc("fbf7ef"), "w": hexc("c8bca4")},
-    left_lit(4, 11), post=lambda c: (c.blend(5, 9, (255, 255, 255, 140)), c.blend(5, 13, (255, 255, 255, 90))))
+    left_lit(4, 11), post=lambda c: (c.blend(5, 9, (255, 255, 255, 140)), c.blend(5, 13, (255, 255, 255, 90))), save=False)
+
+
+def _ink_glint(c, f):
+    """brew.13: a thread of gold runs over the ink now and then: it is magic ink, after all."""
+    if f < 5:
+        x = 5 + f
+        c.p(x, 9, mix(c.get(x, 9), (240, 200, 90, 255), 0.55))
+        if x + 1 <= 10:
+            c.p(x + 1, 9, mix(c.get(x + 1, 9), (240, 200, 90, 255), 0.25))
+
+
+frames_of("espresso_ink", _ink, 8, 4, _ink_glint)
 
 
 # ---------------------------------------------------------------- brew.8: the five new coffees

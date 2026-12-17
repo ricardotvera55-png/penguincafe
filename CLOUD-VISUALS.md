@@ -23,7 +23,7 @@ on the owner's PC; do not change them here.
   frame. Rounds 44-45 are the barista penguin's café life, in `src/dev/penguincafe/PenguinBarista.java` and
   `client/CarryClient.java` (Ricardo allowed src/ changes for the barista only).
 - `pictures/before-after-brew13b.png` shows round 48: the Café Bombón's turning swirl and spoon glint, the Dalgona's ice
-  glints, every frame. Round 47 is barista life again (rain shake, cheering your pour).
+  glints, then round 49's gold thread over the Espresso Ink, every frame. Round 47 is barista life again (rain shake, cheering your pour).
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
