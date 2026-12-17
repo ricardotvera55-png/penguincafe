@@ -83,11 +83,13 @@ moka = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
         # black knob, a pointed spout at the front and the black handle at the side
         "elements": [el([5, 0, 6], [11, 4, 10], "#pot"), el([6, 0, 5], [10, 4, 11], "#pot"),
                      el([6, 4, 6.5], [10, 5, 9.5], "#pot"), el([6.5, 4, 6], [9.5, 5, 10], "#pot"),
-                     el([5, 5, 6], [11, 9, 10], "#pot"), el([6, 5, 5], [10, 9, 11], "#pot"),
-                     el([6, 9, 6.5], [10, 10, 9.5], "#pot"), el([6.5, 9, 6], [9.5, 10, 10], "#pot"),
+                     # brew.4: the upper chamber a little wider than the boiler, and a lid whose lip overhangs it
+                     el([4.5, 5, 6], [11.5, 9, 10], "#pot"), el([6, 5, 4.5], [10, 9, 11.5], "#pot"),
+                     el([5, 9, 6.5], [11, 9.5, 9.5], "#pot"), el([6.5, 9, 5], [9.5, 9.5, 11], "#pot"),
+                     el([6, 9.5, 6.5], [10, 10, 9.5], "#pot"), el([6.5, 9.5, 6], [9.5, 10, 10], "#pot"),
                      el([7.5, 10, 7.5], [8.5, 11, 8.5], "#handle"),
-                     el([7, 7.5, 4], [9, 9, 5], "#pot"), el([7.5, 8.5, 3.2], [8.5, 9.2, 4], "#pot"),
-                     el([11, 5.5, 7.5], [13, 6.5, 8.5], "#handle"), el([12, 5.5, 7.5], [13, 9, 8.5], "#handle"), el([11, 8, 7.5], [12, 9, 8.5], "#handle")],
+                     el([7, 7.5, 3.5], [9, 9, 4.5], "#pot"), el([7.5, 8.5, 2.7], [8.5, 9.2, 3.5], "#pot"),
+                     el([11.5, 5.5, 7.5], [13, 6.5, 8.5], "#handle"), el([12, 5.5, 7.5], [13, 9, 8.5], "#handle"), el([11.5, 8, 7.5], [12, 9, 8.5], "#handle")],
         "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 1, 0], "scale": [1.2, 1.2, 1.2]},
                     "ground": {"translation": [0, 3, 0], "scale": [0.6, 0.6, 0.6]},
                     "fixed": {"scale": [1, 1, 1]},
@@ -98,10 +100,12 @@ def cezve_model(inside):
     """brew.3: the coffee sits a pixel below a rim; empty it shows the dark copper inside, ready it foams."""
     return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
             "textures": {"particle": f"{NS}:block/cezve", "pot": f"{NS}:block/cezve", "handle": f"{NS}:block/cezve_handle", "inside": f"{NS}:block/{inside}"},
-            "elements": [el([5, 0, 5], [11, 5, 11], "#pot", up="#inside"),
+            # brew.4: a wide belly, a waist under the brass rim, the pouring lip, a handle that thickens into a grip
+            "elements": [el([5, 0, 5], [11, 4, 11], "#pot"), el([5.5, 4, 5.5], [10.5, 5, 10.5], "#pot", up="#inside"),
                          el([5, 5, 5], [11, 6, 5.5], "#pot"), el([5, 5, 10.5], [11, 6, 11], "#pot"),
                          el([5, 5, 5.5], [5.5, 6, 10.5], "#pot"), el([10.5, 5, 5.5], [11, 6, 10.5], "#pot"),
-                         el([4.5, 5, 7], [5, 6, 9], "#pot"), el([11, 4, 7.5], [16, 5, 8.5], "#handle")],
+                         el([4.5, 5, 7], [5, 6, 9], "#pot"), el([11, 3.5, 7.5], [13, 4.5, 8.5], "#handle"),
+                         el([13, 3.5, 7.25], [16, 5, 8.75], "#handle")],
             "display": moka["display"]}
 
 
@@ -111,7 +115,10 @@ DRAPE = {"uv": [0, 0, 16, 2], "texture": "#drape"}
 table = {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
          "textures": {"particle": f"{NS}:block/cafe_table_wood", "top": f"{NS}:block/cafe_table_top", "wood": f"{NS}:block/cafe_table_wood",
                       "metal": f"{NS}:block/cafe_table_metal", "drape": f"{NS}:block/cafe_table_drape"},
-         "elements": [el([0, 13.5, 0], [16, 16, 16], "#top", down="#wood"), el([7, 1, 7], [9, 13, 9], "#metal"), el([4, 0, 4], [12, 1, 12], "#metal"),
+         "elements": [el([0, 13.5, 0], [16, 16, 16], "#top", down="#wood"), el([7, 1, 7], [9, 12, 9], "#metal"),
+                      # brew.4: a round (eight-sided) cast foot and a collar under the top
+                      el([4, 0, 5], [12, 1, 11], "#metal"), el([5, 0, 4], [11, 1, 12], "#metal"), el([6.5, 1, 6.5], [9.5, 1.5, 9.5], "#metal"),
+                      el([6, 12, 6], [10, 13.5, 10], "#metal"),
                       # brew.3: the cloth hangs a little over each edge (flat, cut out at the scalloped hem)
                       {"from": [0, 11.5, -0.05], "to": [16, 13.5, -0.05], "faces": {"north": DRAPE, "south": DRAPE}},
                       {"from": [0, 11.5, 16.05], "to": [16, 13.5, 16.05], "faces": {"south": DRAPE, "north": DRAPE}},
