@@ -11,6 +11,11 @@ brew.11 (rounds 31-36): lumpy streusel on the coffee cake slice and two icing dr
 affogato with white eye patches, a café bombón with a thick crema over golden condensed milk, a smaller Perked Up
 arrow, nail heads in the horseshoe omen's groove, steam on the Romano, mocha and pumpkin spice latte, loose grain on the
 spent grounds; in res.py the cezve shaped like a real one (foot, low belly, shoulder, neck, flared rim).
+brew.12 (rounds 37-43, a deeper pass): bubbles rise in the arcane espresso, mana mocha and ristretto elixir; sparkles
+twinkle on them, the cold brew, the cup of grounds, the Starlit Chai and the Aurora Matcha; her Cosmic Latte's stars
+flicker; the burnt beans' embers breathe; the cezve's Turkish coffee foams (an animated block texture); the Coffee Hour,
+Cosmic Focus and Ristretto Rush icons move; a feather quill in the espresso ink, a tooled bevel on the grimoire, a piped
+peak on the dalgona; a cast ring on the café table's pole.
 
 teas for her (on brew.10): Starlit Chai in a clay kulhad, Aurora Matcha Latte in a cream cup with a milk leaf, Nebula Rose
 Tea in a glass teacup (pink to violet, a petal afloat), Twilight Butterfly Pea Tea iced, blue turning violet, with a

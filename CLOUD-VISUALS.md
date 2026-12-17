@@ -17,6 +17,8 @@ on the owner's PC; do not change them here.
   and the inventory grey); `pictures/art-sheet-brew6.png` is the item contact sheet after them.
 - `pictures/before-after-brew11.png` compares what rounds 31-36 changed with rounds 24-30 (the cezve model at the
   bottom); `pictures/art-sheet-brew11.png` is the item and effect icon contact sheet after them.
+- `pictures/before-after-brew12.png` shows rounds 37-43: the redrawn items before and after, then every frame of the
+  new animations (items, the cezve's coffee and three effect icons).
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
