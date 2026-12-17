@@ -748,13 +748,21 @@ beans("light_roast_beans", hexc("b5814c"))
 beans("medium_roast_beans", hexc("7c4a26"))
 beans("dark_roast_beans", hexc("4f2d17"), edge=0.55, oil=hexc("c89a72"))   # brew.10: oily shine, softer edge for the hotbar
 beans("burnt_coffee_beans", hexc("3e2e26"))   # brew.8: a shade lighter, so it still reads on the dark hotbar
-_burnt = Image.open(os.path.join(TEX, "item", "burnt_coffee_beans.png"))
-for (x, y) in ((4, 3), (11, 4), (7, 11)):
-    _burnt.putpixel((x, y), hexc("c8501e"))                  # embers still glowing in the cracks
-for (x, y, a) in ((13, 0, 90), (14, 1, 130), (13, 2, 110), (4, 0, 80)):
-    if _burnt.getpixel((x, y))[3] == 0:
-        _burnt.putpixel((x, y), (150, 150, 150, a))          # a curl of smoke
-_burnt.save(os.path.join(TEX, "item", "burnt_coffee_beans.png"))
+_burnt0 = Image.open(os.path.join(TEX, "item", "burnt_coffee_beans.png")).convert("RGBA")
+# brew.11: animated: the embers in the cracks breathe (each in its own time) and the smoke curls up and fades
+EMBER = [hexc("e86a28"), hexc("c8501e"), hexc("9a3a18"), hexc("c8501e")]
+SMOKE = [((13, 2, 110), (14, 1, 130), (13, 0, 90)), ((14, 2, 90), (13, 1, 130), (14, 0, 100)),
+         ((13, 1, 120), (14, 0, 110), (4, 1, 70)), ((14, 1, 100), (13, 0, 80), (4, 0, 90))]
+_frames = []
+for f in range(4):
+    _burnt = _burnt0.copy()
+    for k, (x, y) in enumerate(((4, 3), (11, 4), (7, 11))):
+        _burnt.putpixel((x, y), EMBER[(f + k) % 4])           # embers still glowing in the cracks
+    for (x, y, a) in SMOKE[f]:
+        if _burnt0.getpixel((x, y))[3] == 0:
+            _burnt.putpixel((x, y), (150, 150, 150, a))      # a curl of smoke
+    _frames.append(_burnt)
+save_strip("item/burnt_coffee_beans", _frames, 7)
 
 
 # ---------------------------------------------------------------- brew.7 flasks, grounds, grimoire
