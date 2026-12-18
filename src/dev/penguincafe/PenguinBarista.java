@@ -221,6 +221,10 @@ public final class PenguinBarista {
         w.playSound(null, r.table(), SoundEvents.DECORATED_POT_INSERT, SoundSource.NEUTRAL, 0.6F, 1.5F);
         w.sendParticles(ParticleTypes.WHITE_SMOKE, at.x, at.y + 1.2, at.z, 4, 0.2, 0.05, 0.2, 0.01);
         w.sendParticles(ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + m.getBbHeight() + 0.2, m.getZ(), 3, 0.2, 0.1, 0.2, 0);
+        if (Treat.quality(r.cup()) >= 3) {   // round 53: a Masterwork cup gets a proud little fanfare
+            w.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 1.25, at.z, 6, 0.18, 0.12, 0.18, 0.02);
+            w.playSound(null, r.table(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 0.4F, 1.5F);
+        }
         // more in the pot: back for the next cup
         if (w.getBlockEntity(r.pot()) instanceof Brewer.Tile p && p.cups > 0 && m instanceof PathfinderMob pm)
             pm.getNavigation().moveTo(r.pot().getX() + 0.5, r.pot().getY(), r.pot().getZ() + 0.5, 1.0);
