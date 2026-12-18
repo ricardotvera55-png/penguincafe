@@ -87,6 +87,29 @@ public final class PenguinBarista {
     }
 
     static void look(Mob m, double x, double y, double z) { m.getLookControl().setLookAt(x, y, z); }
+    /** round 55: the first time each morning a barista stands at a pot, it stretches: both flippers up, a hop, a
+     *  little whistle and a puff of breath in the cool air. Once a day for each barista. */
+    static final Map<Mob, Long> MORNING = new WeakHashMap<>();
+    static void morning(ServerLevel w, List<Mob> ps, long now) {
+        long tod = w.getDayTime() % 24000L;
+        if (tod >= 1500 || !w.dimensionType().hasSkyLight()) return;
+        long day = w.getDayTime() / 24000L;
+        for (Mob m : ps) {
+            if (RUNS.containsKey(m) || !barista(m, now)) continue;
+            Long last = MORNING.get(m);
+            if (last != null && last == day) continue;
+            MORNING.put(m, day);
+            m.swing(InteractionHand.MAIN_HAND, true);
+            m.swing(InteractionHand.OFF_HAND, true);
+            hop(m);
+            w.playSound(null, m.blockPosition(), SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.NEUTRAL, 0.35F, 1.6F);
+            double hy = m.getY() + m.getBbHeight() * 0.85;
+            Vec3 f = m.getLookAngle();
+            w.sendParticles(ParticleTypes.WHITE_SMOKE, m.getX() + f.x * 0.3, hy, m.getZ() + f.z * 0.3, 2, 0.04, 0.02, 0.04, 0.005);
+            w.sendParticles(ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + m.getBbHeight() + 0.25, m.getZ(), 2, 0.2, 0.1, 0.2, 0);
+        }
+    }
+
     static void flipper(Mob m) { m.swing(InteractionHand.MAIN_HAND, true); }
     static void hop(Mob m) {
         if (!m.onGround()) return;
@@ -104,6 +127,7 @@ public final class PenguinBarista {
         if (t.cups > 0) call(w, pos, now);
         List<Mob> ps = near(w, pos, 2.5);
         if (ps.isEmpty()) return;
+        morning(w, ps, now);
         boolean hot = Brewer.heated(w, pos);
         boolean brewing = t.cups == 0 && t.water && t.loaded && hot;
         double cx = pos.getX() + 0.5, cz = pos.getZ() + 0.5, top = pos.getY() + (t.block().kind == Brewer.Kind.MOKA ? 0.65 : 0.4);
