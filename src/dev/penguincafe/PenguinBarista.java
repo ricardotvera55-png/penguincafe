@@ -74,12 +74,30 @@ public final class PenguinBarista {
         long[] c = SEEN.get(m);
         if (c != null && now - c[0] < 1200) return c[1] == 1;
         boolean b = m.hasCustomName() && m.getCustomName().getString().toLowerCase(Locale.ROOT).contains("barista");
+        if (!b) b = jobIsBarista(m);   // brew.7: Penguin Pals saves its job as a number, so ask the penguin itself
         if (!b) {
             try { b = m.saveWithoutId(new CompoundTag()).toString().toLowerCase(Locale.ROOT).contains("barista"); }
             catch (RuntimeException e) { b = false; }
         }
         SEEN.put(m, new long[]{now, b ? 1 : 0});
         return b;
+    }
+
+    /** brew.7: a penguin with a public job() (Penguin Pals' Penguin) whose job is named BARISTA; found by reflection
+     *  so the café still needs no Penguin Pals at build time. One lookup per entity class. */
+    private static final Map<Class<?>, java.lang.reflect.Method> JOB = new IdentityHashMap<>();
+    static boolean jobIsBarista(Mob m) {
+        java.lang.reflect.Method f = JOB.computeIfAbsent(m.getClass(), k -> {
+            try {
+                java.lang.reflect.Method x = k.getMethod("job");
+                return x.getParameterCount() == 0 && x.getReturnType().isEnum() ? x : null;
+            } catch (ReflectiveOperationException | RuntimeException e) { return null; }
+        });
+        if (f == null) return false;
+        try {
+            Object j = f.invoke(m);
+            return j instanceof Enum<?> en && en.name().equalsIgnoreCase("barista");
+        } catch (ReflectiveOperationException | RuntimeException e) { return false; }
     }
 
     static List<Mob> near(ServerLevel w, BlockPos pos, double r) {
