@@ -246,6 +246,7 @@ public final class PenguinBarista {
             if (k % 6 == 0) for (Mob m : near(w, pos, 2.5)) if (!RUNS.containsKey(m)) look(m, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5);
             if (n > 0 && (k + pos.asLong()) % 30 == 0) tidy(w, pos);
             if ((k + pos.asLong()) % 16 == 0) shake(w, pos);
+            if (n > 0 && k % 3 == 0) night(w, pos, k);
             return;
         }
         boolean byHand = w.getGameTime() - t.touched < 12;   // a player or a villager did it: they have their own sounds
@@ -315,6 +316,25 @@ public final class PenguinBarista {
             flipper(m);
             w.sendParticles(ParticleTypes.SPLASH, m.getX(), m.getY() + m.getBbHeight() * 0.6, m.getZ(), 10, m.getBbWidth() * 0.6, 0.15, m.getBbWidth() * 0.6, 0.1);
             w.playSound(null, m.blockPosition(), SoundEvents.WOLF_SHAKE, SoundSource.NEUTRAL, 0.3F, 1.7F);
+            return;
+        }
+    }
+
+    /** round 51: the café at night: while a penguin keeps a stocked table after dark, warm specks of light rise off
+     *  the cups like a lantern's glow, and now and then the barista nods off for a moment and gives a sleepy yawn. */
+    static void night(ServerLevel w, BlockPos pos, long k) {
+        if (!w.isNight()) return;
+        List<Mob> ps = near(w, pos, 3);
+        if (ps.isEmpty()) return;
+        double x = pos.getX() + 0.5, y = pos.getY() + 1.05, z = pos.getZ() + 0.5;
+        w.sendParticles(ParticleTypes.WAX_ON, x, y + 0.15, z, 2, 0.22, 0.08, 0.22, 0.02);
+        if ((k + pos.asLong()) % 24 != 0) return;
+        for (Mob m : ps) {
+            if (RUNS.containsKey(m) || !barista(m, w.getGameTime())) continue;
+            m.setXRot(25);                      // the head droops
+            m.getLookControl().setLookAt(m.getX(), m.getY() - 1, m.getZ());
+            w.playSound(null, m.blockPosition(), SoundEvents.FOX_SLEEP, SoundSource.NEUTRAL, 0.35F, 1.6F);
+            w.sendParticles(ParticleTypes.CLOUD, m.getX(), m.getY() + m.getBbHeight() + 0.2, m.getZ(), 1, 0.05, 0.02, 0.05, 0.005);
             return;
         }
     }
