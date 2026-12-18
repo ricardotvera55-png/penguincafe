@@ -21,6 +21,7 @@ light and a fleck of foam drifts; save_strip takes per-frame times. Rounds 47-48
 glint up its spoon; the Dalgona's ice glints and its peak glows. Round 49: a thread of gold runs over the Espresso Ink. (The barista penguin's café life is in src/.)
 brew.14 (rounds 50-53): the grimoire's steam drifts and its gold bar glints; the steak sizzles; syrup runs down the
 pancakes; the cascara husks drift in the tea. frames_of takes per-frame times too.
+Round 54: sheen() slides light across the brownie's top, the ham's coffee glaze and the dark roast's oil.
 
 teas for her (on brew.10): Starlit Chai in a clay kulhad, Aurora Matcha Latte in a cream cup with a milk leaf, Nebula Rose
 Tea in a glass teacup (pink to violet, a petal afloat), Twilight Butterfly Pea Tea iced, blue turning violet, with a
@@ -1374,6 +1375,34 @@ def _husks_drift():
 
 
 _husks_drift()
+
+
+def sheen(name, y0, y1, n=7, strength=0.4, rest=90, step=2, pick=None):
+    """brew.14: light slides across a glossy surface now and then: a diagonal band two pixels wide sweeps over the
+    rows y0..y1 (inside pixels only, never the outline), then the item rests as drawn for a few seconds."""
+    path = os.path.join(TEX, "item", name + ".png")
+    base = Image.open(path).convert("RGBA")
+    w, h = base.size
+    inside = lambda x, y: all(0 <= x + dx < w and 0 <= y + dy < h and base.getpixel((x + dx, y + dy))[3] > 0
+                              for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
+    pts = [(x, y) for y in range(y0, y1 + 1) for x in range(w) if inside(x, y) and (pick is None or pick(base.getpixel((x, y))))]
+    if not pts:
+        raise SystemExit("sheen: nothing to shine on " + name)
+    lo = min(x + y for x, y in pts)
+    frames = [base]
+    for f in range(1, n):
+        im = base.copy()
+        d = lo + (f - 1) * step
+        for (x, y) in pts:
+            if d <= x + y <= d + 1:
+                im.putpixel((x, y), mix(im.getpixel((x, y)), (255, 248, 230, 255), strength))
+        frames.append(im)
+    save_strip("item/" + name, frames, 2, times=[rest] + [2] * (n - 1))
+
+
+sheen("espresso_brownie", 5, 7)                                    # the fudgy top catches the light
+sheen("coffee_glazed_ham", 4, 6, n=6, strength=0.35)               # the coffee glaze
+sheen("dark_roast_beans", 0, 15, n=9, strength=0.22, rest=110)      # the oil on a dark roast
 
 
 # ---------------------------------------------------------------- block textures

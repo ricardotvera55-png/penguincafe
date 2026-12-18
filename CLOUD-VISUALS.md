@@ -28,6 +28,8 @@ on the owner's PC; do not change them here.
   drifting steam and gold glint, the sizzling Coffee-Rubbed Steak, syrup running down the Mocha Pancakes, the cascara
   husks drifting in the Cascara Tea. Rounds 51 and 53 are barista life (a warm glow and a sleepy barista at night; a
   fanfare when a Masterwork cup reaches the table).
+- `pictures/frames-brew14b.png` shows round 54: light sliding over the Espresso Brownie, the Coffee-Glazed Ham's glaze
+  and the Dark Roast Beans, every frame. Round 55 is barista life: a morning stretch at the pot once a day.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
