@@ -19,6 +19,8 @@ peak on the dalgona; a cast ring on the café table's pole.
 brew.13 (rounds 44-46): the Penguin Affogato's penguin blinks (twice, now and then); the Greek Frappé's ice catches the
 light and a fleck of foam drifts; save_strip takes per-frame times. Rounds 47-48: the Café Bombón's swirl turns with a
 glint up its spoon; the Dalgona's ice glints and its peak glows. Round 49: a thread of gold runs over the Espresso Ink. (The barista penguin's café life is in src/.)
+brew.14 (rounds 50-53): the grimoire's steam drifts and its gold bar glints; the steak sizzles; syrup runs down the
+pancakes; the cascara husks drift in the tea. frames_of takes per-frame times too.
 
 teas for her (on brew.10): Starlit Chai in a clay kulhad, Aurora Matcha Latte in a cream cup with a milk leaf, Nebula Rose
 Tea in a glass teacup (pink to violet, a petal afloat), Twilight Butterfly Pea Tea iced, blue turning violet, with a
@@ -1351,6 +1353,27 @@ animate_steam("aurora_matcha_latte", glints=((14, 3),))
 for _n in ("moka_espresso", "turkish_coffee", "egg_coffee", "cascara_tea", "cafe_de_olla", "cafe_cubano", "yuanyang",
            "espresso_romano", "mocha", "pumpkin_spice_latte"):
     animate_steam(_n)
+
+
+def _husks_drift():
+    """brew.14: the two cascara husks floating on the tea drift slowly, the left one out and back to the right, the
+    right one to the left a frame later, so the cup's surface looks like it moves."""
+    path = os.path.join(TEX, "item", "cascara_tea.png")
+    im = Image.open(path).convert("RGBA")
+    for f in range(im.height // 16):
+        o = f * 16
+        g = lambda x, y: im.getpixel((x, y + o))
+        put = lambda x, y, col: im.putpixel((x, y + o), col)
+        if f in (1, 2):
+            t, k, i, a, k2 = g(4, 5), g(5, 5), g(6, 5), g(5, 6), g(6, 6)
+            put(5, 5, t); put(6, 5, k); put(7, 5, i); put(6, 6, a); put(7, 6, k2)
+        if f in (2, 3):
+            k, i, t = g(9, 5), g(10, 5), g(8, 5)
+            put(8, 5, k); put(9, 5, i); put(10, 5, t)
+    im.save(path)
+
+
+_husks_drift()
 
 
 # ---------------------------------------------------------------- block textures
