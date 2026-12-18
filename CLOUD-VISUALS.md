@@ -30,6 +30,8 @@ on the owner's PC; do not change them here.
   fanfare when a Masterwork cup reaches the table).
 - `pictures/frames-brew14b.png` shows round 54: light sliding over the Espresso Brownie, the Coffee-Glazed Ham's glaze
   and the Dark Roast Beans, every frame. Round 55 is barista life: a morning stretch at the pot once a day.
+- Round 56 fixes round 53: the Masterwork fanfare now plays when any Masterwork cup is set on a café table (a
+  pot's own cups are always plain, so the old check in the barista's delivery could never fire).
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
