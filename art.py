@@ -477,10 +477,10 @@ def cascara():
     return c
 
 
-steak().save("item/coffee_rubbed_steak")
+_steak = steak()   # brew.14: animated further down, once frames_of exists
 slab(hexc("74452a"), hexc("4a2a18"), hexc("341c0e"), brownie_deco, edge=0.6, lip=1.55).save("item/espresso_brownie")   # brew.9: lifted for the dark hotbar; brew.10: a lit crust edge and a softer outline
 slab(hexc("a06c3a"), hexc("e8bc84"), hexc("b88a58"), cake_deco).save("item/coffee_cake")
-pancakes().save("item/mocha_pancakes")
+_cakes = pancakes()   # brew.14: animated further down
 cascara().save("item/cascara")
 
 
@@ -536,15 +536,15 @@ _bombon = hand("cafe_bombon", [   # brew.11: a thicker crema, a soft swirl where
     left_lit(5, 10), shine=(8, 9, 12), save=False)
 
 
-def frames_of(name, base, n, frametime, edit):
-    """brew.13: n frames of an item drawn once: edit(c, f) changes a copy for each frame."""
+def frames_of(name, base, n, frametime, edit, times=None):
+    """brew.13: n frames of an item drawn once: edit(c, f) changes a copy for each frame (times: each frame's length)."""
     out = []
     for f in range(n):
         fc = C(base.w, base.h)
         fc.im = base.im.copy()
         edit(fc, f)
         out.append(fc.im)
-    save_strip("item/" + name, out, frametime)
+    save_strip("item/" + name, out, frametime, times)
 
 
 def _stir(c, f):
@@ -923,10 +923,46 @@ def grounds():
 grounds()
 
 
+def _grim(c, f):
+    """brew.14: the steam over the gold cup on the cover drifts side to side, and a glint runs along the gold bar."""
+    if f % 2:
+        for a, b in (((6, 4), (7, 4)), ((8, 4), (9, 4)), ((7, 5), (6, 5)), ((9, 5), (8, 5))):
+            pa, pb = c.get(*a), c.get(*b)
+            c.p(*a, pb)
+            c.p(*b, pa)
+    gx = 3 + f * 2
+    if 4 <= gx <= 10:
+        c.p(gx, 11, hexc("fff6c0"))
+        if gx + 1 <= 10:
+            c.p(gx + 1, 11, hexc("f6dc78"))
+
+
+def _sizzle(c, f):
+    """brew.14: the steak sizzles: a lit glint crosses the meat between the grill marks, and fat on the rim shines."""
+    if f < 6:
+        for (x, y) in ((3 + f * 2, 4 + f), (4 + f * 2, 4 + f)):
+            if STEAK[y][x] == "M" and (x - y) % 4 != 0:
+                c.p(x, y, mix(c.get(x, y), hexc("d0905e"), 0.7))
+    fx = 6 + (f % 5)
+    c.p(fx, 2, hexc("fff4e2"))
+
+
+def _syrup(c, f):
+    """brew.14: a drop of mocha syrup runs down each side of the stack, and the cream on top catches the light."""
+    for x in (6, 12):
+        y = 6 + f % 5
+        if y <= 9 and CAKES[y][x] == "s":
+            c.p(x, y, hexc("9a6236"))
+            if y + 1 <= 9 and CAKES[y + 1][x] == "s":
+                c.p(x, y + 1, hexc("6a3c20"))
+    if f in (0, 1):
+        c.p(8, 4, hexc("ffffff"))
+
+
 def grimoire():
     """The Barista's Grimoire: leather with a darker spine, gold corners and a gold cup with steam on the cover,
     the page edges showing, a red ribbon to keep the place.  brew.11: a tooled bevel round the cover, lit top left."""
-    hand("baristas_grimoire", [
+    return hand("baristas_grimoire", [
         "................",
         "..YDDDDDDDDDY...",
         "..DbbbbbbbbbDPp.",
@@ -945,10 +981,12 @@ def grimoire():
         "......Rr........"],
         {"B": hexc("6a3c22"), "D": hexc("3e2214"), "b": hexc("8e5634"), "c": hexc("4a2a16"), "Y": hexc("e8c547"), "G": hexc("e8c547"), "g": hexc("b08a20"),
          "H": hexc("fff0a0"), "s": (255, 255, 255, 170), "P": hexc("f0e4c8"), "p": hexc("cdbd9a"),
-         "R": hexc("c0392b"), "r": hexc("8a2418")}, lambda x, y: 1.1 - 0.025 * x)
+         "R": hexc("c0392b"), "r": hexc("8a2418")}, lambda x, y: 1.1 - 0.025 * x, save=False)
 
 
-grimoire()
+frames_of("baristas_grimoire", grimoire(), 6, 6, _grim)
+frames_of("coffee_rubbed_steak", _steak, 8, 3, _sizzle)
+frames_of("mocha_pancakes", _cakes, 5, 5, _syrup)
 
 
 # ---------------------------------------------------------------- brew.7 bowls, hand-placed
