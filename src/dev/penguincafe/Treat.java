@@ -130,6 +130,11 @@ public class Treat extends Item {
             }
             if (mana > 0) Mana.add(p, (float) (mana * (1 + 0.25 * q) * POTENCY));
             levelBonus(p, q);
+            Powers.Power pw = q >= 3 ? Powers.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).getPath()) : null;
+            if (pw != null) {   // brew.9: this drink's own Masterwork power
+                pw.use().accept(p);
+                p.displayClientMessage(Component.literal("Masterwork power: " + pw.name() + "!").withStyle(ChatFormatting.GOLD), true);
+            }
             after.accept(p);
             burst(p, q);
         }
@@ -226,6 +231,8 @@ public class Treat extends Item {
         if (q >= 1) t.add(Component.literal("Barista's bonus: +" + q + " food").withStyle(ChatFormatting.YELLOW));
         if (coffee) t.add(Component.literal("Fine brew: settles the Jitters").withStyle(q >= 2 ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
         ChatFormatting mw = q >= 3 ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY;
+        Powers.Power pw = Powers.of(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).getPath());
+        if (pw != null) t.add(Component.literal("Masterwork power, " + pw.name() + ": " + pw.text()).withStyle(q >= 3 ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY));
         t.add(Component.literal("Masterwork: Inspired, cleanses harmful effects, +4 hearts and a quarter of your mana at once").withStyle(mw));
         if (drink) t.add(Component.literal(q >= 3 && halfFull(s) ? "Masterwork: half full (the last sip)" : "Masterwork: two sips in one cup").withStyle(mw));
         if (!extra.isEmpty()) t.add(Component.literal("Masterwork: all its main effects shared with players within " + (int) SHARE_RANGE + " blocks").withStyle(mw));
