@@ -47,6 +47,9 @@ on the owner's PC; do not change them here.
   dish is finished, gold light winds up round the drinker from the feet to the chest for 1.5 seconds, staying below
   the camera; a Masterwork dish also gets a soft bell and gold sparks (cups already have Treat's chime and sparks).
   `pictures/masterwork-look-brew15.png` draws its path beside the eye height.
+- Round 61 (barista life, PenguinBarista.java): when you drink near a penguin, a magic coffee makes it flap as runes
+  drift to it with a soft chime; his Frostpeak Frappé makes it shiver in a puff of snow; her Cosmic Latte now gets the
+  petals and heart like her teas. `pictures/barista-reactions-brew15.png` shows a cup of each kind.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what

@@ -333,13 +333,23 @@ public final class PenguinBarista {
 
     /** "" for a coffee, "tea" for a tea, "hers" for one of her teas. */
     static final Set<String> HERS = Set.of("starlit_chai", "aurora_matcha_latte", "nebula_rose_tea", "twilight_butterfly_pea_tea",
-            "cosmic_london_fog", "cosmic_london_fog_arcane");
+            "cosmic_london_fog", "cosmic_london_fog_arcane", "cosmic_latte");   // round 61: her Cosmic Latte too
     static String kind(ItemStack s) {
         if (s.isEmpty()) return "";
         var id = BuiltInRegistries.ITEM.getKey(s.getItem());
         if (!id.getNamespace().equals(PenguinCafe.ID)) return "";
-        return HERS.contains(id.getPath()) ? "hers" : id.getPath().equals("cascara_tea") ? "tea" : "";
+        if (HERS.contains(id.getPath())) return "hers";
+        if (id.getPath().equals("cascara_tea")) return "tea";
+        if (id.getPath().equals("frostpeak_frappe")) return "frost";   // round 61: his own magic cup
+        return MAGIC.contains(id.getPath()) ? "magic" : "";
     }
+
+    /** Round 61: the brew.9 magic coffees (drawn by art9.py). */
+    static final Set<String> MAGIC = Set.of("arcane_espresso", "ristretto_elixir", "cinder_roast", "thunderhead_shot",
+            "bloodmoon_ristretto", "mana_mocha", "wildwood_mocha", "abyssal_black_brew", "evokers_cortado", "sanctified_macchiato",
+            "moonlit_mana_latte", "archmages_latte", "phoenix_flat_white", "wyrmfire_espresso", "golems_grind",
+            "starfall_cappuccino", "spellweavers_mocha", "shadowstep_brew", "runic_cold_foam", "fairy_ring_frappe",
+            "sirens_sea_salt_latte", "chronomancers_cold_brew");
 
     /** A player drinks a café drink near a penguin: it turns to watch. A coffee earns an approving hop; one of her teas,
      *  petals and a little heart over the penguin. */
@@ -356,6 +366,17 @@ public final class PenguinBarista {
                 w.sendParticles(ParticleTypes.HEART, m.getX(), top + 0.1, m.getZ(), 1, 0.1, 0.05, 0.1, 0);
             }
             case "tea" -> w.sendParticles(ParticleTypes.CHERRY_LEAVES, m.getX(), top, m.getZ(), 3, 0.3, 0.1, 0.3, 0);
+            case "magic" -> {   // round 61: a magic coffee: the penguin's eyes go wide, runes drift to it and it chirps
+                flipper(m);
+                w.sendParticles(ParticleTypes.ENCHANT, m.getX(), top - 0.2, m.getZ(), 12, 0.35, 0.3, 0.35, 0.4);
+                w.playSound(null, m.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.35F, 1.7F);
+            }
+            case "frost" -> {   // his Frostpeak Frappé: a shiver and a puff of snow
+                flipper(m);
+                hop(m);
+                w.sendParticles(ParticleTypes.SNOWFLAKE, m.getX(), top - 0.1, m.getZ(), 8, 0.3, 0.15, 0.3, 0.01);
+                w.playSound(null, m.blockPosition(), SoundEvents.POWDER_SNOW_STEP, SoundSource.NEUTRAL, 0.5F, 1.4F);
+            }
             default -> {
                 if (!Treat.isCoffee(e.getItem())) return;
                 hop(m);
