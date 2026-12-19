@@ -56,6 +56,14 @@ on the owner's PC; do not change them here.
 - Rounds 63-64 (barista life, PenguinBarista.java and client/CarryClient.java): finishing a Masterwork cup or dish
   makes every penguin within 6 blocks turn, flap, hop and sparkle gold with one chime; a barista carrying a magic
   coffee trails runes and a Masterwork cup glints gold in its flippers. Sketch: `pictures/barista-cheer-brew15.png`.
+- Round 65 (art9.py rewritten for the cups; his "make the magic coffee icons different and better"): every magic cup
+  has its own vessel (demitasse, teacup, mug, cappuccino bowl, stein, tumbler, tall glass, Irish glass, frappé cup with
+  a dome and straw, takeaway cup, mason jar), its own cup colour and its own symbol (star, bolt, crescent, halo and
+  cross, mana drop, flame, eye, wings, scales, leaf, fangs, moon, shell, snowflake, mushroom, clock, rune...), lit from
+  the left with outlines in a dark shade of what they border. Touches of their own: a halo over the Sanctified
+  Macchiato, embers off the Cinder Roast and Phoenix, his Frostpeak's ice glinting, a storm flash, moonlight, a wave,
+  fairy dust, shadow drifting off the Shadowstep, gold over the Archmage's cream. Rounds 59 and 62's touches now live
+  in extras(). `pictures/before-after-brew15e.png` (all 23), `pictures/frames-brew15f.png` (six of them animated).
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what

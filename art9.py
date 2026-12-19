@@ -59,212 +59,289 @@ def steam(p, xs, top, bottom, col, frame):
                 p.put(x, y, c(mix(col, (255, 255, 255), 0.35), a))
 
 
-def espresso(p, liq, accent, foam, frame):
-    """A small cup on a saucer."""
-    p.rect(1, 13, 14, 13, OUT); p.rect(2, 12, 13, 12, CUP_S); p.rect(3, 14, 12, 14, OUT)
-    p.rect(2, 13, 13, 13, CUP_D)
-    for y in range(7, 12):
-        p.put(3, y, OUT); p.put(11, y, OUT)
-        p.rect(4, y, 10, y, CUP if y < 10 else CUP_S)
-    p.rect(4, 12, 10, 12, OUT)
-    p.rect(3, 6, 11, 6, OUT)                                    # brew.11 cloud: the rim seen from just above,
-    p.rect(4, 7, 10, 7, c(mix(CUP[:3], (255, 255, 255), 0.55)))   # lit, with the crema inside it
-    p.put(3, 7, OUT); p.put(11, 7, OUT)
-    p.rect(4, 8, 10, 8, c(foam)); p.put(4, 8, c(liq)); p.put(10, 8, c(liq)); p.put(5, 8, c(mix(foam, (255, 255, 255), 0.5)))
-    p.put(7, 8, c(mix(foam, accent, 0.5)))
-    p.put(12, 8, OUT); p.put(13, 9, OUT); p.put(13, 10, OUT); p.put(12, 11, OUT); p.put(12, 9, CUP_S); p.put(12, 10, CUP_S)
-    # a glowing rune on the cup
-    p.put(7, 10, c(accent)); p.put(6, 9, c(accent, 200)); p.put(8, 9, c(accent, 200))
-    steam(p, (5, 8), 0, 5, accent, frame)
+# ---------------------------------------------------------------- brew.11 cloud, round 65 on: every magic cup its own
+# (his "make the magic coffee icons different and better"). Each drink has its own vessel (demitasse, teacup, mug,
+# cappuccino bowl, stein, tumbler, tall glass, Irish glass, frappé cup, takeaway cup, mason jar), its own cup colour and
+# its own symbol, lit from the left like the older café cups, outlined in a dark shade of what it borders, and 4 frames:
+# steam, the symbol glowing up and down, two sparkles, and a touch of its own for some.
+
+def _r(p, x0, y0, x1, y1, col):
+    p.rect(x0, y0, x1, y1, col)
 
 
-def mug(p, liq, accent, foam, frame):
-    """A round mug with foam art."""
-    for y in range(6, 15):
-        p.put(2, y, OUT); p.put(11, y, OUT)
-        p.rect(3, y, 10, y, CUP if y < 11 else CUP_S)
-    p.rect(2, 4, 11, 4, OUT); p.rect(3, 15, 10, 15, OUT); p.put(2, 15, (0, 0, 0, 0)); p.put(11, 15, (0, 0, 0, 0))
-    p.put(2, 5, OUT); p.put(11, 5, OUT)
-    p.rect(3, 5, 10, 5, c(mix(CUP[:3], (255, 255, 255), 0.55)))          # brew.11 cloud: the lit rim
-    p.rect(3, 6, 10, 6, c(liq)); p.rect(4, 6, 9, 6, c(foam)); p.put(5, 6, c(mix(foam, accent, 0.45))); p.put(6, 6, c(accent)); p.put(7, 6, c(mix(foam, accent, 0.45)))
-    p.rect(3, 7, 10, 7, c(shade(CUP[:3], 0.88)))                          # the rim's shadow inside
-    for y in (8, 9, 10, 11):
-        p.put(12, y, CUP_S)
-    p.put(12, 7, OUT); p.put(13, 8, OUT); p.put(13, 9, OUT); p.put(13, 10, OUT); p.put(13, 11, OUT); p.put(12, 12, OUT)
-    # a band of the drink's magic round the mug, with a star on it
-    p.rect(3, 10, 10, 10, c(shade(accent, 0.8))); p.put(6, 9, c(accent)); p.put(6, 11, c(accent)); p.put(5, 10, c(accent)); p.put(7, 10, c(accent))
-    p.put(6, 10, c(mix(accent, (255, 255, 255), 0.7)))
-    steam(p, (4, 8), 0, 3, accent, frame)
+def v_demitasse(p, d):
+    cup, rim, liq, foam = d["cup"], d["rim"], d["liq"], d["foam"]
+    _r(p, 2, 13, 13, 13, c(shade(cup, 0.92))); _r(p, 4, 14, 11, 14, c(shade(cup, 0.7)))        # saucer
+    _r(p, 4, 7, 10, 7, c(rim))
+    _r(p, 4, 8, 10, 8, c(foam)); p.put(4, 8, c(liq)); p.put(10, 8, c(liq))
+    _r(p, 4, 9, 10, 11, c(cup)); _r(p, 5, 12, 9, 12, c(shade(cup, 0.85)))
+    for (x, y) in ((11, 9), (12, 9), (12, 10), (11, 11)):
+        p.put(x, y, c(shade(cup, 0.9)))
+    return {"face": (7, 10), "steam": ((6, 8), 1, 5)}
 
 
-def glass(p, liq, accent, foam, frame, ice=False, cream=False):
-    """A tall glass: coffee below, the magic layer above, foam (or cream) on top."""
+def v_teacup(p, d):
+    cup, rim, liq, foam = d["cup"], d["rim"], d["liq"], d["foam"]
+    _r(p, 1, 12, 13, 12, c(shade(cup, 0.95))); _r(p, 3, 13, 11, 13, c(shade(cup, 0.72)))       # saucer
+    _r(p, 2, 7, 12, 7, c(rim))
+    _r(p, 3, 8, 11, 8, c(foam)); p.put(3, 8, c(liq)); p.put(11, 8, c(liq))
+    _r(p, 2, 9, 12, 9, c(cup)); _r(p, 3, 10, 11, 10, c(cup)); _r(p, 5, 11, 9, 11, c(shade(cup, 0.85)))
+    for (x, y) in ((13, 8), (14, 8), (14, 9), (13, 10)):
+        p.put(x, y, c(shade(cup, 0.9)))
+    return {"face": (7, 9), "steam": ((6, 9), 1, 5)}
+
+
+def v_mug(p, d):
+    cup, rim, liq, foam = d["cup"], d["rim"], d["liq"], d["foam"]
+    _r(p, 3, 4, 10, 4, c(rim))
+    _r(p, 3, 5, 10, 5, c(liq)); _r(p, 4, 5, 9, 5, c(foam))
+    _r(p, 3, 6, 10, 14, c(cup)); _r(p, 3, 6, 10, 6, c(shade(cup, 0.85)))
+    for (x, y) in ((11, 7), (12, 7), (12, 8), (12, 9), (12, 10), (12, 11), (11, 11)):
+        p.put(x, y, c(shade(cup, 0.9)))
+    return {"face": (6, 10), "steam": ((5, 8), 0, 3)}
+
+
+def v_bowl(p, d):
+    cup, rim, liq, foam = d["cup"], d["rim"], d["liq"], d["foam"]
+    _r(p, 1, 12, 14, 12, c(shade(cup, 0.95))); _r(p, 3, 13, 12, 13, c(shade(cup, 0.72)))       # saucer
+    _r(p, 1, 7, 13, 7, c(rim))
+    _r(p, 2, 8, 12, 8, c(foam)); p.put(2, 8, c(liq)); p.put(12, 8, c(liq))
+    _r(p, 1, 9, 13, 9, c(cup)); _r(p, 2, 10, 12, 10, c(cup)); _r(p, 4, 11, 10, 11, c(shade(cup, 0.85)))
+    for (x, y) in ((14, 8), (15, 9), (14, 10)):
+        p.put(x, y, c(shade(cup, 0.9)))
+    return {"face": (7, 9), "steam": ((5, 9), 1, 5)}
+
+
+def v_stein(p, d):
+    cup, rim, liq, foam = d["cup"], d["rim"], d["liq"], d["foam"]
+    _r(p, 3, 4, 11, 14, c(cup))
+    for x in (3, 6, 9):                                            # foam bubbling over the brim
+        _r(p, x, 3, x + 2, 3, c(foam))
+    p.put(4, 2, c(foam)); p.put(8, 2, c(foam)); p.put(10, 2, c(foam))
+    _r(p, 3, 4, 11, 4, c(foam)); p.put(5, 5, c(foam)); p.put(9, 5, c(foam))
+    _r(p, 3, 6, 11, 6, c(rim)); _r(p, 3, 13, 11, 13, c(rim))    # two bands
+    for (x, y) in ((12, 6), (13, 6), (13, 7), (13, 8), (13, 9), (13, 10), (13, 11), (12, 12)):
+        p.put(x, y, c(shade(rim, 0.85)))
+    return {"face": (7, 9), "steam": ((6, 9), 0, 1)}
+
+
+def v_tumbler(p, d):
+    liq, foam = d["liq"], d["foam"]
+    for y in range(7, 16):
+        p.put(4, y, c(GLASS_E[:3])); p.put(11, y, c(GLASS_E[:3]))
+    _r(p, 5, 15, 10, 15, c(GLASS_E[:3]))
+    _r(p, 5, 8, 10, 8, c(foam)); _r(p, 5, 9, 10, 10, c(mix(foam, liq, 0.5))); _r(p, 5, 11, 10, 14, c(liq))
+    _r(p, 5, 7, 10, 7, (210, 232, 242, 120))
+    return {"face": (7, 12), "steam": ((6, 9), 2, 6)}
+
+
+def v_tall(p, d):
+    liq, foam, acc = d["liq"], d["foam"], d["sym"]
     for y in range(4, 15):
         p.put(4, y, c(GLASS_E[:3])); p.put(11, y, c(GLASS_E[:3]))
-    p.rect(5, 15, 10, 15, c(GLASS_E[:3]))
+    _r(p, 5, 15, 10, 15, c(GLASS_E[:3]))
     for y in range(5, 15):
-        col = liq if y >= 10 else mix(liq, accent, 0.55) if y >= 7 else foam
-        p.rect(5, y, 10, y, c(col))
-    for y in range(7, 10):     # the swirl where the layers meet
-        p.put(6 + (y % 3), y, c(mix(accent, (255, 255, 255), 0.45)))
-    p.rect(5, 4, 10, 4, c(foam)); p.put(5, 5, c(mix(foam, (255, 255, 255), 0.4)))
-    if cream:
-        p.rect(5, 3, 10, 3, c(foam)); p.rect(6, 2, 9, 2, c(foam)); p.put(7, 1, c(foam)); p.put(8, 2, c(accent))
-    if ice:
-        p.put(6, 11, (230, 248, 255, 230)); p.put(9, 12, (230, 248, 255, 230)); p.put(7, 13, (230, 248, 255, 230))
-    p.put(11, 6, (255, 255, 255, 160))   # light on the glass
-    for y in range(6, 14, 3):           # brew.11 cloud: a streak of light down the left of the glass
-        p.put(5, y, c(mix(p.px[5, y][:3], (255, 255, 255), 0.45)))
-    # outline round the outside
-    for y in range(1, 16):
-        for x in range(16):
-            if p.empty(x, y) and any(0 <= x + dx < 16 and 0 <= y + dy < 16 and not p.empty(x + dx, y + dy) and p.px[x + dx, y + dy][3] > 150
-                                     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                if x in (3, 12) or y == 16:
-                    p.put(x, y, OUT)
-    if not cream:
-        steam(p, (6, 9), 0, 3, accent, frame)
+        col = liq if y >= 10 else mix(liq, d.get("layer", acc), 0.55) if y >= 7 else foam
+        _r(p, 5, y, 10, y, c(col))
+    _r(p, 5, 4, 10, 4, c(foam))
+    return {"face": (7, 11), "steam": ((6, 9), 0, 3)}
+
+
+def v_irish(p, d):
+    liq, foam = d["liq"], d["foam"]
+    for y in range(3, 11):
+        p.put(4, y, c(GLASS_E[:3])); p.put(11, y, c(GLASS_E[:3]))
+    _r(p, 5, 3, 10, 5, c(foam)); _r(p, 5, 6, 10, 10, c(liq)); _r(p, 5, 11, 10, 11, c(GLASS_E[:3]))
+    _r(p, 7, 12, 8, 13, c(GLASS_E[:3])); _r(p, 5, 14, 10, 14, c(GLASS_E[:3]))
+    return {"face": (7, 8), "steam": ((6, 9), 0, 2)}
+
+
+def v_frappe(p, d):
+    liq, foam = d["liq"], d["foam"]
+    for y in range(5, 16):                                          # a clear cup, narrower at the foot
+        i = (y - 5) // 4
+        p.put(3 + i, y, c(GLASS_E[:3])); p.put(12 - i, y, c(GLASS_E[:3]))
+        _r(p, 4 + i, y, 11 - i, y, c(liq))
+    _r(p, 4, 15, 11, 15, c(GLASS_E[:3]))
+    _r(p, 3, 4, 12, 4, c(GLASS_E[:3]))                              # the dome's rim
+    _r(p, 5, 3, 10, 3, c(foam)); _r(p, 6, 2, 9, 2, c(foam)); p.put(7, 1, c(foam)); p.put(8, 1, c(foam))
+    p.put(4, 3, c(GLASS_E[:3])); p.put(11, 3, c(GLASS_E[:3])); p.put(5, 2, c(GLASS_E[:3])); p.put(10, 2, c(GLASS_E[:3]))
+    for (x, y) in ((11, 0), (11, 1), (10, 2)):                      # the straw
+        p.put(x, y, c(d["straw"]))
+    return {"face": (7, 10), "steam": None}
+
+
+def v_takeaway(p, d):
+    cup, rim = d["cup"], d["rim"]
+    _r(p, 4, 2, 11, 2, (196, 190, 204, 255)); _r(p, 3, 3, 12, 3, (160, 154, 170, 255))   # a pale lid
+    p.put(9, 2, (60, 56, 70, 255))                                                        # its sip hole
+    for y in range(4, 16):
+        i = (y - 4) // 5
+        _r(p, 4 + i, y, 11 - i, y, c(cup))
+    _r(p, 4, 7, 11, 11, c(rim))                                     # the sleeve
+    return {"face": (7, 9), "steam": ((9,), 0, 1)}
+
+
+def v_jar(p, d):
+    liq, foam = d["liq"], d["foam"]
+    _r(p, 4, 2, 11, 3, (168, 172, 180, 255)); _r(p, 5, 2, 7, 2, (220, 224, 230, 255))  # the lid
+    for y in range(4, 16):
+        p.put(3, y, c(GLASS_E[:3])); p.put(12, y, c(GLASS_E[:3]))
+    _r(p, 4, 15, 11, 15, c(GLASS_E[:3])); p.put(3, 15, (0, 0, 0, 0)); p.put(12, 15, (0, 0, 0, 0))
+    _r(p, 4, 4, 11, 5, (210, 232, 242, 120)); _r(p, 4, 6, 11, 6, c(foam)); _r(p, 4, 7, 11, 14, c(liq))
+    for (x, y) in ((10, 0), (10, 1)):                               # a straw through the lid
+        p.put(x, y, c(d["straw"]))
+    return {"face": (7, 10), "steam": None}
+
+
+VESSELS = {"demitasse": v_demitasse, "teacup": v_teacup, "mug": v_mug, "bowl": v_bowl, "stein": v_stein,
+           "tumbler": v_tumbler, "tall": v_tall, "irish": v_irish, "frappe": v_frappe, "takeaway": v_takeaway, "jar": v_jar}
+
+S = {   # the symbols: '#' the drink's colour, '+' its bright heart
+    "star": [".#.", "#+#", ".#."],
+    "bolt": [".+#", "+#.", "#.."],
+    "block": ["###", "#+#", "###"],
+    "crescent": ["##.", "#..", "##."],
+    "cross": [".#.", "#+#", ".#."],
+    "weave": ["#.#", ".+.", "#.#"],
+    "drop": ["..#..", ".###.", "##+##", "#####", ".###."],
+    "flame": ["..#..", ".##..", ".#+#.", "##+##", ".###."],
+    "eye": [".###.", "##+##", ".###."],
+    "wings": ["#.#", "#+#", ".#."],
+    "shoot": ["+..", ".#.", "..#"],
+    "scale": [".#.", "#+#", "#+#", ".#."],
+    "leaf": ["...##", "..#+#", ".#+#.", "##...", "#...."],
+    "fangs": ["#.#", "#.#", ".+."],
+    "chevrons": ["#..#.", ".#..#", "#..#."],
+    "moon": [".##", "#..", "#..", ".##"],
+    "wave": ["..#..", ".#+#.", "#####"],
+    "snow": ["#.#.#", ".###.", "##+##", ".###.", "#.#.#"],
+    "shroom": [".###.", "#+#+#", "..#..", "..#.."],
+    "slits": ["##...", ".###.", "...##"],
+    "clock": [".###.", "#.#.#", "#.++#", "#...#", ".###."],
+    "rune": ["##..", "#.#.", "##..", "#.#.", "#..#"],
+}
+
+# name: vessel, cup, rim (or band/sleeve), liquid, foam, symbol, symbol colour, extra
+DRINKS = {
+    "arcane_espresso": ("demitasse", (112, 76, 176), (214, 196, 250), (60, 34, 22), (176, 120, 70), "star", (230, 210, 255), {}),
+    "thunderhead_shot": ("demitasse", (92, 100, 118), (200, 210, 224), (40, 30, 30), (180, 196, 214), "bolt", (255, 232, 80), {}),
+    "golems_grind": ("demitasse", (128, 116, 104), (184, 176, 166), (50, 40, 34), (160, 156, 150), "block", (226, 150, 80), {}),
+    "bloodmoon_ristretto": ("teacup", (122, 20, 34), (214, 120, 128), (70, 8, 16), (150, 40, 50), "crescent", (255, 90, 100), {}),
+    "sanctified_macchiato": ("teacup", (246, 242, 228), (255, 226, 130), (110, 70, 40), (250, 244, 220), "cross", (240, 190, 60), {"halo": True}),
+    "spellweavers_mocha": ("teacup", (184, 110, 200), (236, 200, 246), (88, 50, 34), (230, 200, 240), "weave", (255, 230, 255), {}),
+    "mana_mocha": ("mug", (52, 92, 176), (150, 190, 246), (88, 50, 30), (200, 216, 250), "drop", (120, 200, 255), {}),
+    "cinder_roast": ("mug", (52, 44, 44), (110, 96, 92), (60, 24, 14), (214, 110, 50), "flame", (255, 140, 40), {"embers": True}),
+    "abyssal_black_brew": ("mug", (34, 24, 52), (90, 70, 130), (20, 14, 30), (70, 56, 110), "eye", (170, 120, 255), {}),
+    "phoenix_flat_white": ("bowl", (232, 120, 52), (255, 200, 120), (120, 70, 30), (250, 220, 170), "wings", (255, 230, 120), {"embers": True}),
+    "starfall_cappuccino": ("bowl", (52, 54, 120), (150, 150, 230), (70, 46, 30), (220, 214, 250), "shoot", (255, 240, 170), {}),
+    "wyrmfire_espresso": ("stein", (150, 40, 110), (230, 120, 190), (60, 14, 40), (240, 160, 210), "scale", (255, 190, 110), {}),
+    "wildwood_mocha": ("stein", (122, 82, 44), (78, 52, 28), (76, 50, 28), (196, 226, 150), "leaf", (110, 200, 70), {}),
+    "evokers_cortado": ("tumbler", None, None, (96, 60, 34), (226, 214, 190), "fangs", (90, 220, 130), {}),
+    "ristretto_elixir": ("tumbler", None, None, (150, 70, 20), (255, 190, 90), "chevrons", (255, 236, 160), {}),
+    "moonlit_mana_latte": ("tall", None, None, (96, 64, 50), (232, 230, 250), "moon", (240, 236, 255), {"layer": (170, 150, 250)}),
+    "sirens_sea_salt_latte": ("tall", None, None, (100, 70, 50), (226, 246, 244), "wave", (240, 255, 252), {"layer": (80, 210, 200)}),
+    "archmages_latte": ("irish", None, None, (110, 66, 30), (250, 232, 190), "star", (255, 210, 80), {}),
+    "frostpeak_frappe": ("frappe", None, None, (150, 196, 226), (244, 250, 255), "snow", (255, 255, 255), {"straw": (140, 110, 220), "ice": True}),
+    "fairy_ring_frappe": ("frappe", None, None, (240, 170, 200), (255, 230, 240), "shroom", (220, 60, 90), {"straw": (120, 200, 120)}),
+    "shadowstep_brew": ("takeaway", (74, 70, 86), (112, 96, 150), None, None, "slits", (214, 204, 255), {"smoke": True}),
+    "chronomancers_cold_brew": ("jar", None, None, (60, 40, 26), (230, 214, 170), "clock", (240, 200, 90), {"straw": (230, 200, 120)}),
+    "runic_cold_foam": ("jar", None, None, (40, 56, 110), (200, 220, 255), "rune", (120, 180, 255), {"straw": (90, 130, 240)}),
+}
+SPARKS = [((1, 2), (14, 3)), ((14, 6), (1, 5)), ((13, 1), (1, 9)), ((2, 1), (14, 9))]
+PULSE = (0.0, 0.25, 0.5, 0.25)
 
 
 def light(p):
-    """brew.11 cloud (round 57): match the older café cups: light from the left (each solid pixel a little darker to the
-    right), and the near-black outline turned into a dark shade of what it borders, so the cups don't look cut out."""
+    """Light from the left, as the older café cups: each solid pixel a little darker to the right."""
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = p.px[x, y]
+            if a == 255:
+                p.put(x, y, c(shade((r, g, b), 1.12 - 0.024 * x)))
+
+
+def outline(p):
+    """A dark shade of what it borders, round every solid shape."""
     src = p.im.copy().load()
     for y in range(16):
         for x in range(16):
-            r, g, b, a = src[x, y]
-            if a < 255:
+            if src[x, y][3]:
                 continue
-            if (r, g, b, a) == OUT:
-                nb = [src[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
-                      if 0 <= x + dx < 16 and 0 <= y + dy < 16 and src[x + dx, y + dy][3] == 255 and src[x + dx, y + dy] != OUT]
-                if nb:
-                    m = tuple(sum(n[i] for n in nb) // len(nb) for i in range(3))
-                    p.put(x, y, c(mix(shade(m, 0.34), OUT[:3], 0.35)))
-                continue
-            p.put(x, y, c(shade((r, g, b), 1.1 - 0.022 * x)))
+            nb = [src[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                  if 0 <= x + dx < 16 and 0 <= y + dy < 16 and src[x + dx, y + dy][3] >= 200]
+            if nb:
+                m = tuple(sum(n[i] for n in nb) // len(nb) for i in range(3))
+                p.put(x, y, c(mix(shade(m, 0.34), (40, 26, 30), 0.35)))
 
 
-def _frost(p, f):
-    """Round 59, his Frostpeak Frappé: the ice cubes catch the light in turn."""
-    at = ((6, 11), (9, 12), (7, 13), None)[f]
-    if at:
-        x, y = at
-        p.put(x, y, (255, 255, 255, 255))
-        p.put(x + 1, y, (200, 236, 252, 200))
+def symbol(p, face, rows, col, f):
+    h, w = len(rows), len(rows[0])
+    x0, y0 = face[0] - w // 2, face[1] - h // 2
+    glow = c(mix(col, (255, 255, 255), PULSE[f] * 0.6))
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == "#":
+                p.put(x0 + i, y0 + j, glow)
+            elif ch == "+":
+                p.put(x0 + i, y0 + j, c(mix(col, (255, 255, 255), 0.75)))
 
 
-def _thunder(p, f):
-    """Round 59: a little bolt flickers in the Thunderhead Shot's steam."""
-    if f == 2:
-        for (x, y) in ((8, 1), (7, 2), (8, 3), (7, 4)):
-            p.put(x, y, (255, 232, 80, 255))
-    elif f == 3:
-        p.put(7, 4, (255, 232, 80, 160))
-
-
-def _cinder(p, f):
-    """Round 59: the Cinder Roast's rune glows like an ember, brighter and dimmer."""
-    col = ((255, 110, 30), (255, 170, 60), (255, 220, 120), (255, 150, 50))[f]
-    p.put(7, 10, c(col)); p.put(7, 8, c(mix(col, (255, 255, 255), 0.3)))
-
-
-def _archmage(p, f):
-    """Round 59: a glint of gold runs over the Archmage's Latte's cream."""
-    x = (6, 7, 8, 9)[f]
-    y = 2 if x in (6, 9) else 1 if x == 7 else 2
-    p.put(x, y, (255, 240, 170, 255))
-
-
-def _abyss(p, f):
-    """Round 59: the star on the Abyssal Black Brew's band brightens and fades, like a light in deep water."""
-    k = (0.2, 0.5, 0.8, 0.5)[f]
-    p.put(6, 10, c(mix((140, 90, 230), (255, 255, 255), k)))
-
-
-def _moon(p, f):
-    """Round 62: a crescent moon's light glides down the Moonlit Mana Latte's glass."""
-    y = (6, 8, 10, 12)[f]
-    p.put(10, y, (236, 232, 255, 255)); p.put(10, y + 1, (200, 190, 250, 200))
-
-
-def _phoenix(p, f):
-    """Round 62: an ember rises from the Phoenix Flat White and burns out."""
-    at = ((7, 7), (8, 5), (7, 3), None)[f]
-    if at:
-        p.put(at[0], at[1], (255, 196, 70, 255) if f < 2 else (255, 140, 40, 220))
-
-
-def _sea(p, f):
-    """Round 62: a wave of light rolls across the Siren's Sea Salt Latte's teal layer."""
-    for x in range(5, 11):
-        if (x - 5 + f) % 4 == 0:
-            p.put(x, 8, c(mix(p.px[x, 8][:3], (220, 255, 250), 0.55)))
-
-
-def _fairy(p, f):
-    """Round 62: pink fairy dust twinkles on the Fairy Ring Frappé's cream."""
-    x, y = ((6, 3), (9, 2), (8, 4), (7, 2))[f]
-    p.put(x, y, (255, 180, 220, 255))
-
-
-def _wyrm(p, f):
-    """Round 62: the Wyrmfire Espresso's rune flickers like dragon fire."""
-    col = ((230, 70, 190), (255, 120, 210), (255, 180, 120), (240, 90, 200))[f]
-    p.put(7, 10, c(col)); p.put(6, 9, c(col, 200)); p.put(8, 9, c(col, 200))
-
-
-TOUCHES = {"moonlit_mana_latte": _moon, "phoenix_flat_white": _phoenix, "sirens_sea_salt_latte": _sea,
-           "fairy_ring_frappe": _fairy, "wyrmfire_espresso": _wyrm,
-           "frostpeak_frappe": _frost, "thunderhead_shot": _thunder, "cinder_roast": _cinder,
-           "archmages_latte": _archmage, "abyssal_black_brew": _abyss}
-
-
-# name: (shape, liquid, foam, magic colour, extra)
-DRINKS = {
-    "arcane_espresso": ("espresso", (60, 34, 22), (176, 120, 70), (160, 110, 240), {}),
-    "ristretto_elixir": ("espresso", (30, 14, 8), (120, 70, 36), (255, 170, 60), {}),
-    "cinder_roast": ("espresso", (60, 24, 14), (214, 110, 50), (255, 110, 30), {}),
-    "thunderhead_shot": ("espresso", (40, 30, 30), (180, 196, 214), (120, 200, 255), {}),
-    "bloodmoon_ristretto": ("espresso", (70, 8, 16), (150, 40, 50), (230, 40, 60), {}),
-    "mana_mocha": ("mug", (88, 50, 30), (214, 190, 240), (150, 100, 240), {}),
-    "wildwood_mocha": ("mug", (76, 50, 28), (176, 210, 130), (110, 200, 70), {}),
-    "abyssal_black_brew": ("mug", (20, 14, 30), (70, 56, 110), (140, 90, 230), {}),
-    "evokers_cortado": ("mug", (96, 60, 34), (226, 214, 190), (70, 200, 120), {}),
-    "sanctified_macchiato": ("glass", (110, 70, 40), (250, 244, 220), (255, 222, 110), {}),
-    "moonlit_mana_latte": ("glass", (96, 64, 50), (232, 230, 250), (170, 150, 250), {}),
-    "archmages_latte": ("glass", (150, 96, 46), (250, 232, 190), (255, 196, 70), {"cream": True}),
-    "frostpeak_frappe": ("glass", (110, 82, 64), (244, 250, 255), (140, 214, 245), {"cream": True, "ice": True}),
-    # the second ten
-    "phoenix_flat_white": ("espresso", (120, 70, 30), (250, 210, 140), (255, 150, 40), {}),
-    "wyrmfire_espresso": ("espresso", (60, 14, 40), (200, 90, 150), (230, 70, 190), {}),
-    "golems_grind": ("espresso", (50, 40, 34), (160, 156, 150), (200, 200, 205), {}),
-    "starfall_cappuccino": ("mug", (70, 46, 30), (220, 214, 250), (110, 90, 230), {}),
-    "spellweavers_mocha": ("mug", (88, 50, 34), (230, 200, 240), (210, 120, 235), {}),
-    "shadowstep_brew": ("mug", (18, 16, 22), (60, 60, 76), (150, 150, 190), {}),
-    "runic_cold_foam": ("glass", (70, 46, 30), (200, 220, 255), (70, 120, 240), {"ice": True}),
-    "fairy_ring_frappe": ("glass", (110, 76, 56), (255, 220, 236), (245, 140, 200), {"cream": True, "ice": True}),
-    "sirens_sea_salt_latte": ("glass", (100, 70, 50), (226, 246, 244), (80, 210, 200), {}),
-    "chronomancers_cold_brew": ("glass", (60, 40, 26), (230, 214, 170), (235, 200, 100), {"ice": True}),
-}
-SPARKS = [((1, 2), (13, 3)), ((14, 5), (2, 6)), ((13, 1), (1, 9)), ((2, 3), (14, 7))]
+def extras(p, name, d, f):
+    """The touches some drinks have of their own."""
+    if d.get("halo"):                                                 # Sanctified: a halo over the cup
+        ring = (255, 226, 120, 255 if f % 2 == 0 else 200)
+        for x in range(5, 10):
+            p.put(x, 3, ring)
+        p.put(4, 4, ring); p.put(10, 4, ring)
+    if d.get("embers"):                                               # Cinder, Phoenix: embers rise and go out
+        at = ((7, 4), (6, 3), (8, 1), None)[f]
+        if at and p.empty(*at):
+            p.put(at[0], at[1], (255, 190, 70, 255) if f < 2 else (255, 120, 40, 210))
+    if d.get("ice"):                                                  # his Frostpeak: the ice glints in turn
+        for i, (x, y) in enumerate(((5, 12), (9, 13), (7, 8))):
+            p.put(x, y, (255, 255, 255, 255) if i == f % 4 else (220, 240, 252, 230))
+    if d.get("smoke"):                                                # Shadowstep: a wisp of shadow drifts off
+        for i, (x, y) in enumerate(((3, 6), (2, 4), (3, 2))):
+            if (i + f) % 4 != 3 and p.empty(x, y):
+                p.put(x, y, (60, 54, 80, 150 - i * 30))
+    if name == "thunderhead_shot" and f == 2:                         # a flash in the storm cloud
+        for (x, y) in ((8, 1), (7, 2), (8, 3)):
+            p.put(x, y, (255, 240, 120, 255))
+    if name == "moonlit_mana_latte":                                  # moonlight glides down the glass
+        y = (6, 8, 10, 12)[f]
+        p.put(10, y, (236, 232, 255, 255))
+    if name == "sirens_sea_salt_latte":                               # a wave of light over the teal
+        for x in range(5, 11):
+            if (x - 5 + f) % 4 == 0:
+                p.put(x, 8, c(mix(p.px[x, 8][:3], (220, 255, 250), 0.6)))
+    if name == "fairy_ring_frappe":                                   # fairy dust on the cream
+        x, y = ((6, 2), (9, 2), (8, 1), (7, 3))[f]
+        p.put(x, y, (255, 190, 230, 255))
+    if name == "archmages_latte":                                     # gold runs over the cream
+        p.put((6, 7, 8, 9)[f], 4, (255, 240, 170, 255))
 
 
 def draw(name, frame):
-    global CUP, CUP_S, CUP_D
-    shape, liq, foam, acc, extra = DRINKS[name]
-    CUP = c(mix((240, 236, 228), acc, 0.18)); CUP_S = c(mix((206, 198, 188), acc, 0.25)); CUP_D = c(mix((160, 150, 142), acc, 0.3))
+    vessel, cup, rim, liq, foam, sym, scol, extra = DRINKS[name]
+    d = dict(extra, cup=cup, rim=rim, liq=liq, foam=foam, sym=scol)
     p = Pic()
-    {"espresso": espresso, "mug": mug}.get(shape, lambda *a: None)(p, liq, acc, foam, frame)
-    if shape == "glass":
-        glass(p, liq, acc, foam, frame, **extra)
+    a = VESSELS[vessel](p, d)
     light(p)
-    touch = TOUCHES.get(name)
-    if touch:
-        touch(p, frame)
-    a, b = SPARKS[frame]
-    sparkle(p, *a, acc, True)
-    sparkle(p, *b, acc, frame % 2 == 0)
+    symbol(p, a["face"], S[sym], scol, frame)
+    if vessel in ("tall", "tumbler", "irish", "frappe", "jar"):      # a streak of light down the glass
+        for y in range(5, 14, 3):
+            if p.px[5, y][3] == 255:
+                p.put(5, y, c(mix(p.px[5, y][:3], (255, 255, 255), 0.4)))
+    outline(p)
+    if a["steam"]:
+        xs, top, bottom = a["steam"]
+        steam(p, xs, top, bottom, scol if name != "thunderhead_shot" else (120, 130, 150), frame)
+    extras(p, name, d, frame)
+    s1, s2 = SPARKS[frame]
+    for (x, y), big in ((s1, True), (s2, frame % 2 == 0)):
+        if p.empty(x, y):
+            sparkle(p, x, y, scol, big)
     return p.im
 
 
