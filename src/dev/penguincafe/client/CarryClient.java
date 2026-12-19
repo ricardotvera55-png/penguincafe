@@ -31,6 +31,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public final class CarryClient {
     private CarryClient() { }
 
+    private static final net.minecraft.core.particles.DustParticleOptions GOLD =   // round 69: the same gold as the Masterwork look
+            new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1.0F, 0.84F, 0.32F), 0.6F);
     private static final Int2ObjectMap<ItemStack> HELD = new Int2ObjectOpenHashMap<>();
 
     public static void got(int entity, ItemStack cup) {
@@ -89,7 +91,7 @@ public final class CarryClient {
             if (dev.penguincafe.PenguinBarista.isMagic(s))           // round 64: a magic coffee trails runes
                 lv.addParticle(ParticleTypes.ENCHANT, at.x, at.y + 0.5, at.z, (lv.random.nextDouble() - 0.5) * 0.6, -0.4, (lv.random.nextDouble() - 0.5) * 0.6);
             if (dev.penguincafe.PenguinBarista.isMasterwork(s) && (le.tickCount / 5) % 2 == 0)   // and a Masterwork cup glints
-                lv.addParticle(ParticleTypes.WAX_ON, at.x + (lv.random.nextDouble() - 0.5) * 0.2, at.y + 0.1, at.z + (lv.random.nextDouble() - 0.5) * 0.2, 0, 0.01, 0);
+                lv.addParticle(GOLD, at.x + (lv.random.nextDouble() - 0.5) * 0.2, at.y + 0.1, at.z + (lv.random.nextDouble() - 0.5) * 0.2, 0, 0.01, 0);
         }
     }
 }

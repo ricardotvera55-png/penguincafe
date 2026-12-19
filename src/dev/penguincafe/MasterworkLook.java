@@ -33,7 +33,7 @@ public final class MasterworkLook {
         LEFT.put(p, TICKS);
         if (!(e.getItem().getItem() instanceof Treat)) {   // a Masterwork dish
             var w = p.serverLevel();
-            w.sendParticles(ParticleTypes.WAX_ON, p.getX(), p.getY() + 0.85, p.getZ(), 6, 0.35, 0.2, 0.35, 0.02);
+            w.sendParticles(GOLD, p.getX(), p.getY() + 0.85, p.getZ(), 8, 0.4, 0.2, 0.4, 0.02);   // round 69: gold, not orange wax
             w.playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.35F, 1.4F);
         }
     }
