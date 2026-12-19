@@ -52,37 +52,37 @@ final class Powers {
     private static void put(String id, String name, String text, Consumer<ServerPlayer> use) { ALL.put(id, new Power(name, text, use)); }
 
     // ------------------------------------------------------------------ helpers
-    private static List<LivingEntity> foes(ServerPlayer p, double r) {
+    static List<LivingEntity> foes(ServerPlayer p, double r) {
         return p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(r),
                 e -> e instanceof Enemy && e.isAlive() && e.distanceToSqr(p) <= r * r);
     }
-    private static List<ServerPlayer> friends(ServerPlayer p, double r) {
+    static List<ServerPlayer> friends(ServerPlayer p, double r) {
         return p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(r), o -> o.isAlive());
     }
-    private static void give(LivingEntity e, Holder<MobEffect> fx, int ticks, int amp) { e.addEffect(new MobEffectInstance(fx, ticks, amp)); }
-    private static void ring(ServerPlayer p, ParticleOptions o, double r, int n) {
+    static void give(LivingEntity e, Holder<MobEffect> fx, int ticks, int amp) { e.addEffect(new MobEffectInstance(fx, ticks, amp)); }
+    static void ring(ServerPlayer p, ParticleOptions o, double r, int n) {
         ServerLevel w = p.serverLevel();
         for (int i = 0; i < n; i++) {
             double a = i * Math.PI * 2 / n;
             w.sendParticles(o, p.getX() + Math.cos(a) * r, p.getY() + 0.4, p.getZ() + Math.sin(a) * r, 1, 0, 0.1, 0, 0.02);
         }
     }
-    private static void at(LivingEntity e, ParticleOptions o, int n) {
+    static void at(LivingEntity e, ParticleOptions o, int n) {
         ((ServerLevel) e.level()).sendParticles(o, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), n, 0.3, 0.4, 0.3, 0.05);
     }
-    private static void sound(ServerPlayer p, SoundEvent s, float pitch) { p.serverLevel().playSound(null, p.blockPosition(), s, SoundSource.PLAYERS, 0.9F, pitch); }
-    private static void hit(ServerPlayer p, LivingEntity e, float amount) { e.hurt(p.damageSources().indirectMagic(p, p), amount); }
-    private static void push(ServerPlayer p, LivingEntity e, double strength, double up) {
+    static void sound(ServerPlayer p, SoundEvent s, float pitch) { p.serverLevel().playSound(null, p.blockPosition(), s, SoundSource.PLAYERS, 0.9F, pitch); }
+    static void hit(ServerPlayer p, LivingEntity e, float amount) { e.hurt(p.damageSources().indirectMagic(p, p), amount); }
+    static void push(ServerPlayer p, LivingEntity e, double strength, double up) {
         Vec3 d = e.position().subtract(p.position()).multiply(1, 0, 1);
         d = d.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize();
         e.push(d.x * strength, up, d.z * strength);
         e.hurtMarked = true;
     }
-    private static void mana(ServerPlayer p, double part) {
+    static void mana(ServerPlayer p, double part) {
         var max = CafeEffects.attr("irons_spellbooks:max_mana");
         Mana.add(p, (float) ((p.getAttributes().hasAttribute(max) ? p.getAttributeValue(max) : 100) * part));
     }
-    private static long now(ServerPlayer p) { return p.level().getGameTime(); }
+    static long now(ServerPlayer p) { return p.level().getGameTime(); }
 
     // ------------------------------------------------------------------ the powers, one per drink
     static {
