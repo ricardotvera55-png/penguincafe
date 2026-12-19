@@ -69,6 +69,7 @@ on the owner's PC; do not change them here.
 - Cloud game screenshots from round 66 on: a client under Xvfb (scratch harness, not shipped) puts every cup in an item
   frame on a wall and films the Masterwork look and the penguins' cheer; pictures in `pictures/game-*.png`.
 - Round 67: the Masterwork look's gold motes are bigger (size 1.0), since in the game they were hard to see.
+- Round 68: the penguins' Masterwork cheer throws small gold motes and a glint instead of the big orange wax stars seen in the game.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what

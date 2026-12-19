@@ -346,6 +346,7 @@ public final class PenguinBarista {
 
     /** Round 63: you finish a Masterwork cup or dish near penguins: every penguin close by turns to you, flaps both
      *  flippers and hops, gold sparks over their heads, with one bright chime for the lot. */
+    static final DustParticleOptions GOLD_MOTE = new DustParticleOptions(new Vector3f(1.0F, 0.84F, 0.32F), 0.8F);
     static void cheer(ServerLevel w, Player p) {
         List<Mob> ps = near(w, p.blockPosition(), 6);
         if (ps.isEmpty()) return;
@@ -355,7 +356,9 @@ public final class PenguinBarista {
             m.swing(InteractionHand.MAIN_HAND, true);
             m.swing(InteractionHand.OFF_HAND, true);
             hop(m);
-            w.sendParticles(ParticleTypes.WAX_ON, m.getX(), m.getY() + m.getBbHeight() + 0.3, m.getZ(), 4, 0.2, 0.1, 0.2, 0.02);
+            // round 68: seen in a cloud game, the wax sparks read as big orange stars; small gold motes read as gold
+            w.sendParticles(GOLD_MOTE, m.getX(), m.getY() + m.getBbHeight() + 0.3, m.getZ(), 6, 0.22, 0.12, 0.22, 0.02);
+            w.sendParticles(ParticleTypes.END_ROD, m.getX(), m.getY() + m.getBbHeight() + 0.4, m.getZ(), 1, 0.1, 0.05, 0.1, 0.01);
         }
         w.playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.NEUTRAL, 0.4F, 1.8F);
     }
