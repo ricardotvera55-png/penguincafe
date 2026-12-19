@@ -344,6 +344,26 @@ public final class PenguinBarista {
         return MAGIC.contains(id.getPath()) ? "magic" : "";
     }
 
+    /** Round 63: you finish a Masterwork cup or dish near penguins: every penguin close by turns to you, flaps both
+     *  flippers and hops, gold sparks over their heads, with one bright chime for the lot. */
+    static void cheer(ServerLevel w, Player p) {
+        List<Mob> ps = near(w, p.blockPosition(), 6);
+        if (ps.isEmpty()) return;
+        for (Mob m : ps) {
+            if (RUNS.containsKey(m)) continue;
+            look(m, p.getX(), p.getEyeY(), p.getZ());
+            m.swing(InteractionHand.MAIN_HAND, true);
+            m.swing(InteractionHand.OFF_HAND, true);
+            hop(m);
+            w.sendParticles(ParticleTypes.WAX_ON, m.getX(), m.getY() + m.getBbHeight() + 0.3, m.getZ(), 4, 0.2, 0.1, 0.2, 0.02);
+        }
+        w.playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.NEUTRAL, 0.4F, 1.8F);
+    }
+
+    /** Round 64: what the carried cup is, for the client: a magic coffee (runes) or Masterwork (gold glints). */
+    public static boolean isMagic(ItemStack s) { String k = kind(s); return k.equals("magic") || k.equals("frost"); }
+    public static boolean isMasterwork(ItemStack s) { return Treat.quality(s) >= 3; }
+
     /** Round 61: the brew.9 magic coffees (drawn by art9.py). */
     static final Set<String> MAGIC = Set.of("arcane_espresso", "ristretto_elixir", "cinder_roast", "thunderhead_shot",
             "bloodmoon_ristretto", "mana_mocha", "wildwood_mocha", "abyssal_black_brew", "evokers_cortado", "sanctified_macchiato",
@@ -354,7 +374,9 @@ public final class PenguinBarista {
     /** A player drinks a café drink near a penguin: it turns to watch. A coffee earns an approving hop; one of her teas,
      *  petals and a little heart over the penguin. */
     @SubscribeEvent static void drank(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish e) {
-        if (!(e.getEntity() instanceof Player p) || !(p.level() instanceof ServerLevel w) || !(e.getItem().getItem() instanceof Treat)) return;
+        if (!(e.getEntity() instanceof Player p) || !(p.level() instanceof ServerLevel w)) return;
+        if (Treat.quality(e.getItem()) >= 3) cheer(w, p);
+        if (!(e.getItem().getItem() instanceof Treat)) return;
         Mob m = null;
         for (Mob o : near(w, p.blockPosition(), 5)) if (!RUNS.containsKey(o) && (m == null || o.distanceToSqr(p) < m.distanceToSqr(p))) m = o;
         if (m == null) return;

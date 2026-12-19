@@ -53,6 +53,9 @@ on the owner's PC; do not change them here.
 - Round 62: five more magic cups get a touch of their own (art9.py TOUCHES): moonlight glides down the Moonlit Mana
   Latte's glass, an ember rises from the Phoenix Flat White, a wave of light rolls over the Siren's Sea Salt Latte,
   fairy dust twinkles on the Fairy Ring Frappé, the Wyrmfire Espresso's rune flickers. `pictures/frames-brew15d.png`.
+- Rounds 63-64 (barista life, PenguinBarista.java and client/CarryClient.java): finishing a Masterwork cup or dish
+  makes every penguin within 6 blocks turn, flap, hop and sparkle gold with one chime; a barista carrying a magic
+  coffee trails runes and a Masterwork cup glints gold in its flippers. Sketch: `pictures/barista-cheer-brew15.png`.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
