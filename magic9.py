@@ -48,10 +48,23 @@ NEW = [
     ("frostpeak_frappe", "Frostpeak Frappé", "cold_brew_of_focus", "minecraft:packed_ice", ["minecraft:snowball", MILK, "minecraft:sugar"], 0xBFE6F5),
     ("moonlit_mana_latte", "Moonlit Mana Latte", "arcane_espresso", "minecraft:amethyst_shard", [MILK, "farmers_spell:amethyst_sugar"], 0x9C8BE0),
     ("archmages_latte", "Archmage's Latte", "caramel_magic_latte", "irons_spellbooks:arcane_essence", ["farmers_spell:amethyst_sugar", MILK], 0xE0B04A),
+    # the second ten
+    ("phoenix_flat_white", "Phoenix Flat White", "cinder_roast", "minecraft:golden_carrot", [MILK, "minecraft:honey_bottle"], 0xF0A050),
+    ("starfall_cappuccino", "Starfall Cappuccino", "arcane_espresso", "minecraft:ender_eye", [MILK, "minecraft:sugar"], 0x3A3478),
+    ("spellweavers_mocha", "Spellweaver's Mocha", "mana_mocha", "irons_spellbooks:arcane_essence", ["minecraft:cocoa_beans", MILK], 0x9A5AB0),
+    ("runic_cold_foam", "Runic Cold Foam", "moka_espresso", "minecraft:lapis_lazuli", [MILK, "minecraft:ice"], 0x3E6FD8),
+    ("shadowstep_brew", "Shadowstep Brew", "arcane_espresso", "minecraft:phantom_membrane", ["minecraft:ink_sac"], 0x2A2A38),
+    ("wyrmfire_espresso", "Wyrmfire Espresso", "cinder_roast", "minecraft:dragon_breath", ["irons_spellbooks:lightning_bottle"], 0xA0306E),
+    ("fairy_ring_frappe", "Fairy Ring Frappé", "moka_espresso", "minecraft:pink_petals", ["minecraft:sugar", "minecraft:ice", MILK], 0xF0A0C8),
+    ("golems_grind", "Golem's Grind", "moka_espresso", "minecraft:iron_ingot", ["minecraft:sugar"], 0x6E6A66),
+    ("sirens_sea_salt_latte", "Siren's Sea Salt Latte", "arcane_espresso", "minecraft:prismarine_crystals", [MILK, "minecraft:dried_kelp"], 0x5ABFB8),
+    ("chronomancers_cold_brew", "Chronomancer's Cold Brew", "arcane_espresso", "minecraft:clock", ["minecraft:ice", "minecraft:sugar"], 0xC8A860),
 ]
 EFFECTS = {"cinder_focus": ("Cinder Focus", 0xE0601E), "storm_focus": ("Storm Focus", 0x7FB8E8), "holy_focus": ("Holy Focus", 0xF3E2A0),
            "blood_focus": ("Blood Focus", 0x9A1424), "evoker_focus": ("Evoker's Focus", 0x4E9A6B), "wild_focus": ("Wildwood Focus", 0x6E9A3A),
-           "abyss_focus": ("Abyssal Focus", 0x3A2C6B), "moonlit_focus": ("Moonlit Focus", 0x9C8BE0), "archmage_focus": ("Archmage's Focus", 0xE0B04A)}
+           "abyss_focus": ("Abyssal Focus", 0x3A2C6B), "moonlit_focus": ("Moonlit Focus", 0x9C8BE0), "archmage_focus": ("Archmage's Focus", 0xE0B04A),
+           "spellweaver_focus": ("Spellweaver's Focus", 0xD07AE0), "runeguard": ("Runeguard", 0x3E6FD8), "wyrmfire": ("Wyrmfire", 0xC23AA0),
+           "golem_grit": ("Golem's Grit", 0x9A9A9A), "chrono_focus": ("Chronomancer's Focus", 0xE6C86E)}
 
 for n, nice, base, key, extra, col in NEW:
     w(os.path.join(RC, "alchemist_cauldron", "brew_" + n + ".json"),
@@ -129,8 +142,7 @@ def rgb(c):
 
 
 TI = os.path.join(A, "textures", "item")
-for n, nice, base, key, extra, col in NEW:
-    recolour(os.path.join(TI, "arcane_espresso.png"), os.path.join(TI, n + ".png"), rgb(col), True)
+for n, nice, base, key, extra, col in NEW:   # the pictures are drawn by art9.py
     w(os.path.join(A, "models", "item", n + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": P + "item/" + n}})
 TE = os.path.join(A, "textures", "mob_effect")
 for e, (nice, col) in EFFECTS.items():

@@ -1,0 +1,22 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cauldron",
+  "ingredients": [
+    {
+      "item": "penguincafe:mana_mocha"
+    },
+    {
+      "item": "irons_spellbooks:arcane_essence"
+    },
+    {
+      "item": "minecraft:cocoa_beans"
+    },
+    {
+      "tag": "c:drinks/milk"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:spellweavers_mocha"
+  }
+}

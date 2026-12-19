@@ -1,0 +1,19 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cauldron",
+  "ingredients": [
+    {
+      "item": "penguincafe:moka_espresso"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:golems_grind"
+  }
+}

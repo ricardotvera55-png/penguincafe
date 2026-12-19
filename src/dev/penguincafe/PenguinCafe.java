@@ -65,12 +65,18 @@ public final class PenguinCafe {
             "From the Cezve. Leaves the grounds in the cup: flip it and read your fortune.")
             .fine(MobEffects.LUCK, 6000, 0).master(MobEffects.NIGHT_VISION, 3600, 0));
     public static final DeferredItem<Item> CASCARA_TEA = ITEMS.register("cascara_tea", () -> new Treat(drinkProps(1, () -> Items.GLASS_BOTTLE), true, false, 0, 0,
-            "A light tea of coffee-cherry skins.").with(MobEffects.DIG_SPEED, 1200, 0));
-    public static final DeferredItem<Item> CAFE_DE_OLLA = ITEMS.register("cafe_de_olla", () -> drinkT(3, 6000, "Mexican: coffee with cinnamon and brown sugar, cooked in a clay pot.").with(ModEffects.COMFORT, 3600, 0));
-    public static final DeferredItem<Item> EGG_COFFEE = ITEMS.register("egg_coffee", () -> drinkT(4, 4800, "Vietnamese (cà phê trứng): whipped egg yolk and sugar on coffee.").with(ModEffects.NOURISHMENT, 3600, 0));
-    public static final DeferredItem<Item> CAFE_BOMBON = ITEMS.register("cafe_bombon", () -> drinkT(3, 2400, "Spanish: espresso on sweet condensed milk. A short, strong lift.").with(MobEffects.DIG_SPEED, 900, 1));
-    public static final DeferredItem<Item> DALGONA = ITEMS.register("dalgona_coffee", () -> drinkT(2, 4800, "Whipped coffee on cold milk.").with(MobEffects.MOVEMENT_SPEED, 1200, 0));
-    public static final DeferredItem<Item> MOCHA = ITEMS.register("mocha", () -> drinkT(3, 4800, "Coffee, chocolate and milk.").with(MobEffects.REGENERATION, 120, 0));
+            "A light tea of coffee-cherry skins.").with(MobEffects.DIG_SPEED, 1200, 0)
+            .fine(MobEffects.REGENERATION, 120, 0).master(MobEffects.LUCK, 6000, 0));
+    public static final DeferredItem<Item> CAFE_DE_OLLA = ITEMS.register("cafe_de_olla", () -> drinkT(3, 6000, "Mexican: coffee with cinnamon and brown sugar, cooked in a clay pot.").with(ModEffects.COMFORT, 3600, 0)
+            .fine(MobEffects.FIRE_RESISTANCE, 2400, 0).master(MobEffects.ABSORPTION, 2400, 0));
+    public static final DeferredItem<Item> EGG_COFFEE = ITEMS.register("egg_coffee", () -> drinkT(4, 4800, "Vietnamese (cà phê trứng): whipped egg yolk and sugar on coffee.").with(ModEffects.NOURISHMENT, 3600, 0)
+            .fine(MobEffects.SATURATION, 4, 0).master(MobEffects.HEALTH_BOOST, 2400, 0));
+    public static final DeferredItem<Item> CAFE_BOMBON = ITEMS.register("cafe_bombon", () -> drinkT(3, 2400, "Spanish: espresso on sweet condensed milk. A short, strong lift.").with(MobEffects.DIG_SPEED, 900, 1)
+            .fine(MobEffects.MOVEMENT_SPEED, 1200, 0).master(MobEffects.DAMAGE_BOOST, 1200, 0));
+    public static final DeferredItem<Item> DALGONA = ITEMS.register("dalgona_coffee", () -> drinkT(2, 4800, "Whipped coffee on cold milk.").with(MobEffects.MOVEMENT_SPEED, 1200, 0)
+            .fine(MobEffects.JUMP, 1200, 0).master(CafeEffects.OMEN_HORSESHOE, 2400, 0));
+    public static final DeferredItem<Item> MOCHA = ITEMS.register("mocha", () -> drinkT(3, 4800, "Coffee, chocolate and milk.").with(MobEffects.REGENERATION, 120, 0)
+            .fine(MobEffects.ABSORPTION, 1200, 0).master(MobEffects.REGENERATION, 400, 1));
 
     // ------------------------------------------------------------------ brew.4: five more coffees, all from the Cooking Pot
     public static final DeferredItem<Item> PUMPKIN_SPICE_LATTE = ITEMS.register("pumpkin_spice_latte", () -> drinkT(4, 4800,
@@ -98,7 +104,7 @@ public final class PenguinCafe {
             .fine(CafeEffects.ARCANE_FOCUS, 1200, 0).master(MobEffects.REGENERATION, 300, 0));
     public static final DeferredItem<Item> RISTRETTO_ELIXIR = ITEMS.register("ristretto_elixir", () -> magic(0, 0,
             "A very short, very strong shot: shorter cooldowns for two minutes. Then the Jitters.").with(CafeEffects.RISTRETTO_RUSH, 2400, 0)
-            .smooth().master(MobEffects.MOVEMENT_SPEED, 2400, 0));
+            .smooth().fine(CafeEffects.OMEN_BIRD, 1200, 0).master(MobEffects.MOVEMENT_SPEED, 2400, 0));
     public static final DeferredItem<Item> COLD_BREW_OF_FOCUS = ITEMS.register("cold_brew_of_focus", () -> magic(3600, 0,
             "Slow, cold and clear: Ice and Glacial spell power for five minutes.").with(CafeEffects.COLD_FOCUS, 6000, 0)
             .fine(MobEffects.DAMAGE_RESISTANCE, 1200, 0).master(CafeEffects.OMEN_CROWN, 2400, 0));
@@ -143,6 +149,45 @@ public final class PenguinCafe {
     public static final DeferredItem<Item> ARCHMAGES_LATTE = ITEMS.register("archmages_latte", () -> magic(4800, 80,
             "The Caramel Magic Latte, finished with Arcane Essence and amethyst sugar: every school of magic stronger, quicker to cast and quicker to come back.")
             .with(CafeEffects.ARCHMAGE_FOCUS, 4800, 0).fine(MobEffects.ABSORPTION, 1200, 0).master(CafeEffects.OMEN_CROWN, 3600, 0));
+    // brew.9, second ten (his "i also want 10 more magical coffees")
+    public static final DeferredItem<Item> PHOENIX_FLAT_WHITE = ITEMS.register("phoenix_flat_white", () -> magic(3600, 40,
+            "Cinder Roast reborn in golden milk: fire can't hurt you, and your wounds close fast.")
+            .with(MobEffects.FIRE_RESISTANCE, 6000, 0).with(MobEffects.REGENERATION, 300, 1)
+            .fine(MobEffects.ABSORPTION, 2400, 1).master(MobEffects.HEALTH_BOOST, 3600, 1));
+    public static final DeferredItem<Item> STARFALL_CAPPUCCINO = ITEMS.register("starfall_cappuccino", () -> magic(3600, 40,
+            "Foam dusted with crushed Eye of Ender, like stars falling: Ender spells stronger, you drift down softly and see in the dark.")
+            .with(CafeEffects.COSMIC_FOCUS, 6000, 0).with(MobEffects.SLOW_FALLING, 2400, 0)
+            .fine(MobEffects.NIGHT_VISION, 6000, 0).master(CafeEffects.OMEN_CROWN, 2400, 0));
+    public static final DeferredItem<Item> SPELLWEAVERS_MOCHA = ITEMS.register("spellweavers_mocha", () -> magic(3600, 60,
+            "Mana Mocha with a second thread of Arcane Essence: your spells cast much quicker, and mana comes back faster.")
+            .with(CafeEffects.SPELLWEAVER_FOCUS, 6000, 0).fine(CafeEffects.OMEN_BIRD, 2400, 0).master(CafeEffects.OMEN_FISH, 3600, 0));
+    public static final DeferredItem<Item> RUNIC_COLD_FOAM = ITEMS.register("runic_cold_foam", () -> magic(3600, 20,
+            "Lapis-blue cold foam with a rune drawn in it: enemy spells hurt you less, and so do blows.")
+            .with(CafeEffects.RUNEGUARD, 6000, 0).with(MobEffects.DAMAGE_RESISTANCE, 2400, 0)
+            .fine(MobEffects.ABSORPTION, 2400, 0).master(CafeEffects.RUNEGUARD, 6000, 2));
+    public static final DeferredItem<Item> SHADOWSTEP_BREW = ITEMS.register("shadowstep_brew", () -> magic(2400, 30,
+            "Brewed in the dark with a phantom's wing: for a minute nobody sees you, and you move like a shadow.")
+            .with(MobEffects.INVISIBILITY, 1200, 0).with(MobEffects.MOVEMENT_SPEED, 2400, 1)
+            .fine(MobEffects.NIGHT_VISION, 6000, 0).master(CafeEffects.ABYSS_FOCUS, 3600, 0));
+    public static final DeferredItem<Item> WYRMFIRE_ESPRESSO = ITEMS.register("wyrmfire_espresso", () -> magic(3600, 40,
+            "Cinder Roast and dragon's breath, with a crackle of lightning: Fire and Lightning spells both stronger, and your blows too.")
+            .with(CafeEffects.WYRMFIRE, 6000, 0).with(MobEffects.DAMAGE_BOOST, 1200, 0)
+            .fine(MobEffects.FIRE_RESISTANCE, 3600, 0).master(CafeEffects.OMEN_CROWN, 3600, 0));
+    public static final DeferredItem<Item> FAIRY_RING_FRAPPE = ITEMS.register("fairy_ring_frappe", () -> magic(3600, 30,
+            "Iced, pink and sweet as a fairy ring of petals: luck finds you, your hands are quick, Nature spells a little stronger.")
+            .with(MobEffects.LUCK, 6000, 0).with(MobEffects.DIG_SPEED, 2400, 1).with(CafeEffects.WILD_FOCUS, 3600, 0)
+            .fine(MobEffects.JUMP, 2400, 1).master(CafeEffects.OMEN_HORSESHOE, 3600, 0));
+    public static final DeferredItem<Item> GOLEMS_GRIND = ITEMS.register("golems_grind", () -> magic(4800, 0,
+            "Ground so strong it rings like iron: hard to knock back, harder to hurt.")
+            .with(CafeEffects.GOLEM_GRIT, 6000, 0).with(MobEffects.DAMAGE_RESISTANCE, 2400, 0)
+            .fine(MobEffects.ABSORPTION, 2400, 1).master(MobEffects.DAMAGE_RESISTANCE, 2400, 1));
+    public static final DeferredItem<Item> SIRENS_SEA_SALT_LATTE = ITEMS.register("sirens_sea_salt_latte", () -> magic(3600, 30,
+            "Sea-salt foam and prismarine, the sirens' song in a cup: breathe underwater and swim like a dolphin.")
+            .with(MobEffects.WATER_BREATHING, 6000, 0).with(MobEffects.DOLPHINS_GRACE, 2400, 0)
+            .fine(MobEffects.CONDUIT_POWER, 2400, 0).master(MobEffects.NIGHT_VISION, 6000, 0));
+    public static final DeferredItem<Item> CHRONOMANCERS_COLD_BREW = ITEMS.register("chronomancers_cold_brew", () -> magic(3600, 30,
+            "Steeped for exactly one turn of the clock: your spells come back much sooner.")
+            .with(CafeEffects.CHRONO_FOCUS, 6000, 0).fine(MobEffects.MOVEMENT_SPEED, 2400, 0).master(CafeEffects.OMEN_BIRD, 3600, 0));
     /** brew.3: her cup (his "make my wife's drink a cosmic London fog, the tea"). Earl Grey, steamed milk and vanilla with
      *  a pinch of stardust: her Astral spells +30% (Cosmic Focus, as the Cosmic Latte), mana back faster, and being tea it
      *  never brings the Jitters. */

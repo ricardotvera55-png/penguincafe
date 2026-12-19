@@ -1,0 +1,19 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cauldron",
+  "ingredients": [
+    {
+      "item": "penguincafe:cinder_roast"
+    },
+    {
+      "item": "minecraft:dragon_breath"
+    },
+    {
+      "item": "irons_spellbooks:lightning_bottle"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:wyrmfire_espresso"
+  }
+}

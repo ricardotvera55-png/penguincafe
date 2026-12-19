@@ -1,0 +1,29 @@
+{
+  "type": "farmers_spell:alchemist_cooking",
+  "ingredients": [
+    {
+      "item": "penguincafe:arcane_espresso"
+    },
+    {
+      "item": "minecraft:phantom_membrane"
+    },
+    {
+      "item": "minecraft:ink_sac"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:shadowstep_brew"
+  },
+  "experience": 1.0,
+  "cookingtime": 160,
+  "container": {
+    "id": "minecraft:glass_bottle"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmers_spell"
+    }
+  ]
+}

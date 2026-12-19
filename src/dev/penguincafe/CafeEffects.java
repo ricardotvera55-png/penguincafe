@@ -117,6 +117,26 @@ public final class CafeEffects {
             .addAttributeModifier(attr("irons_spellbooks:cooldown_reduction"), rl("archmage_focus_cooldown"), 0.12, Operation.ADD_VALUE)
             .addAttributeModifier(attr("irons_spellbooks:cast_time_reduction"), rl("archmage_focus_cast"), 0.10, Operation.ADD_VALUE));
 
+    // brew.9, second ten
+    /** Spellweaver's Mocha: much quicker casting, mana back faster. */
+    public static final DeferredHolder<MobEffect, MobEffect> SPELLWEAVER_FOCUS = EFFECTS.register("spellweaver_focus", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xD07AE0)
+            .addAttributeModifier(attr("irons_spellbooks:cast_time_reduction"), rl("spellweaver_cast"), 0.25, Operation.ADD_VALUE)
+            .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("spellweaver_regen"), 0.4, Operation.ADD_VALUE));
+    /** Runic Cold Foam: spells hurt you less. */
+    public static final DeferredHolder<MobEffect, MobEffect> RUNEGUARD = EFFECTS.register("runeguard", () -> new Fx(MobEffectCategory.BENEFICIAL, 0x3E6FD8)
+            .addAttributeModifier(attr("irons_spellbooks:spell_resist"), rl("runeguard"), 0.2, Operation.ADD_VALUE));
+    /** Wyrmfire Espresso: Fire and Lightning spells together. */
+    public static final DeferredHolder<MobEffect, MobEffect> WYRMFIRE = EFFECTS.register("wyrmfire", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xC23AA0)
+            .addAttributeModifier(attr("irons_spellbooks:fire_spell_power"), rl("wyrmfire_fire"), 0.25, Operation.ADD_MULTIPLIED_BASE)
+            .addAttributeModifier(attr("irons_spellbooks:lightning_spell_power"), rl("wyrmfire_lightning"), 0.25, Operation.ADD_MULTIPLIED_BASE));
+    /** Golem's Grind: hard to knock back, harder skin. */
+    public static final DeferredHolder<MobEffect, MobEffect> GOLEM_GRIT = EFFECTS.register("golem_grit", () -> new Fx(MobEffectCategory.BENEFICIAL, 0x9A9A9A)
+            .addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, rl("golem_grit_kb"), 0.5, Operation.ADD_VALUE)
+            .addAttributeModifier(Attributes.ARMOR, rl("golem_grit_armor"), 4, Operation.ADD_VALUE));
+    /** Chronomancer's Cold Brew: spells come back much sooner (no Jitters, unlike the Ristretto). */
+    public static final DeferredHolder<MobEffect, MobEffect> CHRONO_FOCUS = EFFECTS.register("chrono_focus", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xE6C86E)
+            .addAttributeModifier(attr("irons_spellbooks:cooldown_reduction"), rl("chrono_focus"), 0.25, Operation.ADD_VALUE));
+
     /** CX2 Coffee hour: near a Penguin Café, mana comes back a little faster. */
     public static final DeferredHolder<MobEffect, MobEffect> COFFEE_HOUR = EFFECTS.register("coffee_hour", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xC69C6D)
             .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("coffee_hour"), 0.35, Operation.ADD_VALUE));

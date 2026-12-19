@@ -1,0 +1,16 @@
+{
+  "type": "irons_spellbooks:alchemist_cauldron_brew",
+  "base_fluid": {
+    "amount": 250,
+    "id": "penguincafe:cinder_roast"
+  },
+  "input": {
+    "item": "minecraft:golden_carrot"
+  },
+  "results": [
+    {
+      "amount": 250,
+      "id": "penguincafe:phoenix_flat_white"
+    }
+  ]
+}

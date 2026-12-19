@@ -1,0 +1,16 @@
+{
+  "type": "irons_spellbooks:alchemist_cauldron_brew",
+  "base_fluid": {
+    "amount": 250,
+    "id": "penguincafe:arcane_espresso"
+  },
+  "input": {
+    "item": "minecraft:phantom_membrane"
+  },
+  "results": [
+    {
+      "amount": 250,
+      "id": "penguincafe:shadowstep_brew"
+    }
+  ]
+}
