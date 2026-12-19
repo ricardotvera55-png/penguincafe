@@ -85,6 +85,11 @@ public final class CarryClient {
             if (!(lv.getEntity(en.getIntKey()) instanceof LivingEntity le) || (le.tickCount + en.getIntKey()) % 5 != 0) continue;
             Vec3 at = cup(le, 1F);
             lv.addParticle(ParticleTypes.WHITE_SMOKE, at.x, at.y + 0.18, at.z, 0, 0.02, 0);
+            ItemStack s = en.getValue();
+            if (dev.penguincafe.PenguinBarista.isMagic(s))           // round 64: a magic coffee trails runes
+                lv.addParticle(ParticleTypes.ENCHANT, at.x, at.y + 0.5, at.z, (lv.random.nextDouble() - 0.5) * 0.6, -0.4, (lv.random.nextDouble() - 0.5) * 0.6);
+            if (dev.penguincafe.PenguinBarista.isMasterwork(s) && (le.tickCount / 5) % 2 == 0)   // and a Masterwork cup glints
+                lv.addParticle(ParticleTypes.WAX_ON, at.x + (lv.random.nextDouble() - 0.5) * 0.2, at.y + 0.1, at.z + (lv.random.nextDouble() - 0.5) * 0.2, 0, 0.01, 0);
         }
     }
 }
