@@ -1,0 +1,22 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cauldron",
+  "ingredients": [
+    {
+      "item": "penguincafe:moka_espresso"
+    },
+    {
+      "item": "minecraft:glow_berries"
+    },
+    {
+      "item": "minecraft:cocoa_beans"
+    },
+    {
+      "item": "minecraft:moss_block"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:wildwood_mocha"
+  }
+}

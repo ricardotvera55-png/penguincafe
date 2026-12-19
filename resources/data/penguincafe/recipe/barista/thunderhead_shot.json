@@ -1,0 +1,19 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cauldron",
+  "ingredients": [
+    {
+      "item": "penguincafe:moka_espresso"
+    },
+    {
+      "item": "irons_spellbooks:lightning_bottle"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:thunderhead_shot"
+  }
+}

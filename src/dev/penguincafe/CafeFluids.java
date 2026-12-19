@@ -35,6 +35,16 @@ public final class CafeFluids {
         add("cosmic_latte", 0xFFF2E3C6);
         add("caramel_magic_latte", 0xFFC98B4A);
         add("espresso_ink", 0xFF24140A);
+        add("cinder_roast", 0xFFB5481E);
+        add("thunderhead_shot", 0xFF6FA8DC);
+        add("sanctified_macchiato", 0xFFF3E2A0);
+        add("bloodmoon_ristretto", 0xFF7A0F1C);
+        add("evokers_cortado", 0xFF4E9A6B);
+        add("wildwood_mocha", 0xFF5C7A2E);
+        add("abyssal_black_brew", 0xFF1B1530);
+        add("frostpeak_frappe", 0xFFBFE6F5);
+        add("moonlit_mana_latte", 0xFF9C8BE0);
+        add("archmages_latte", 0xFFE0B04A);
     }
 
     private static void add(String name, int color) {

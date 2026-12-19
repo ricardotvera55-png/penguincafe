@@ -109,6 +109,40 @@ public final class PenguinCafe {
     public static final DeferredItem<Item> CARAMEL_MAGIC_LATTE = ITEMS.register("caramel_magic_latte", () -> magic(4800, 60,
             "Arcane Espresso, steamed milk and dark caramel: all your spells a little stronger, mana back faster, casting a little quicker.")
             .with(CafeEffects.CARAMEL_FOCUS, 6000, 0).fine(MobEffects.ABSORPTION, 1200, 0).master(CafeEffects.OMEN_BIRD, 3600, 0));
+    // ------------------------------------------------------------------ brew.9: the grand magic menu (his "more magical ones")
+    // Brewed at the Arcane Cooking Pot, at Iron's Alchemist Cauldron, or by a Barista penguin at either.
+    public static final DeferredItem<Item> CINDER_ROAST = ITEMS.register("cinder_roast", () -> magic(3600, 20,
+            "Dark roast stirred with Cinder Essence until it glows: your Fire spells grow stronger for five minutes.")
+            .with(CafeEffects.CINDER_FOCUS, 6000, 0).fine(MobEffects.FIRE_RESISTANCE, 2400, 0).master(CafeEffects.OMEN_CROWN, 2400, 0));
+    public static final DeferredItem<Item> THUNDERHEAD_SHOT = ITEMS.register("thunderhead_shot", () -> magic(3600, 20,
+            "A storm in a shot glass: your Lightning spells grow stronger, and you keep your speed while casting.")
+            .with(CafeEffects.STORM_FOCUS, 6000, 0).fine(MobEffects.MOVEMENT_SPEED, 1200, 0).master(CafeEffects.OMEN_BIRD, 2400, 0));
+    public static final DeferredItem<Item> SANCTIFIED_MACCHIATO = ITEMS.register("sanctified_macchiato", () -> magic(3600, 30,
+            "Arcane Espresso marked with a spot of golden foam: your Holy spells grow stronger, and wounds close a little.")
+            .with(CafeEffects.HOLY_FOCUS, 6000, 0).with(MobEffects.REGENERATION, 160, 0).fine(MobEffects.ABSORPTION, 2400, 0).master(MobEffects.HEALTH_BOOST, 2400, 0));
+    public static final DeferredItem<Item> BLOODMOON_RISTRETTO = ITEMS.register("bloodmoon_ristretto", () -> magic(2400, 20,
+            "Red as a blood moon, dark as the night under it: your Blood spells grow stronger.")
+            .with(CafeEffects.BLOOD_FOCUS, 6000, 0).fine(MobEffects.DAMAGE_BOOST, 1200, 0).master(MobEffects.ABSORPTION, 2400, 1));
+    public static final DeferredItem<Item> EVOKERS_CORTADO = ITEMS.register("evokers_cortado", () -> magic(3600, 30,
+            "The evokers' own cup, cut with steamed milk: Evocation spells grow stronger, and so do the things you summon.")
+            .with(CafeEffects.EVOKER_FOCUS, 6000, 0).fine(MobEffects.LUCK, 6000, 0).master(CafeEffects.OMEN_FISH, 2400, 0));
+    public static final DeferredItem<Item> WILDWOOD_MOCHA = ITEMS.register("wildwood_mocha", () -> magic(3600, 30,
+            "Cocoa, glow berries and moss-green foam: your Nature spells grow stronger, and you mend slowly.")
+            .with(CafeEffects.WILD_FOCUS, 6000, 0).with(MobEffects.REGENERATION, 200, 0).fine(MobEffects.JUMP, 1200, 0).master(MobEffects.LUCK, 6000, 0));
+    public static final DeferredItem<Item> ABYSSAL_BLACK_BREW = ITEMS.register("abyssal_black_brew", () -> magic(2400, 40,
+            "Blacker than the deepest cave, it glimmers when you look away: your Eldritch spells grow stronger, and you see in the dark.")
+            .with(CafeEffects.ABYSS_FOCUS, 6000, 0).with(MobEffects.NIGHT_VISION, 6000, 0).fine(CafeEffects.ARCANE_FOCUS, 2400, 0).master(CafeEffects.OMEN_FISH, 3600, 0));
+    /** brew.9: his frost cup ("frost is my thing"): Cold Brew of Focus whipped over packed ice. */
+    public static final DeferredItem<Item> FROSTPEAK_FRAPPE = ITEMS.register("frostpeak_frappe", () -> magic(4800, 40,
+            "The Frostpeak Lodge's own: Cold Brew of Focus whipped over packed ice and snow, with a penguin drawn in the foam. Ice (and Glacial) spells much stronger, and the cold can't touch you.")
+            .with(CafeEffects.COLD_FOCUS, 9600, 1).with(MobEffects.DAMAGE_RESISTANCE, 2400, 0).with(CafeEffects.ARCANE_FOCUS, 4800, 0)
+            .fine(MobEffects.SLOW_FALLING, 1200, 0).master(CafeEffects.OMEN_CROWN, 3600, 0));
+    public static final DeferredItem<Item> MOONLIT_MANA_LATTE = ITEMS.register("moonlit_mana_latte", () -> magic(3600, 100,
+            "Silver foam and amethyst sugar under the moon: a mouthful of mana at once, and a deeper pool for five minutes.")
+            .with(CafeEffects.MOONLIT_FOCUS, 6000, 0).fine(MobEffects.NIGHT_VISION, 3600, 0).master(CafeEffects.OMEN_BIRD, 2400, 0));
+    public static final DeferredItem<Item> ARCHMAGES_LATTE = ITEMS.register("archmages_latte", () -> magic(4800, 80,
+            "The Caramel Magic Latte, finished with Arcane Essence and amethyst sugar: every school of magic stronger, quicker to cast and quicker to come back.")
+            .with(CafeEffects.ARCHMAGE_FOCUS, 4800, 0).fine(MobEffects.ABSORPTION, 1200, 0).master(CafeEffects.OMEN_CROWN, 3600, 0));
     /** brew.3: her cup (his "make my wife's drink a cosmic London fog, the tea"). Earl Grey, steamed milk and vanilla with
      *  a pinch of stardust: her Astral spells +30% (Cosmic Focus, as the Cosmic Latte), mana back faster, and being tea it
      *  never brings the Jitters. */

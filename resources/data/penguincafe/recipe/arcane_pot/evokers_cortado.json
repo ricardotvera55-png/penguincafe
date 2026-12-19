@@ -1,0 +1,29 @@
+{
+  "type": "farmers_spell:alchemist_cooking",
+  "ingredients": [
+    {
+      "item": "penguincafe:arcane_espresso"
+    },
+    {
+      "item": "minecraft:emerald"
+    },
+    {
+      "tag": "c:drinks/milk"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:evokers_cortado"
+  },
+  "experience": 1.0,
+  "cookingtime": 160,
+  "container": {
+    "id": "minecraft:glass_bottle"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmers_spell"
+    }
+  ]
+}

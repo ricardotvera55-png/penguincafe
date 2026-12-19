@@ -1,0 +1,16 @@
+{
+  "type": "irons_spellbooks:alchemist_cauldron_brew",
+  "base_fluid": {
+    "amount": 250,
+    "id": "penguincafe:moka_espresso"
+  },
+  "input": {
+    "item": "irons_spellbooks:blood_vial"
+  },
+  "results": [
+    {
+      "amount": 250,
+      "id": "penguincafe:bloodmoon_ristretto"
+    }
+  ]
+}

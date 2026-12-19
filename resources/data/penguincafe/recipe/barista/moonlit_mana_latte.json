@@ -1,0 +1,22 @@
+{
+  "type": "penguincafe:barista",
+  "station": "cauldron",
+  "ingredients": [
+    {
+      "item": "penguincafe:arcane_espresso"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "tag": "c:drinks/milk"
+    },
+    {
+      "item": "farmers_spell:amethyst_sugar"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:moonlit_mana_latte"
+  }
+}

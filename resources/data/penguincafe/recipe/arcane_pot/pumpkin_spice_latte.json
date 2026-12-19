@@ -1,0 +1,29 @@
+{
+  "type": "farmers_spell:alchemist_cooking",
+  "ingredients": [
+    {
+      "item": "penguincafe:medium_roast_beans"
+    },
+    {
+      "item": "minecraft:pumpkin"
+    },
+    {
+      "item": "pamhc2trees:cinnamonitem"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:pumpkin_spice_latte"
+  },
+  "experience": 1.0,
+  "cookingtime": 160,
+  "container": {
+    "id": "minecraft:glass_bottle"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmers_spell"
+    }
+  ]
+}

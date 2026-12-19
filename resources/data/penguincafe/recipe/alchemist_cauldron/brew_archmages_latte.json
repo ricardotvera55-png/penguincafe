@@ -1,0 +1,16 @@
+{
+  "type": "irons_spellbooks:alchemist_cauldron_brew",
+  "base_fluid": {
+    "amount": 250,
+    "id": "penguincafe:caramel_magic_latte"
+  },
+  "input": {
+    "item": "irons_spellbooks:arcane_essence"
+  },
+  "results": [
+    {
+      "amount": 250,
+      "id": "penguincafe:archmages_latte"
+    }
+  ]
+}

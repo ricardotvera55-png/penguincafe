@@ -1,0 +1,32 @@
+{
+  "type": "farmers_spell:alchemist_cooking",
+  "ingredients": [
+    {
+      "item": "penguincafe:caramel_magic_latte"
+    },
+    {
+      "item": "irons_spellbooks:arcane_essence"
+    },
+    {
+      "item": "farmers_spell:amethyst_sugar"
+    },
+    {
+      "tag": "c:drinks/milk"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "penguincafe:archmages_latte"
+  },
+  "experience": 1.0,
+  "cookingtime": 160,
+  "container": {
+    "id": "minecraft:glass_bottle"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmers_spell"
+    }
+  ]
+}

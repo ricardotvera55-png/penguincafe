@@ -1,0 +1,23 @@
+{
+  "type": "farmers_spell:alchemist_cooking",
+  "ingredients": [
+    {
+      "item": "penguincafe:medium_roast_beans"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "penguincafe:turkish_coffee"
+  },
+  "experience": 1.0,
+  "cookingtime": 160,
+  "container": {
+    "id": "minecraft:glass_bottle"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "farmers_spell"
+    }
+  ]
+}

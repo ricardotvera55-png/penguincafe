@@ -86,6 +86,37 @@ public final class CafeEffects {
             .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("caramel_focus_regen"), 0.6, Operation.ADD_VALUE)
             .addAttributeModifier(attr("irons_spellbooks:cast_time_reduction"), rl("caramel_focus_cast"), 0.08, Operation.ADD_VALUE));
 
+    // brew.9 (his "more magical ones"): one focus for each school of magic, and two for every school at once.
+    static MobEffect school(int color, String school, String key) {
+        return new Fx(MobEffectCategory.BENEFICIAL, color)
+                .addAttributeModifier(attr("irons_spellbooks:" + school + "_spell_power"), rl(key), 0.3, Operation.ADD_MULTIPLIED_BASE);
+    }
+    /** Cinder Roast: Fire spell power. */
+    public static final DeferredHolder<MobEffect, MobEffect> CINDER_FOCUS = EFFECTS.register("cinder_focus", () -> school(0xE0601E, "fire", "cinder_focus"));
+    /** Thunderhead Shot: Lightning spell power, and you move faster while casting. */
+    public static final DeferredHolder<MobEffect, MobEffect> STORM_FOCUS = EFFECTS.register("storm_focus", () -> school(0x7FB8E8, "lightning", "storm_focus")
+            .addAttributeModifier(attr("irons_spellbooks:casting_movespeed"), rl("storm_focus_move"), 0.25, Operation.ADD_VALUE));
+    /** Sanctified Macchiato: Holy spell power. */
+    public static final DeferredHolder<MobEffect, MobEffect> HOLY_FOCUS = EFFECTS.register("holy_focus", () -> school(0xF3E2A0, "holy", "holy_focus"));
+    /** Bloodmoon Ristretto: Blood spell power. */
+    public static final DeferredHolder<MobEffect, MobEffect> BLOOD_FOCUS = EFFECTS.register("blood_focus", () -> school(0x9A1424, "blood", "blood_focus"));
+    /** Evoker's Cortado: Evocation spell power and stronger summons. */
+    public static final DeferredHolder<MobEffect, MobEffect> EVOKER_FOCUS = EFFECTS.register("evoker_focus", () -> school(0x4E9A6B, "evocation", "evoker_focus")
+            .addAttributeModifier(attr("irons_spellbooks:summon_damage"), rl("evoker_focus_summon"), 0.15, Operation.ADD_MULTIPLIED_BASE));
+    /** Wildwood Mocha: Nature spell power. */
+    public static final DeferredHolder<MobEffect, MobEffect> WILD_FOCUS = EFFECTS.register("wild_focus", () -> school(0x6E9A3A, "nature", "wild_focus"));
+    /** Abyssal Black Brew: Eldritch spell power. */
+    public static final DeferredHolder<MobEffect, MobEffect> ABYSS_FOCUS = EFFECTS.register("abyss_focus", () -> school(0x3A2C6B, "eldritch", "abyss_focus"));
+    /** Moonlit Mana Latte: a bigger mana pool, and it fills faster. */
+    public static final DeferredHolder<MobEffect, MobEffect> MOONLIT_FOCUS = EFFECTS.register("moonlit_focus", () -> new Fx(MobEffectCategory.BENEFICIAL, 0x9C8BE0)
+            .addAttributeModifier(attr("irons_spellbooks:max_mana"), rl("moonlit_focus_mana"), 150, Operation.ADD_VALUE)
+            .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("moonlit_focus_regen"), 0.5, Operation.ADD_VALUE));
+    /** Archmage's Latte: every spell stronger, quicker to cast and quicker to come back. */
+    public static final DeferredHolder<MobEffect, MobEffect> ARCHMAGE_FOCUS = EFFECTS.register("archmage_focus", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xE0B04A)
+            .addAttributeModifier(attr("irons_spellbooks:spell_power"), rl("archmage_focus_power"), 0.15, Operation.ADD_MULTIPLIED_BASE)
+            .addAttributeModifier(attr("irons_spellbooks:cooldown_reduction"), rl("archmage_focus_cooldown"), 0.12, Operation.ADD_VALUE)
+            .addAttributeModifier(attr("irons_spellbooks:cast_time_reduction"), rl("archmage_focus_cast"), 0.10, Operation.ADD_VALUE));
+
     /** CX2 Coffee hour: near a Penguin Café, mana comes back a little faster. */
     public static final DeferredHolder<MobEffect, MobEffect> COFFEE_HOUR = EFFECTS.register("coffee_hour", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xC69C6D)
             .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("coffee_hour"), 0.35, Operation.ADD_VALUE));
