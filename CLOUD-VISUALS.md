@@ -34,6 +34,10 @@ on the owner's PC; do not change them here.
   pot's own cups are always plain, so the old check in the barista's delivery could never fire).
   On claude/brew10 it was cherry-picked on top of brew.10 (Dec 19); the PC's own barista check (Penguin Pals'
   job() read by reflection, brew.7) is kept beside it, so both behaviours stand.
+- Round 57 (claude/brew10, art9.py): the brew.9 magic cups lit from the left like the older café cups, their outlines a
+  dark shade of what they border instead of near-black, a lit rim with the crema or foam inside it on the espresso cups
+  and mugs, a streak of light down the glasses. `pictures/before-after-brew15.png` (six of them) and
+  `pictures/magic-cups-brew15.png` (all 23 beside his, hers, the moka espresso and the mocha).
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what

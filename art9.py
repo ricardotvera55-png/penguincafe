@@ -67,13 +67,15 @@ def espresso(p, liq, accent, foam, frame):
         p.put(3, y, OUT); p.put(11, y, OUT)
         p.rect(4, y, 10, y, CUP if y < 10 else CUP_S)
     p.rect(4, 12, 10, 12, OUT)
-    p.rect(3, 7, 11, 7, OUT)
-    p.rect(4, 8, 10, 8, c(foam)); p.put(5, 8, c(mix(foam, (255, 255, 255), 0.5)))
-    p.put(7, 8, c(liq)); p.put(8, 8, c(liq))
+    p.rect(3, 6, 11, 6, OUT)                                    # brew.11 cloud: the rim seen from just above,
+    p.rect(4, 7, 10, 7, c(mix(CUP[:3], (255, 255, 255), 0.55)))   # lit, with the crema inside it
+    p.put(3, 7, OUT); p.put(11, 7, OUT)
+    p.rect(4, 8, 10, 8, c(foam)); p.put(4, 8, c(liq)); p.put(10, 8, c(liq)); p.put(5, 8, c(mix(foam, (255, 255, 255), 0.5)))
+    p.put(7, 8, c(mix(foam, accent, 0.5)))
     p.put(12, 8, OUT); p.put(13, 9, OUT); p.put(13, 10, OUT); p.put(12, 11, OUT); p.put(12, 9, CUP_S); p.put(12, 10, CUP_S)
     # a glowing rune on the cup
     p.put(7, 10, c(accent)); p.put(6, 9, c(accent, 200)); p.put(8, 9, c(accent, 200))
-    steam(p, (5, 8), 1, 6, accent, frame)
+    steam(p, (5, 8), 0, 5, accent, frame)
 
 
 def mug(p, liq, accent, foam, frame):
@@ -81,15 +83,18 @@ def mug(p, liq, accent, foam, frame):
     for y in range(6, 15):
         p.put(2, y, OUT); p.put(11, y, OUT)
         p.rect(3, y, 10, y, CUP if y < 11 else CUP_S)
-    p.rect(2, 5, 11, 5, OUT); p.rect(3, 15, 10, 15, OUT); p.put(2, 15, (0, 0, 0, 0)); p.put(11, 15, (0, 0, 0, 0))
-    p.rect(3, 6, 10, 6, c(liq)); p.rect(4, 6, 9, 6, c(foam)); p.put(6, 6, c(liq)); p.put(7, 6, c(accent))
+    p.rect(2, 4, 11, 4, OUT); p.rect(3, 15, 10, 15, OUT); p.put(2, 15, (0, 0, 0, 0)); p.put(11, 15, (0, 0, 0, 0))
+    p.put(2, 5, OUT); p.put(11, 5, OUT)
+    p.rect(3, 5, 10, 5, c(mix(CUP[:3], (255, 255, 255), 0.55)))          # brew.11 cloud: the lit rim
+    p.rect(3, 6, 10, 6, c(liq)); p.rect(4, 6, 9, 6, c(foam)); p.put(5, 6, c(mix(foam, accent, 0.45))); p.put(6, 6, c(accent)); p.put(7, 6, c(mix(foam, accent, 0.45)))
+    p.rect(3, 7, 10, 7, c(shade(CUP[:3], 0.88)))                          # the rim's shadow inside
     for y in (8, 9, 10, 11):
         p.put(12, y, CUP_S)
     p.put(12, 7, OUT); p.put(13, 8, OUT); p.put(13, 9, OUT); p.put(13, 10, OUT); p.put(13, 11, OUT); p.put(12, 12, OUT)
     # a band of the drink's magic round the mug, with a star on it
     p.rect(3, 10, 10, 10, c(shade(accent, 0.8))); p.put(6, 9, c(accent)); p.put(6, 11, c(accent)); p.put(5, 10, c(accent)); p.put(7, 10, c(accent))
     p.put(6, 10, c(mix(accent, (255, 255, 255), 0.7)))
-    steam(p, (4, 8), 0, 4, accent, frame)
+    steam(p, (4, 8), 0, 3, accent, frame)
 
 
 def glass(p, liq, accent, foam, frame, ice=False, cream=False):
@@ -108,6 +113,8 @@ def glass(p, liq, accent, foam, frame, ice=False, cream=False):
     if ice:
         p.put(6, 11, (230, 248, 255, 230)); p.put(9, 12, (230, 248, 255, 230)); p.put(7, 13, (230, 248, 255, 230))
     p.put(11, 6, (255, 255, 255, 160))   # light on the glass
+    for y in range(6, 14, 3):           # brew.11 cloud: a streak of light down the left of the glass
+        p.put(5, y, c(mix(p.px[5, y][:3], (255, 255, 255), 0.45)))
     # outline round the outside
     for y in range(1, 16):
         for x in range(16):
@@ -117,6 +124,25 @@ def glass(p, liq, accent, foam, frame, ice=False, cream=False):
                     p.put(x, y, OUT)
     if not cream:
         steam(p, (6, 9), 0, 3, accent, frame)
+
+
+def light(p):
+    """brew.11 cloud (round 57): match the older café cups: light from the left (each solid pixel a little darker to the
+    right), and the near-black outline turned into a dark shade of what it borders, so the cups don't look cut out."""
+    src = p.im.copy().load()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = src[x, y]
+            if a < 255:
+                continue
+            if (r, g, b, a) == OUT:
+                nb = [src[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                      if 0 <= x + dx < 16 and 0 <= y + dy < 16 and src[x + dx, y + dy][3] == 255 and src[x + dx, y + dy] != OUT]
+                if nb:
+                    m = tuple(sum(n[i] for n in nb) // len(nb) for i in range(3))
+                    p.put(x, y, c(mix(shade(m, 0.34), OUT[:3], 0.35)))
+                continue
+            p.put(x, y, c(shade((r, g, b), 1.1 - 0.022 * x)))
 
 
 # name: (shape, liquid, foam, magic colour, extra)
@@ -157,6 +183,7 @@ def draw(name, frame):
     {"espresso": espresso, "mug": mug}.get(shape, lambda *a: None)(p, liq, acc, foam, frame)
     if shape == "glass":
         glass(p, liq, acc, foam, frame, **extra)
+    light(p)
     a, b = SPARKS[frame]
     sparkle(p, *a, acc, True)
     sparkle(p, *b, acc, frame % 2 == 0)
