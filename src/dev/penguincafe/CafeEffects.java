@@ -137,6 +137,12 @@ public final class CafeEffects {
     public static final DeferredHolder<MobEffect, MobEffect> CHRONO_FOCUS = EFFECTS.register("chrono_focus", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xE6C86E)
             .addAttributeModifier(attr("irons_spellbooks:cooldown_reduction"), rl("chrono_focus"), 0.25, Operation.ADD_VALUE));
 
+    /** brew.9 Masterwork: every Masterwork cup inspires its drinker (all spells, blows and mana a little better). */
+    public static final DeferredHolder<MobEffect, MobEffect> INSPIRED = EFFECTS.register("inspired", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xFFD24A)
+            .addAttributeModifier(attr("irons_spellbooks:spell_power"), rl("inspired_power"), 0.10, Operation.ADD_MULTIPLIED_BASE)
+            .addAttributeModifier(Attributes.ATTACK_DAMAGE, rl("inspired_damage"), 0.10, Operation.ADD_MULTIPLIED_BASE)
+            .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("inspired_regen"), 0.3, Operation.ADD_VALUE));
+
     /** CX2 Coffee hour: near a Penguin Café, mana comes back a little faster. */
     public static final DeferredHolder<MobEffect, MobEffect> COFFEE_HOUR = EFFECTS.register("coffee_hour", () -> new Fx(MobEffectCategory.BENEFICIAL, 0xC69C6D)
             .addAttributeModifier(attr("irons_spellbooks:mana_regen"), rl("coffee_hour"), 0.35, Operation.ADD_VALUE));

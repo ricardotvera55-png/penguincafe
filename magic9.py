@@ -64,7 +64,7 @@ EFFECTS = {"cinder_focus": ("Cinder Focus", 0xE0601E), "storm_focus": ("Storm Fo
            "blood_focus": ("Blood Focus", 0x9A1424), "evoker_focus": ("Evoker's Focus", 0x4E9A6B), "wild_focus": ("Wildwood Focus", 0x6E9A3A),
            "abyss_focus": ("Abyssal Focus", 0x3A2C6B), "moonlit_focus": ("Moonlit Focus", 0x9C8BE0), "archmage_focus": ("Archmage's Focus", 0xE0B04A),
            "spellweaver_focus": ("Spellweaver's Focus", 0xD07AE0), "runeguard": ("Runeguard", 0x3E6FD8), "wyrmfire": ("Wyrmfire", 0xC23AA0),
-           "golem_grit": ("Golem's Grit", 0x9A9A9A), "chrono_focus": ("Chronomancer's Focus", 0xE6C86E)}
+           "golem_grit": ("Golem's Grit", 0x9A9A9A), "chrono_focus": ("Chronomancer's Focus", 0xE6C86E), "inspired": ("Inspired", 0xFFD24A)}
 
 for n, nice, base, key, extra, col in NEW:
     w(os.path.join(RC, "alchemist_cauldron", "brew_" + n + ".json"),

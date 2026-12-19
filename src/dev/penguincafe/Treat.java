@@ -100,7 +100,19 @@ public class Treat extends Item {
     @Override public SoundEvent getDrinkingSound() { return SoundEvents.GENERIC_DRINK; }
     @Override public SoundEvent getEatingSound() { return drink ? SoundEvents.GENERIC_DRINK : SoundEvents.GENERIC_EAT; }
 
+    /** brew.9: a Masterwork cup holds two sips; the first leaves it half full. */
+    static boolean halfFull(ItemStack s) {
+        CompoundTag t = data(s);
+        return t != null && t.getBoolean("penguincafe_half");
+    }
+
     @Override public ItemStack finishUsingItem(ItemStack s, Level w, LivingEntity e) {
+        ItemStack again = ItemStack.EMPTY;
+        if (!w.isClientSide && e instanceof ServerPlayer p && drink && quality(s) >= 3 && !halfFull(s)) {
+            again = s.copyWithCount(1);
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, again,
+                    t -> t.putBoolean("penguincafe_half", true));
+        }
         if (!w.isClientSide && e instanceof ServerPlayer p) {
             int q = quality(s);
             double longer = (1 + 0.2 * q) * POTENCY;
@@ -121,12 +133,24 @@ public class Treat extends Item {
             after.accept(p);
             burst(p, q);
         }
-        return super.finishUsingItem(s, w, e);
+        ItemStack left = super.finishUsingItem(s, w, e);
+        if (!again.isEmpty() && e instanceof ServerPlayer p) {   // the second sip goes back in the hand (or the bag)
+            p.displayClientMessage(Component.literal("A Masterwork cup: there's still half left.").withStyle(ChatFormatting.GOLD), true);
+            if (p.getAbilities().instabuild) return left;
+            // the cup isn't empty yet, so no bottle back for this sip
+            if (left.isEmpty() || left.is(net.minecraft.world.item.Items.GLASS_BOTTLE)) return again;
+            p.getInventory().clearOrCountMatchingItems(x -> x.is(net.minecraft.world.item.Items.GLASS_BOTTLE), 1, p.inventoryMenu.getCraftSlots());
+            if (!p.getInventory().add(again)) p.drop(again, false);
+            return left;
+        }
+        return left;
     }
 
     /** brew.4: more for a better Barista. Good (1+): a little more food. Fine (2+): a coffee settles the Jitters instead of
-     *  feeding them. Masterwork (3): the cup's main effect is shared, at half length, with the other players at the table
-     *  (within 8 blocks). */
+     *  feeding them. Masterwork (3): brew.9 (his "masterwork should have something more than just share on 8 blocks"):
+     *  it cleanses harmful effects, Inspires (all spells and blows +10%, mana back faster), gives back a quarter of the
+     *  mana pool and 4 hearts at once, holds a second sip, and shares all its main effects at half length with the other
+     *  players within 8 blocks. */
     static final double SHARE_RANGE = 8;
     private void levelBonus(ServerPlayer p, int q) {
         if (q >= 1) p.getFoodData().eat(q, 0.1F * q);
@@ -134,11 +158,18 @@ public class Treat extends Item {
             p.removeEffect(CafeEffects.JITTERS);
             p.displayClientMessage(Component.literal("A well-made cup: the Jitters settle.").withStyle(ChatFormatting.AQUA), true);
         }
+        if (q >= 3) {
+            for (MobEffectInstance i : List.copyOf(p.getActiveEffects()))   // a cleansing sip
+                if (!i.getEffect().value().isBeneficial()) p.removeEffect(i.getEffect());
+            p.addEffect(new MobEffectInstance(CafeEffects.INSPIRED, (int) Math.round(6000 * POTENCY), 0, false, false, true));
+            p.heal(8);
+            var max = CafeEffects.attr("irons_spellbooks:max_mana");
+            Mana.add(p, (float) ((p.getAttributes().hasAttribute(max) ? p.getAttributeValue(max) : 100) * 0.25));
+        }
         if (q >= 3 && !extra.isEmpty()) {
-            Fx main = extra.get(0);
             for (ServerPlayer o : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(SHARE_RANGE))) {
                 if (o == p) continue;
-                o.addEffect(make(new Fx(main.effect(), main.ticks() / 2, main.amp()), POTENCY, 0));
+                for (Fx main : extra) o.addEffect(make(new Fx(main.effect(), main.ticks() / 2, main.amp()), POTENCY, 0));
                 o.displayClientMessage(Component.literal(p.getName().getString() + " shares a Masterwork cup with you.").withStyle(ChatFormatting.GOLD), true);
             }
         }
@@ -194,8 +225,10 @@ public class Treat extends Item {
         if (coffee && q >= 3) t.add(Component.literal("Masterwork: never counts towards the Jitters").withStyle(ChatFormatting.YELLOW));
         if (q >= 1) t.add(Component.literal("Barista's bonus: +" + q + " food").withStyle(ChatFormatting.YELLOW));
         if (coffee) t.add(Component.literal("Fine brew: settles the Jitters").withStyle(q >= 2 ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
-        if (!extra.isEmpty()) t.add(Component.literal("Masterwork: shared with players within " + (int) SHARE_RANGE + " blocks")
-                .withStyle(q >= 3 ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY));
+        ChatFormatting mw = q >= 3 ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY;
+        t.add(Component.literal("Masterwork: Inspired, cleanses harmful effects, +4 hearts and a quarter of your mana at once").withStyle(mw));
+        if (drink) t.add(Component.literal(q >= 3 && halfFull(s) ? "Masterwork: half full (the last sip)" : "Masterwork: two sips in one cup").withStyle(mw));
+        if (!extra.isEmpty()) t.add(Component.literal("Masterwork: all its main effects shared with players within " + (int) SHARE_RANGE + " blocks").withStyle(mw));
         int perk = (int) Math.round(perkTicks * POTENCY);
         if (coffee && perkTicks > 0) t.add(Component.literal("Perked Up " + perk / 1200 + ":" + String.format("%02d", perk / 20 % 60)
                 + " (faster digging and swings)").withStyle(ChatFormatting.BLUE));
