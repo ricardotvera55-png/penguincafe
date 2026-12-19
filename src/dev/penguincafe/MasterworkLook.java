@@ -24,7 +24,7 @@ public final class MasterworkLook {
     private MasterworkLook() {}
 
     static final int TICKS = 30;
-    static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1.0F, 0.82F, 0.3F), 0.7F);
+    static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1.0F, 0.82F, 0.3F), 1.0F);
     static final DustParticleOptions PALE = new DustParticleOptions(new Vector3f(1.0F, 0.95F, 0.7F), 0.5F);
     static final Map<ServerPlayer, Integer> LEFT = new WeakHashMap<>();
 

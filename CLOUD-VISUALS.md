@@ -66,6 +66,9 @@ on the owner's PC; do not change them here.
   in extras(). `pictures/before-after-brew15e.png` (all 23), `pictures/frames-brew15f.png` (six of them animated).
 - Round 66: those touches made to show: the halo floats higher, embers rise above the steam, the storm flash is a
   bigger bolt, his Frostpeak's ice glints where the snowflake doesn't cover it. Same two pictures, redrawn.
+- Cloud game screenshots from round 66 on: a client under Xvfb (scratch harness, not shipped) puts every cup in an item
+  frame on a wall and films the Masterwork look and the penguins' cheer; pictures in `pictures/game-*.png`.
+- Round 67: the Masterwork look's gold motes are bigger (size 1.0), since in the game they were hard to see.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
