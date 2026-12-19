@@ -43,6 +43,10 @@ on the owner's PC; do not change them here.
 - Round 59: five magic cups get a touch of their own (art9.py TOUCHES): his Frostpeak Frappé's ice glints in turn, a
   bolt flickers in the Thunderhead Shot's steam, the Cinder Roast's rune glows like an ember, gold runs over the
   Archmage's Latte's cream, the Abyssal Black Brew's star brightens and fades. `pictures/frames-brew15c.png`.
+- Round 60: a Masterwork look (`src/dev/penguincafe/MasterworkLook.java`, visuals only): when a Masterwork cup or
+  dish is finished, gold light winds up round the drinker from the feet to the chest for 1.5 seconds, staying below
+  the camera; a Masterwork dish also gets a soft bell and gold sparks (cups already have Treat's chime and sparks).
+  `pictures/masterwork-look-brew15.png` draws its path beside the eye height.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
