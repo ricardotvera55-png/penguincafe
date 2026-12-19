@@ -90,7 +90,7 @@ public class Treat extends Item {
     @Override public boolean isFoil(ItemStack s) { return quality(s) >= 3 || super.isFoil(s); }
 
     private static MobEffectInstance make(Fx x, double longer, int stronger) {
-        boolean cafe = x.effect().value() instanceof CafeEffects.Fx && x.effect().value().isBeneficial();
+        boolean cafe = x.effect().value().isBeneficial();   // brew.9: a Masterwork cup raises every good effect a level, not only the café's own
         // no swirls round the drinker (a coffee drinker carries several at once; in first person they sit on the camera)
         return new MobEffectInstance(x.effect(), (int) Math.round(x.ticks() * longer), x.amp() + (cafe ? stronger : 0), false, false, true);
     }
@@ -219,7 +219,7 @@ public class Treat extends Item {
         }
         for (String l : lines) t.add(Component.literal(l).withStyle(ChatFormatting.GRAY));
         if (q > 0) t.add(Component.literal("Lasts " + (20 * q) + "% longer" + (mana > 0 ? ", " + (25 * q) + "% more mana" : "")
-                + (q >= 3 ? ", café effects +25%" : "")).withStyle(ChatFormatting.YELLOW));
+                + (q >= 3 ? ", every effect one level stronger" : "")).withStyle(ChatFormatting.YELLOW));
         if (!fine.isEmpty() || smoothWhenFine) t.add(bonus("Fine", fine, q >= 2, smoothWhenFine ? "no Jitters after" : null));
         if (!master.isEmpty()) t.add(bonus("Masterwork", master, q >= 3, null));
         if (coffee && q >= 3) t.add(Component.literal("Masterwork: never counts towards the Jitters").withStyle(ChatFormatting.YELLOW));
