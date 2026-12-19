@@ -50,6 +50,9 @@ on the owner's PC; do not change them here.
 - Round 61 (barista life, PenguinBarista.java): when you drink near a penguin, a magic coffee makes it flap as runes
   drift to it with a soft chime; his Frostpeak Frappé makes it shiver in a puff of snow; her Cosmic Latte now gets the
   petals and heart like her teas. `pictures/barista-reactions-brew15.png` shows a cup of each kind.
+- Round 62: five more magic cups get a touch of their own (art9.py TOUCHES): moonlight glides down the Moonlit Mana
+  Latte's glass, an ember rises from the Phoenix Flat White, a wave of light rolls over the Siren's Sea Salt Latte,
+  fairy dust twinkles on the Fairy Ring Frappé, the Wyrmfire Espresso's rune flickers. `pictures/frames-brew15d.png`.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what

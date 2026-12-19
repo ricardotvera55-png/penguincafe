@@ -182,7 +182,41 @@ def _abyss(p, f):
     p.put(6, 10, c(mix((140, 90, 230), (255, 255, 255), k)))
 
 
-TOUCHES = {"frostpeak_frappe": _frost, "thunderhead_shot": _thunder, "cinder_roast": _cinder,
+def _moon(p, f):
+    """Round 62: a crescent moon's light glides down the Moonlit Mana Latte's glass."""
+    y = (6, 8, 10, 12)[f]
+    p.put(10, y, (236, 232, 255, 255)); p.put(10, y + 1, (200, 190, 250, 200))
+
+
+def _phoenix(p, f):
+    """Round 62: an ember rises from the Phoenix Flat White and burns out."""
+    at = ((7, 7), (8, 5), (7, 3), None)[f]
+    if at:
+        p.put(at[0], at[1], (255, 196, 70, 255) if f < 2 else (255, 140, 40, 220))
+
+
+def _sea(p, f):
+    """Round 62: a wave of light rolls across the Siren's Sea Salt Latte's teal layer."""
+    for x in range(5, 11):
+        if (x - 5 + f) % 4 == 0:
+            p.put(x, 8, c(mix(p.px[x, 8][:3], (220, 255, 250), 0.55)))
+
+
+def _fairy(p, f):
+    """Round 62: pink fairy dust twinkles on the Fairy Ring Frappé's cream."""
+    x, y = ((6, 3), (9, 2), (8, 4), (7, 2))[f]
+    p.put(x, y, (255, 180, 220, 255))
+
+
+def _wyrm(p, f):
+    """Round 62: the Wyrmfire Espresso's rune flickers like dragon fire."""
+    col = ((230, 70, 190), (255, 120, 210), (255, 180, 120), (240, 90, 200))[f]
+    p.put(7, 10, c(col)); p.put(6, 9, c(col, 200)); p.put(8, 9, c(col, 200))
+
+
+TOUCHES = {"moonlit_mana_latte": _moon, "phoenix_flat_white": _phoenix, "sirens_sea_salt_latte": _sea,
+           "fairy_ring_frappe": _fairy, "wyrmfire_espresso": _wyrm,
+           "frostpeak_frappe": _frost, "thunderhead_shot": _thunder, "cinder_roast": _cinder,
            "archmages_latte": _archmage, "abyssal_black_brew": _abyss}
 
 
