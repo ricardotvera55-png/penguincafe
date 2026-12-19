@@ -190,7 +190,66 @@ def draw(name, frame):
     return p.im
 
 
+def inspired(frame):
+    """Round 58: the Inspired effect icon (18x18, 8 frames): a café cup like Perked Up's, its steam curling up into a
+    golden star that pulses and throws off sparks, so it reads as the café's own idea of 'inspired', not a potion."""
+    im = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    px = im.load()
+    put = lambda x, y, col: 0 <= x < 18 and 0 <= y < 18 and px.__setitem__((x, y), col)
+    cream, gold, dk = (250, 240, 214), (255, 210, 74), (196, 140, 40)
+    for y in range(10, 16):                                    # the cup, lit from the left
+        for x in range(3, 12):
+            put(x, y, c(shade(cream if y < 14 else mix(cream, gold, 0.35), 1.08 - 0.02 * x)))
+    for x in range(3, 12):
+        put(x, 10, c(mix(cream, (255, 255, 255), 0.5)))       # rim
+    for x in range(4, 11):
+        put(x, 11, c((92, 56, 30)))                            # the coffee
+    put(6, 11, c((200, 150, 100))); put(7, 11, c(gold)); put(8, 11, c((200, 150, 100)))
+    for x in range(3, 12):
+        put(x, 13, c(shade(gold, 1.05 - 0.02 * x)))            # a gold band
+    for (x, y) in ((12, 11), (13, 12), (13, 13), (12, 14)):   # handle
+        put(x, y, c(shade(cream, 0.85)))
+    for x in range(2, 14):
+        put(x, 16, c(shade(mix(cream, gold, 0.4), 0.9 - 0.01 * x)))   # saucer
+    # steam rising to the star
+    for i, (x, y) in enumerate(((7, 9), (6, 8), (7, 7))):
+        a = 210 - i * 40
+        put(x + (1 if (frame + i) % 4 in (1, 2) else 0), y, (255, 248, 230, a))
+    # the star: a plus with a bright heart; big on even frames, small on odd, sparks going round it
+    cx, cy = 9, 4
+    big = frame % 4 in (0, 1)
+    put(cx, cy, c((255, 252, 220)))
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        put(cx + dx, cy + dy, c(gold))
+    if big:
+        for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+            put(cx + dx, cy + dy, c(dk, 230))
+        for dx, dy in ((1, 1), (-1, -1), (1, -1), (-1, 1)):
+            put(cx + dx, cy + dy, c(mix(gold, (255, 255, 255), 0.3), 150))
+    sx, sy = ((14, 2), (15, 6), (13, 8), (4, 3), (3, 6), (5, 1), (12, 1), (15, 4))[frame]
+    put(sx, sy, c(mix(gold, (255, 255, 255), 0.6)))
+    # outline: a dark shade of whatever it borders (as art.py's icons)
+    src = im.copy().load()
+    for y in range(18):
+        for x in range(18):
+            if src[x, y][3]:
+                continue
+            nb = [src[x + dx, y + dy] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                  if 0 <= x + dx < 18 and 0 <= y + dy < 18 and src[x + dx, y + dy][3] == 255]
+            if nb and y >= 9:
+                m = tuple(sum(n[i] for n in nb) // len(nb) for i in range(3))
+                put(x, y, c(shade(m, 0.42)))
+    return im
+
+
 if __name__ == "__main__":
+    E = os.path.join("resources", "assets", "penguincafe", "textures", "mob_effect")
+    strip = Image.new("RGBA", (18, 18 * 8), (0, 0, 0, 0))
+    for f in range(8):
+        strip.paste(inspired(f), (0, f * 18))
+    strip.save(os.path.join(E, "inspired.png"))
+    with open(os.path.join(E, "inspired.png.mcmeta"), "w", newline="\n") as fh:
+        fh.write('{\n  "animation": {\n    "frametime": 4,\n    "interpolate": false\n  }\n}\n')
     for n in DRINKS:
         sheet = Image.new("RGBA", (16, 64), (0, 0, 0, 0))
         for f in range(4):

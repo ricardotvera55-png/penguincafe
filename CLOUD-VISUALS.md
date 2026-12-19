@@ -38,6 +38,8 @@ on the owner's PC; do not change them here.
   dark shade of what they border instead of near-black, a lit rim with the crema or foam inside it on the espresso cups
   and mugs, a streak of light down the glasses. `pictures/before-after-brew15.png` (six of them) and
   `pictures/magic-cups-brew15.png` (all 23 beside his, hers, the moka espresso and the mocha).
+- Round 58: the Inspired effect icon redrawn by art9.py (magic9.py now leaves it alone): a café cup like Perked Up's,
+  its steam rising into a pulsing golden star, 8 frames. `pictures/before-after-brew15b.png`, `pictures/frames-brew15b.png`.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what

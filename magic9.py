@@ -146,5 +146,7 @@ for n, nice, base, key, extra, col in NEW:   # the pictures are drawn by art9.py
     w(os.path.join(A, "models", "item", n + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": P + "item/" + n}})
 TE = os.path.join(A, "textures", "mob_effect")
 for e, (nice, col) in EFFECTS.items():
+    if e == "inspired":   # round 58: art9.py draws Inspired itself (a cup and a golden star)
+        continue
     recolour(os.path.join(TE, "arcane_focus.png"), os.path.join(TE, e + ".png"), rgb(col), False)
 print("brew.9 written")
