@@ -145,6 +145,47 @@ def light(p):
             p.put(x, y, c(shade((r, g, b), 1.1 - 0.022 * x)))
 
 
+def _frost(p, f):
+    """Round 59, his Frostpeak Frappé: the ice cubes catch the light in turn."""
+    at = ((6, 11), (9, 12), (7, 13), None)[f]
+    if at:
+        x, y = at
+        p.put(x, y, (255, 255, 255, 255))
+        p.put(x + 1, y, (200, 236, 252, 200))
+
+
+def _thunder(p, f):
+    """Round 59: a little bolt flickers in the Thunderhead Shot's steam."""
+    if f == 2:
+        for (x, y) in ((8, 1), (7, 2), (8, 3), (7, 4)):
+            p.put(x, y, (255, 232, 80, 255))
+    elif f == 3:
+        p.put(7, 4, (255, 232, 80, 160))
+
+
+def _cinder(p, f):
+    """Round 59: the Cinder Roast's rune glows like an ember, brighter and dimmer."""
+    col = ((255, 110, 30), (255, 170, 60), (255, 220, 120), (255, 150, 50))[f]
+    p.put(7, 10, c(col)); p.put(7, 8, c(mix(col, (255, 255, 255), 0.3)))
+
+
+def _archmage(p, f):
+    """Round 59: a glint of gold runs over the Archmage's Latte's cream."""
+    x = (6, 7, 8, 9)[f]
+    y = 2 if x in (6, 9) else 1 if x == 7 else 2
+    p.put(x, y, (255, 240, 170, 255))
+
+
+def _abyss(p, f):
+    """Round 59: the star on the Abyssal Black Brew's band brightens and fades, like a light in deep water."""
+    k = (0.2, 0.5, 0.8, 0.5)[f]
+    p.put(6, 10, c(mix((140, 90, 230), (255, 255, 255), k)))
+
+
+TOUCHES = {"frostpeak_frappe": _frost, "thunderhead_shot": _thunder, "cinder_roast": _cinder,
+           "archmages_latte": _archmage, "abyssal_black_brew": _abyss}
+
+
 # name: (shape, liquid, foam, magic colour, extra)
 DRINKS = {
     "arcane_espresso": ("espresso", (60, 34, 22), (176, 120, 70), (160, 110, 240), {}),
@@ -184,6 +225,9 @@ def draw(name, frame):
     if shape == "glass":
         glass(p, liq, acc, foam, frame, **extra)
     light(p)
+    touch = TOUCHES.get(name)
+    if touch:
+        touch(p, frame)
     a, b = SPARKS[frame]
     sparkle(p, *a, acc, True)
     sparkle(p, *b, acc, frame % 2 == 0)

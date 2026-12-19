@@ -40,6 +40,9 @@ on the owner's PC; do not change them here.
   `pictures/magic-cups-brew15.png` (all 23 beside his, hers, the moka espresso and the mocha).
 - Round 58: the Inspired effect icon redrawn by art9.py (magic9.py now leaves it alone): a café cup like Perked Up's,
   its steam rising into a pulsing golden star, 8 frames. `pictures/before-after-brew15b.png`, `pictures/frames-brew15b.png`.
+- Round 59: five magic cups get a touch of their own (art9.py TOUCHES): his Frostpeak Frappé's ice glints in turn, a
+  bolt flickers in the Thunderhead Shot's steam, the Cinder Roast's rune glows like an ember, gold runs over the
+  Archmage's Latte's cream, the Abyssal Black Brew's star brightens and fades. `pictures/frames-brew15c.png`.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what
