@@ -70,6 +70,10 @@ on the owner's PC; do not change them here.
   frame on a wall and films the Masterwork look and the penguins' cheer; pictures in `pictures/game-*.png`.
 - Round 67: the Masterwork look's gold motes are bigger (size 1.0), since in the game they were hard to see.
 - Round 68: the penguins' Masterwork cheer throws small gold motes and a glint instead of the big orange wax stars seen in the game.
+- Round 69: the same gold for a Masterwork dish's sparks and for a carried Masterwork cup's glint (was orange wax).
+  `pictures/game-cheer-before-brew15.png` and `game-cheer-after-brew15.png` show the cheer before and after in the game.
+- Round 70: the three espresso cups (Arcane Espresso, Thunderhead Shot, Golem's Grind) a row taller and a pixel wider,
+  so they hold their own beside the mugs on the wall. `pictures/before-after-brew15g.png`, `game-cups-wall-brew15.png`.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what

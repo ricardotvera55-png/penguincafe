@@ -72,12 +72,12 @@ def _r(p, x0, y0, x1, y1, col):
 def v_demitasse(p, d):
     cup, rim, liq, foam = d["cup"], d["rim"], d["liq"], d["foam"]
     _r(p, 2, 13, 13, 13, c(shade(cup, 0.92))); _r(p, 4, 14, 11, 14, c(shade(cup, 0.7)))        # saucer
-    _r(p, 4, 7, 10, 7, c(rim))
-    _r(p, 4, 8, 10, 8, c(foam)); p.put(4, 8, c(liq)); p.put(10, 8, c(liq))
-    _r(p, 4, 9, 10, 11, c(cup)); _r(p, 5, 12, 9, 12, c(shade(cup, 0.85)))
-    for (x, y) in ((11, 9), (12, 9), (12, 10), (11, 11)):
+    _r(p, 3, 6, 11, 6, c(rim))                                      # round 70: a row taller and a pixel wider,
+    _r(p, 3, 7, 11, 7, c(foam)); p.put(3, 7, c(liq)); p.put(11, 7, c(liq))   # so it holds its own beside the mugs
+    _r(p, 3, 8, 11, 11, c(cup)); _r(p, 4, 12, 10, 12, c(shade(cup, 0.85)))
+    for (x, y) in ((12, 8), (13, 8), (13, 9), (13, 10), (12, 11)):
         p.put(x, y, c(shade(cup, 0.9)))
-    return {"face": (7, 10), "steam": ((6, 8), 1, 5)}
+    return {"face": (7, 10), "steam": ((6, 8), 0, 4)}
 
 
 def v_teacup(p, d):
