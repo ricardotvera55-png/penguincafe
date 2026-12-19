@@ -64,6 +64,8 @@ on the owner's PC; do not change them here.
   Macchiato, embers off the Cinder Roast and Phoenix, his Frostpeak's ice glinting, a storm flash, moonlight, a wave,
   fairy dust, shadow drifting off the Shadowstep, gold over the Archmage's cream. Rounds 59 and 62's touches now live
   in extras(). `pictures/before-after-brew15e.png` (all 23), `pictures/frames-brew15f.png` (six of them animated).
+- Round 66: those touches made to show: the halo floats higher, embers rise above the steam, the storm flash is a
+  bigger bolt, his Frostpeak's ice glints where the snowflake doesn't cover it. Same two pictures, redrawn.
 - `pictures/` holds the last contact sheets and two in-game screenshots (`test-blocks-brew3.png`, `test-table-brew3.png`).
 
 Rules: Minecraft pixel art at 16x16 (effect icons 18x18), readable at item size; outlines take a darker shade of what

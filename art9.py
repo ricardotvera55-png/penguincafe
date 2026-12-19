@@ -292,22 +292,22 @@ def extras(p, name, d, f):
     if d.get("halo"):                                                 # Sanctified: a halo over the cup
         ring = (255, 226, 120, 255 if f % 2 == 0 else 200)
         for x in range(5, 10):
-            p.put(x, 3, ring)
-        p.put(4, 4, ring); p.put(10, 4, ring)
+            p.put(x, 1, ring)
+        p.put(4, 2, ring); p.put(10, 2, ring)
     if d.get("embers"):                                               # Cinder, Phoenix: embers rise and go out
-        at = ((7, 4), (6, 3), (8, 1), None)[f]
-        if at and p.empty(*at):
+        at = ((7, 3), (6, 2), (8, 0), None)[f]
+        if at and p.px[at[0], at[1]][3] < 255:
             p.put(at[0], at[1], (255, 190, 70, 255) if f < 2 else (255, 120, 40, 210))
     if d.get("ice"):                                                  # his Frostpeak: the ice glints in turn
-        for i, (x, y) in enumerate(((5, 12), (9, 13), (7, 8))):
+        for i, (x, y) in enumerate(((5, 13), (10, 13), (5, 7))):
             p.put(x, y, (255, 255, 255, 255) if i == f % 4 else (220, 240, 252, 230))
     if d.get("smoke"):                                                # Shadowstep: a wisp of shadow drifts off
         for i, (x, y) in enumerate(((3, 6), (2, 4), (3, 2))):
             if (i + f) % 4 != 3 and p.empty(x, y):
                 p.put(x, y, (60, 54, 80, 150 - i * 30))
     if name == "thunderhead_shot" and f == 2:                         # a flash in the storm cloud
-        for (x, y) in ((8, 1), (7, 2), (8, 3)):
-            p.put(x, y, (255, 240, 120, 255))
+        for (x, y) in ((8, 0), (7, 1), (8, 1), (7, 2), (6, 3)):
+            p.put(x, y, (255, 236, 90, 255))
     if name == "moonlit_mana_latte":                                  # moonlight glides down the glass
         y = (6, 8, 10, 12)[f]
         p.put(10, y, (236, 232, 255, 255))
